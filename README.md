@@ -8,14 +8,15 @@ Tiada pemasangan diperlukan: game ini hanya HTML + JavaScript (tiada pelayan, ti
 ## ▶ Cara main
 
 1. Buka `index.html` dalam pelayar (Chrome, Edge, Safari, Firefox): klik dua kali fail itu sahaja sudah cukup.
-2. Tekan **▶ MAIN** dan kalahkan robot musuh.
-3. Kumpul syiling 🪙 untuk naik taraf robot di **🔧 Garaj**.
+2. Tekan **▶ MAIN**, **pilih robot**, kemudian tekan **▶ LAWAN**.
+3. Kumpul syiling 🪙 untuk buka robot baharu dan naik taraf di **🔧 Garaj**.
 
 ### Kawalan
 
 | Tindakan | Papan kekunci | Skrin sentuh |
 |---|---|---|
 | Gerak kiri / kanan | `←` `→` (atau `A` `D`) | ◀ ▶ |
+| Lompat | `↑` (atau `W`) | ⬆ Lompat |
 | Tumbuk | `Z` (atau `J`) | 👊 |
 | Tendang | `X` (atau `K`) | 🦶 |
 | Perisai (tahan) | `C` (atau `L` / `↓`) | 🛡️ |
@@ -25,53 +26,53 @@ Tiada pemasangan diperlukan: game ini hanya HTML + JavaScript (tiada pelayan, ti
 | Jeda | `P` / `Esc` | ⏸ |
 
 Di telefon, pusingkan peranti ke kedudukan **melintang**.
+Bunyi: game ada kesan bunyi dan muzik latar (butang 🔊 dan 🎵 di menu). Di iPhone, bunyi tetap keluar walaupun suis senyap dihidupkan; pastikan volum dikuatkan.
 
-### 🥊 Kombo
+### 🤖 Pilih robot
 
-Tekan butang dengan cepat, satu demi satu, semasa robot sedang menyerang:
+Setiap robot ada rupa, kekuatan, kuasa ⚡, SUPER ⭐ dan **jurus khas sendiri**:
 
-| Butang | Kombo |
+| Robot | Harga | Gaya | ▶ + 👊 | ▶ + 🦶 | Kombo khas 🦶 👊 | Kuasa ⚡ / SUPER ⭐ |
+|---|---|---|---|---|---|---|
+| 🤖 PERKASA | percuma | Seimbang | Bola Plasma | Tendangan Terbang | Tinju Bertubi-tubi | Meriam Laser / Meriam Hiper |
+| 🚀 ROKETA | 400 🪙 | Serangan jauh | Tembakan Meriam | Lutut Roket | Serangan Udara | Roket Berpandu / Hujan Roket |
+| 🦏 BADAK BESI | 600 🪙 | Paling kuat, perlahan | Rempuhan Badak (tak goyah bila dipukul) | Hentak Bumi | Hempasan Badak | Hentakan Gempa / Gempa Gergasi |
+| 🗡️ PENDEKAR | 800 🪙 | Ahli pedang | Tetakan Bulan Sabit | Langkah Bayang | Tarian Pedang | Pedang Tenaga / Tetakan Seribu |
+| ⚡ HALILINTAR | 1000 🪙 | Paling laju | Tumbukan Kilat (teleport) | Gelongsor Kilat | Tendangan Kilat Seribu | Panahan Petir / Ribut Petir |
+| ❄️ KRISTAL | 1200 🪙 | Pembeku | Peluru Ais | Duri Ais | Badai Salji | Sinar Beku / Zaman Ais |
+
+**▶ + 👊** bermaksud tekan arah ke musuh **serentak** dengan butang. Kalau berjalan lama dulu baru tekan, robot cuma menumbuk biasa.
+
+### 🥊 Kombo & jurus semua robot
+
+| Butang | Jurus |
 |---|---|
 | 👊 👊 👊 | **Uppercut Gergasi**: lambung musuh ke udara |
 | 👊 👊 👊 🦶 | **Hentakan Meteor**: lompat & hempas musuh ke tanah |
 | 👊 👊 🦶 | **Tendang Puting Beliung**: tendangan pusing, musuh tercampak jauh |
 | 🦶 🦶 | **Backflip Kick**: balik kuang sambil menendang ke atas |
+| 🦶 🦶 🦶 | **Tendangan Helikopter**: berpusing di udara selepas backflip |
+| 🦶 👊 | **Kombo khas** robot kamu (lihat jadual di atas) |
 | 💨 👊 | **Tumbukan Jet**: elak, kemudian meluru dengan roket |
+| ◀ + 👊 (dekat musuh) | **Hempas Gergasi**: tangkap & hempas, tembus perisai |
+| ◀ + 🦶 | **Sapuan Kaki**: jatuhkan musuh (boleh dielak dengan melompat) |
+| ⬆ lepas itu 👊 / 🦶 | **Tumbukan Udara** / **Tendangan Junam** |
 | Musuh di udara + 👊 / 🦶 | **Kombo Udara**: pukul sebelum musuh jatuh |
 
 Senarai ini juga ada dalam game (butang **📜 Kombo & Kuasa** di menu, atau semasa jeda).
+Musuh juga guna jurus khas, hempasan, sapuan dan lompatan, dan makin pandai di peringkat tinggi.
 
 ### ⚡ Kuasa khas
 
-Pukul musuh untuk mengisi tenaga ⚡. Bila penuh, tekan **⚡ Kuasa**. Beli dan pilih kuasa di **🔧 Garaj → ⚡ Kuasa Khas**:
-
-| Kuasa | Harga | Kesan |
-|---|---|---|
-| ⚡ Meriam Laser | percuma | Tembakan laser sepanjang skrin |
-| 🚀 Roket Berpandu | 400 🪙 | 6 roket terbang mengejar musuh |
-| 🌋 Hentakan Gempa | 600 🪙 | Lompat tinggi & hentak tanah, gelombang gegaran (tak boleh ditahan perisai, mesti elak!) |
-| 🗡️ Pedang Tenaga | 800 🪙 | Meluru & tetak musuh 5 kali |
-| 🌩️ Panahan Petir | 1000 🪙 | Panggil 3 petir dari langit |
-| ❄️ Sinar Beku | 1200 🪙 | Bekukan musuh selama 2 saat |
-
-Musuh juga ada kuasa masing-masing, dan Raja Gerhana boleh guna semua kuasa secara rawak.
+Pukul musuh untuk mengisi tenaga ⚡. Bila penuh, tekan **⚡ Kuasa**. Kuasa ikut robot yang dipilih (lihat jadual robot).
+Hentakan Gempa tak boleh ditahan perisai: lompat atau elak!
 
 ### ⭐ Serangan SUPER
 
-Serangan paling hebat. **Bar emas ⭐** (di bawah bar tenaga) penuh perlahan-lahan apabila kamu memukul musuh, buat kombo atau dipukul. Bila penuh, tekan **⭐ SUPER**:
-skrin jadi gelap, kamera zum, robot bercahaya, kemudian keluar SUPER yang **berlainan ikut kuasa ⚡ yang dipakai**:
-
-| Kuasa dipakai | Serangan SUPER |
-|---|---|
-| ⚡ Meriam Laser | **Meriam Hiper**: laser gergasi berterusan, musuh ditolak ke dinding |
-| 🚀 Roket Berpandu | **Hujan Roket**: 15 roket jatuh dari langit, yang terakhir roket gergasi |
-| 🌋 Hentakan Gempa | **Gempa Gergasi**: hentak dari langit, tanah retak, tiang batu meletus |
-| 🗡️ Pedang Tenaga | **Tetakan Seribu**: tetak dari semua arah, kemudian pedang gergasi |
-| 🌩️ Panahan Petir | **Ribut Petir**: terapung di langit, 9 petir menyambar |
-| ❄️ Sinar Beku | **Zaman Ais**: ribut salji, musuh dalam kristal ais gergasi, kemudian dipecahkan |
-
+Serangan paling hebat. **Bar emas ⭐** penuh perlahan-lahan apabila kamu memukul musuh, buat kombo atau dipukul. Bila penuh, tekan **⭐ SUPER**:
+skrin jadi gelap, kamera zum, robot bercahaya, kemudian keluar SUPER robot itu (Meriam Hiper, Hujan Roket, Gempa Gergasi, Tetakan Seribu, Ribut Petir atau Zaman Ais).
 Musuh biasa hilang lebih kurang separuh nyawa. Serangan ini tak boleh ditahan atau dielak.
-Bermula peringkat 3, musuh juga boleh guna Serangan SUPER mereka sendiri (Raja Gerhana pilih secara rawak, termasuk Nova Gergasi: terbang & menjunam macam komet)!
+Bermula peringkat 3, musuh juga boleh guna Serangan SUPER mereka sendiri.
 
 ## ⏰ Masa Rehat (setiap 10 minit)
 
@@ -105,7 +106,8 @@ Tekan **Ibu Bapa** di menu dan jawab soalan sifir (untuk menghalang kanak-kanak 
 - 10 musuh asli (robot & raksasa), setiap satu dengan rupa, kelajuan, kekuatan dan kuasa khas berbeza; selepas peringkat 10 musuh terus menjadi lebih kuat. Musuh peringkat tinggi juga pandai buat kombo.
 - 6 kombo (uppercut, backflip, hentakan meteor dan lain-lain) dengan lambungan ke udara, perisai, elakan dengan kesan bayang, dan 6 kuasa khas.
 - Latar bandar siang, petang, malam dan ribut.
-- Garaj: naik taraf (Kuasa Tumbukan, Perisai Besi, Enjin Pendorong, Teras Tenaga), beli kuasa khas, dan 6 warna cat robot.
+- 6 robot boleh dipilih, setiap satu dengan jurus sendiri; garaj untuk naik taraf (Kuasa Tumbukan, Perisai Besi, Enjin Pendorong, Teras Tenaga) dan 6 warna cat.
+- Kesan bunyi dan muzik latar yang dijana sendiri (tiada fail audio).
 - Kemajuan disimpan secara automatik dalam pelayar (`localStorage`).
 
 ## 📁 Struktur fail

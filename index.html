@@ -19,8 +19,9 @@
     <!-- Kawalan sentuh -->
     <div id="touch" class="hidden">
       <div class="pad-left">
-        <button class="tc dir" data-k="left" aria-label="Kiri">◀</button>
-        <button class="tc dir" data-k="right" aria-label="Kanan">▶</button>
+        <button class="tc dir lft" data-k="left" aria-label="Kiri"><span class="ar">◀</span></button>
+        <button class="tc dir rgt" data-k="right" aria-label="Kanan"><span class="ar">▶</span></button>
+        <button class="tc dir up" data-k="jump" aria-label="Lompat"><span class="ar">⬆</span><small>Lompat</small></button>
       </div>
       <div class="pad-right">
         <button class="tc special" data-k="special"><span id="tc-special-ico">⚡</span><small>Kuasa</small></button>
@@ -31,12 +32,13 @@
         <button class="tc big" data-k="punch"><span>👊</span><small>Tumbuk</small></button>
       </div>
     </div>
-    <div id="keys-hint" class="hidden">⌨️ <b>← →</b> Gerak &nbsp; <b>Z</b> Tumbuk &nbsp; <b>X</b> Tendang &nbsp; <b>C</b> Perisai (tahan) &nbsp; <b>V</b> Elak &nbsp; <b>Spasi</b> Kuasa ⚡ &nbsp; <b>B</b> Super ⭐ &nbsp; <b>P</b> Jeda</div>
+    <div id="keys-hint" class="hidden">⌨️ <b>← →</b> Gerak &nbsp; <b>↑</b> Lompat &nbsp; <b>Z</b> Tumbuk &nbsp; <b>X</b> Tendang &nbsp; <b>C</b> Perisai (tahan) &nbsp; <b>V</b> Elak &nbsp; <b>Spasi</b> Kuasa ⚡ &nbsp; <b>B</b> Super ⭐ &nbsp; <b>→+Z</b> Jurus khas &nbsp; <b>P</b> Jeda</div>
 
     <!-- MENU UTAMA -->
     <section id="scr-menu" class="screen">
       <div class="menu-top">
         <span class="pill coins">🪙 <b class="coin-val">0</b></span>
+        <button id="btn-music" class="pill btn-icon" aria-label="Muzik">🎵</button>
         <button id="btn-sound" class="pill btn-icon" aria-label="Bunyi">🔊</button>
       </div>
       <div class="menu-col">
@@ -77,13 +79,12 @@
         </div>
         <div class="tabs" id="gar-tabs">
           <button class="tab on" data-tab="upg">⬆ Naik Taraf</button>
-          <button class="tab" data-tab="pow">⚡ Kuasa Khas</button>
           <button class="tab" data-tab="skin">🎨 Cat</button>
         </div>
         <div id="tab-upg" class="tab-body"><div id="upg-list"></div></div>
-        <div id="tab-pow" class="tab-body hidden"><div id="pow-list"></div></div>
         <div id="tab-skin" class="tab-body hidden"><div id="skin-list"></div></div>
         <div class="row">
+          <button id="gar-char" class="btn purple">🤖 Tukar Robot</button>
           <button id="gar-fight" class="btn primary">▶ LAWAN <small id="gar-level">Peringkat 1</small></button>
           <button id="gar-menu" class="btn gray">🏠 Menu</button>
         </div>
@@ -104,16 +105,33 @@
       </div>
     </section>
 
+    <!-- PILIH ROBOT -->
+    <section id="scr-select" class="screen">
+      <div class="select-panel">
+        <div class="garage-head">
+          <h2>🤖 PILIH ROBOT</h2>
+          <span class="pill coins">🪙 <b class="coin-val">0</b></span>
+        </div>
+        <div id="char-grid" class="char-grid"></div>
+        <div id="char-info" class="char-info"></div>
+        <div class="row">
+          <button id="sel-action" class="btn blue">✔ Pilih</button>
+          <button id="sel-fight" class="btn primary">▶ LAWAN <small id="sel-level">Peringkat 1</small></button>
+          <button id="sel-menu" class="btn gray">🏠</button>
+        </div>
+      </div>
+    </section>
+
     <!-- SENARAI KOMBO -->
     <section id="scr-combos" class="screen dim">
       <div class="card combos-card">
-        <h2>📜 Senarai Kombo</h2>
-        <p class="hint-small">Tekan butang dengan cepat, satu demi satu, semasa robot sedang menyerang!</p>
-        <div id="combo-list" class="combo-list"></div>
-        <h3>⚡ Kuasa Khas</h3>
-        <p class="hint-small">Pukul musuh untuk isi tenaga ⚡. Bila penuh, tekan <b>⚡ Kuasa</b>. Beli kuasa baharu di 🔧 Garaj.</p>
-        <div id="power-info" class="combo-list"></div>
-        <div class="super-info">⭐ <b>SERANGAN SUPER</b> — pukul musuh &amp; buat kombo untuk isi <b>bar emas ⭐</b>. Bila penuh, tekan <b>⭐ SUPER</b> (papan kekunci: <b>B</b>). Setiap kuasa ⚡ ada SUPER sendiri!<br><span id="super-now"></span></div>
+        <h2>📜 Senarai Jurus &amp; Kombo</h2>
+        <p class="hint-small">Kombo: tekan butang cepat-cepat, satu demi satu. Jurus ▶ / ◀: tekan arah <b>dan</b> butang serentak.</p>
+        <h3 id="char-moves-title">⭐ Jurus Khas</h3>
+        <div id="char-moves" class="combo-list three"></div>
+        <h3>🥊 Kombo Semua Robot</h3>
+        <div id="combo-list" class="combo-list three"></div>
+        <div class="super-info">⭐ <b>SERANGAN SUPER</b> — pukul musuh &amp; buat kombo untuk isi <b>bar emas ⭐</b>. Bila penuh, tekan <b>⭐ SUPER</b> (papan kekunci: <b>B</b>). Setiap robot ada kuasa ⚡ dan SUPER sendiri!</div>
         <button id="combos-back" class="btn primary">✔ Faham!</button>
       </div>
     </section>

@@ -1,7 +1,7 @@
 'use strict';
 /* Bunyi disintesis dengan Web Audio (tiada fail audio diperlukan) + suara (Text-to-Speech). */
 const Sfx = (() => {
-  let ac = null, master = null, noiseBuf = null, enabled = true;
+  let ac = null, master = null, sfxBus = null, musicBus = null, noiseBuf = null, enabled = true, unlocked = false, keepEl = null;
 
   function ensure() {
     if (ac) return ac;
@@ -9,19 +9,49 @@ const Sfx = (() => {
     if (!AC) return null;
     try {
       ac = new AC();
-      master = ac.createGain();
-      master.gain.value = 0.5;
-      master.connect(ac.destination);
+      master = ac.createGain(); master.gain.value = 0.6; master.connect(ac.destination);
+      sfxBus = ac.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
+      musicBus = ac.createGain(); musicBus.gain.value = 0.32; musicBus.connect(master);
       noiseBuf = ac.createBuffer(1, Math.floor(ac.sampleRate * 1.5), ac.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     } catch (e) { ac = null; }
     return ac;
   }
+  // Fail WAV senyap (dijana) — memainkannya membolehkan bunyi keluar walaupun suis senyap iPhone dihidupkan
+  function silentWavUrl() {
+    const sr = 8000, n = sr, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+    const w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    w(36, 'data'); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+  // Dipanggil pada setiap sentuhan/klik/kekunci: hidupkan audio (wajib untuk iPhone & Android)
   function unlock() {
     const a = ensure();
-    if (a && a.state === 'suspended') a.resume();
+    if (!a) return;
+    if (a.state !== 'running') { try { a.resume(); } catch (e) { } }
+    if (unlocked) return;
+    unlocked = true;
+    try { const b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); } catch (e) { }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+    try {
+      keepEl = document.createElement('audio');
+      keepEl.src = silentWavUrl(); keepEl.loop = true;
+      keepEl.setAttribute('playsinline', ''); keepEl.setAttribute('webkit-playsinline', '');
+      const pr = keepEl.play(); if (pr && pr.catch) pr.catch(() => { unlocked = false; });
+    } catch (e) { }
   }
+  ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev =>
+    document.addEventListener(ev, unlock, { passive: true, capture: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (!ac) return;
+    if (document.hidden) { try { ac.suspend(); } catch (e) { } }
+    else { try { ac.resume(); } catch (e) { } }
+  });
 
   function env(g, t0, v, a, d) {
     g.gain.setValueAtTime(0.0001, t0);
@@ -29,19 +59,19 @@ const Sfx = (() => {
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
   }
   function tone(o, force) {
-    if ((!enabled && !force) || !ensure()) return;
-    const t0 = ac.currentTime + (o.delay || 0);
+    if ((!enabled && !force && !o.bus) || !ensure()) return;
+    const t0 = o.at != null ? o.at : ac.currentTime + (o.delay || 0);
     const osc = ac.createOscillator(), g = ac.createGain();
     osc.type = o.type || 'sine';
     osc.frequency.setValueAtTime(o.f, t0);
     if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t0 + o.d);
     env(g, t0, (o.v ?? 0.3) * (o.vol ?? 1), o.a || 0.005, o.d);
-    osc.connect(g); g.connect(master);
+    osc.connect(g); g.connect(o.bus || sfxBus);
     osc.start(t0); osc.stop(t0 + o.d + 0.05);
   }
   function noise(o) {
-    if (!enabled || !ensure()) return;
-    const t0 = ac.currentTime + (o.delay || 0);
+    if ((!enabled && !o.bus) || !ensure()) return;
+    const t0 = o.at != null ? o.at : ac.currentTime + (o.delay || 0);
     const src = ac.createBufferSource(); src.buffer = noiseBuf;
     const f = ac.createBiquadFilter();
     f.type = o.ft || 'lowpass';
@@ -49,12 +79,58 @@ const Sfx = (() => {
     if (o.fqTo) f.frequency.exponentialRampToValueAtTime(o.fqTo, t0 + o.d);
     const g = ac.createGain();
     env(g, t0, (o.v ?? 0.3) * (o.vol ?? 1), o.a || 0.004, o.d);
-    src.connect(f); f.connect(g); g.connect(master);
-    src.start(t0); src.stop(t0 + o.d + 0.05);
+    src.connect(f); f.connect(g); g.connect(o.bus || sfxBus);
+    src.start(t0, Math.random() * 0.5); src.stop(t0 + o.d + 0.05);
   }
   function seq(notes, type, v, gap, d) {
     notes.forEach((f, i) => tone({ f, type, v, d: d || 0.16, delay: i * gap }));
   }
+
+  // ───── Muzik latar (dijana, tiada fail) ─────
+  const midi = n => 440 * Math.pow(2, (n - 69) / 12);
+  const TRACKS = {
+    fight: { bpm: 138, prog: [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], lead: [76, 74, 72, 74, 76, 79, 76, 74, 72, 71, 72, 74, 72, 71, 69, 67] },
+    menu: { bpm: 100, prog: [[48, 52, 55], [57, 60, 64], [53, 57, 60], [55, 59, 62]], lead: [72, 0, 76, 0, 79, 0, 76, 74, 72, 0, 69, 0, 71, 0, 74, 0] },
+  };
+  let track = null, want = null, step = 0, nextT = 0, timer = null, musicOn = true;
+  function schedule() {
+    if (!ac || ac.state !== 'running' || !track) return;
+    const T = TRACKS[track], spb = 60 / T.bpm / 4, bus = musicBus;
+    if (nextT < ac.currentTime) nextT = ac.currentTime + 0.05;
+    while (nextT < ac.currentTime + 0.15) {
+      const t = nextT, s = step % 16, bar = Math.floor(step / 16) % 4, ch = T.prog[bar];
+      if (track === 'fight') {
+        if (s % 4 === 0) { tone({ f: 150, to: 45, d: 0.16, v: 0.7, at: t, bus }); }
+        if (s === 4 || s === 12) noise({ fq: 1800, d: 0.14, v: 0.35, at: t, bus });
+        if (s % 2 === 1) noise({ ft: 'highpass', fq: 7000, d: 0.04, v: 0.16, at: t, bus });
+        if (s % 2 === 0) tone({ f: midi(ch[0] - 12 + (s % 8 === 6 ? 12 : 0)), type: 'square', d: spb * 1.7, v: 0.13, at: t, bus });
+        tone({ f: midi(ch[s % 3] + 12), type: 'triangle', d: spb * 0.9, v: 0.06, at: t, bus });
+        const ln = T.lead[(s + bar * 4) % 16];
+        if (bar % 2 === 1 && s % 2 === 0 && ln) tone({ f: midi(ln), type: 'square', d: spb * 1.8, v: 0.045, at: t, bus });
+      } else {
+        if (s === 0 || s === 8) tone({ f: 120, to: 50, d: 0.18, v: 0.4, at: t, bus });
+        if (s === 4 || s === 12) noise({ ft: 'highpass', fq: 6000, d: 0.05, v: 0.1, at: t, bus });
+        if (s === 0) ch.forEach(n => tone({ f: midi(n), type: 'triangle', d: spb * 15, v: 0.05, a: 0.08, at: t, bus }));
+        if (s % 4 === 0) tone({ f: midi(ch[0] - 12), type: 'sine', d: spb * 3.5, v: 0.18, at: t, bus });
+        if (s % 2 === 0) tone({ f: midi(ch[(s / 2) % 3] + 12), type: 'triangle', d: spb * 1.5, v: 0.05, at: t, bus });
+        const ln = T.lead[s];
+        if (bar === 1 && ln) tone({ f: midi(ln), type: 'sine', d: spb * 1.8, v: 0.06, at: t, bus });
+      }
+      nextT += spb; step++;
+    }
+  }
+  function startTrack() {
+    if (!want || !musicOn) { track = null; return; }
+    if (track === want) return;
+    track = want; step = 0; nextT = 0;
+  }
+  setInterval(() => { if (want && musicOn && track !== want && ac && ac.state === 'running') startTrack(); schedule(); }, 30);
+  const Music = {
+    play(name) { want = name; if (ac && ac.state === 'running') startTrack(); },
+    stop() { want = null; track = null; },
+    setEnabled(v) { musicOn = !!v; if (!musicOn) track = null; else if (want && ac && ac.state === 'running') startTrack(); },
+    get enabled() { return musicOn; }
+  };
 
   const S = {
     punch: (vol) => { noise({ fq: 900, d: 0.12, v: 0.5, vol }); tone({ f: 150, to: 55, d: 0.16, v: 0.6, vol }); },
@@ -135,7 +211,7 @@ const Sfx = (() => {
   if ('speechSynthesis' in window) { try { speechSynthesis.getVoices(); } catch (e) { } }
 
   return {
-    unlock, play, playNotes, speak,
+    unlock, play, playNotes, speak, Music,
     setEnabled(v) { enabled = !!v; },
     get enabled() { return enabled; }
   };

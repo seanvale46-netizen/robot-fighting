@@ -7,6 +7,7 @@
 
   Save.load();
   Sfx.setEnabled(Save.d.settings.sound);
+  Sfx.Music.setEnabled(Save.d.settings.music !== false);
   Game.init(cv);
   Rehat.bind();
 
@@ -26,7 +27,7 @@
   layout();
 
   // ───────────── Skrin ─────────────
-  const SCREENS = ['scr-menu', 'scr-result', 'scr-garage', 'scr-pause', 'scr-gate', 'scr-settings', 'scr-combos'];
+  const SCREENS = ['scr-menu', 'scr-result', 'scr-garage', 'scr-pause', 'scr-gate', 'scr-settings', 'scr-combos', 'scr-select'];
   let current = 'scr-menu';
   function show(id) {
     current = id;
@@ -35,6 +36,7 @@
     $('btn-pause').classList.toggle('hidden', !fighting);
     $('touch').classList.toggle('hidden', !(fighting && isTouch()));
     $('keys-hint').classList.add('hidden');
+    if (!Rehat.active) Sfx.Music.play(Game.scene === 'fight' && (id === null || id === 'scr-pause' || id === 'scr-combos') ? 'fight' : 'menu');
     refreshInfo();
   }
   function refreshInfo() {
@@ -42,6 +44,8 @@
     $('play-level').textContent = 'Peringkat ' + Save.d.level;
     $('gar-level').textContent = 'Peringkat ' + Save.d.level;
     $('btn-sound').textContent = Save.d.settings.sound ? '🔊' : '🔇';
+    $('btn-music').textContent = Save.d.settings.music !== false ? '🎵' : '🎵✖';
+    $('sel-level').textContent = 'Peringkat ' + Save.d.level;
   }
   function fmt(s) { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 
@@ -50,8 +54,7 @@
   function fight(level) {
     Sfx.unlock();
     Game.startLevel(level || Save.d.level);
-    const pw = Game.POWERS[Save.d.power] || Game.POWERS.laser;
-    $('tc-special-ico').textContent = pw.ikon;
+    $('tc-special-ico').textContent = Game.charInfo(Save.d.char).powerIkon;
     show(null);
     if (!isTouch()) { $('keys-hint').classList.remove('hidden'); clearTimeout(fight._t); fight._t = setTimeout(() => $('keys-hint').classList.add('hidden'), 7000); }
   }
@@ -102,40 +105,12 @@
   function setTab(t) {
     garTab = t;
     document.querySelectorAll('#gar-tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-    for (const id of ['upg', 'pow', 'skin']) $('tab-' + id).classList.toggle('hidden', id !== t);
+    for (const id of ['upg', 'skin']) $('tab-' + id).classList.toggle('hidden', id !== t);
   }
   document.querySelectorAll('#gar-tabs .tab').forEach(b => b.addEventListener('click', () => { Sfx.play('click'); setTab(b.dataset.tab); }));
 
-  function buildPowers() {
-    const pl = $('pow-list');
-    pl.innerHTML = '';
-    for (const id of Game.POWER_IDS) {
-      const pw = Game.POWERS[id];
-      const own = Save.d.powers.includes(id), on = Save.d.power === id;
-      const row = document.createElement('div');
-      row.className = 'upg' + (on ? ' equipped' : '');
-      row.innerHTML = `<div class="upg-ico">${pw.ikon}</div><div class="upg-info"><b>${pw.nama}</b><span>${pw.desc}</span><span class="sup">⭐ SUPER: ${pw.sup}</span></div>`;
-      const b = document.createElement('button');
-      b.className = 'btn buy ' + (on ? 'green' : own ? 'blue' : Save.d.coins >= pw.harga ? 'primary' : 'locked');
-      b.innerHTML = on ? '✔ Dipakai' : own ? 'Pakai' : `🪙 ${pw.harga}`;
-      b.disabled = on;
-      b.addEventListener('click', () => {
-        if (!own) {
-          if (Save.d.coins < pw.harga) { Sfx.play('wrong'); toast('Syiling tidak cukup! Main atau belajar 📚 untuk dapat lebih 🪙'); return; }
-          Save.d.coins -= pw.harga; Save.d.powers.push(id); Sfx.play('buy');
-          toast(`${pw.ikon} ${pw.nama} dibeli & dipakai!`);
-        } else Sfx.play('click');
-        Save.d.power = id; Save.save();
-        Game.refreshLook();
-        buildGarage(); refreshInfo();
-      });
-      row.appendChild(b);
-      pl.appendChild(row);
-    }
-  }
-
   function buildGarage() {
-    buildPowers();
+    if (garTab !== 'upg' && garTab !== 'skin') garTab = 'upg';
     setTab(garTab);
     const ul = $('upg-list');
     ul.innerHTML = '';
@@ -167,7 +142,8 @@
       const own = Save.d.skins.includes(i), on = Save.d.skin === i;
       const b = document.createElement('button');
       b.className = 'skin' + (on ? ' on' : '') + (own ? '' : ' lock');
-      b.style.setProperty('--m', s.main); b.style.setProperty('--a', s.accent);
+      const cd = Game.charInfo(Save.d.char).d;
+      b.style.setProperty('--m', i === 0 ? cd.main : s.main); b.style.setProperty('--a', i === 0 ? cd.accent : s.accent);
       b.title = s.nama;
       b.innerHTML = `<span class="sw"></span><small>${own ? s.nama : '🪙 ' + s.harga}</small>`;
       b.addEventListener('click', () => {
@@ -191,17 +167,69 @@
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
-  // ───────────── Senarai kombo ─────────────
+  // ───────────── Pilih robot ─────────────
+  let viewChar = Save.d.char;
+  const pct = (v, lo, hi) => Math.round(Math.max(0.08, Math.min(1, (v - lo) / (hi - lo))) * 100);
+  function openSelect() {
+    viewChar = Save.d.char;
+    Game.showGarage(viewChar);
+    buildSelect();
+    show('scr-select');
+  }
+  function buildSelect() {
+    const grid = $('char-grid');
+    grid.innerHTML = '';
+    for (const c of Game.CHARS) {
+      const own = Save.d.chars.includes(c.id);
+      const b = document.createElement('button');
+      b.className = 'char-card' + (c.id === viewChar ? ' view' : '') + (c.id === Save.d.char ? ' mine' : '') + (own ? '' : ' lock');
+      b.style.setProperty('--m', c.d.main); b.style.setProperty('--a', c.d.accent);
+      b.innerHTML = `<span class="cc-sw">${c.ikon}</span><span><b>${c.nama}</b><small>${c.id === Save.d.char ? '✔ Dipilih' : own ? 'Milik kamu' : '🔒 🪙 ' + c.harga}</small></span>`;
+      b.addEventListener('click', () => { Sfx.play('click'); viewChar = c.id; Game.showGarage(c.id); buildSelect(); });
+      grid.appendChild(b);
+    }
+    const ci = Game.charInfo(viewChar), own = Save.d.chars.includes(viewChar);
+    $('char-info').innerHTML = `<h3>${ci.ikon} ${ci.nama}</h3><div class="ci-type">${ci.jenis}</div>
+      <div class="stats3">
+        <span>❤️ Nyawa</span><span class="sb"><i style="width:${pct(ci.stat.hp, 0.7, 1.35)}%"></i></span>
+        <span>💪 Kuasa</span><span class="sb"><i style="width:${pct(ci.stat.dmg, 0.75, 1.25)}%"></i></span>
+        <span>🚀 Laju</span><span class="sb"><i style="width:${pct(ci.stat.spd, 0.7, 1.35)}%"></i></span>
+      </div>
+      <div class="moves">
+        <span class="mk">▶ + 👊</span><span><b>${ci.fpName}</b> ${ci.fpDesc}</span>
+        <span class="mk">▶ + 🦶</span><span><b>${ci.fkName}</b> ${ci.fkDesc}</span>
+        <span class="mk">🦶 👊</span><span><b>${ci.sigName}</b> ${ci.sigDesc}</span>
+        <span class="mk">⚡ Kuasa</span><span><b>${ci.powerIkon} ${ci.powerName}</b> ${ci.powerDesc}</span>
+        <span class="mk">⭐ SUPER</span><span><b>${ci.superName}</b></span>
+      </div>`;
+    const act = $('sel-action');
+    if (viewChar === Save.d.char) { act.textContent = '✔ Dipilih'; act.disabled = true; act.className = 'btn green'; }
+    else if (own) { act.textContent = '✔ Pilih robot ini'; act.disabled = false; act.className = 'btn blue'; }
+    else { act.innerHTML = `🔓 Beli 🪙 ${ci.harga}`; act.disabled = false; act.className = 'btn ' + (Save.d.coins >= ci.harga ? 'primary' : 'locked'); }
+    refreshInfo();
+  }
+  function selectAction() {
+    const ci = Game.charInfo(viewChar);
+    if (!Save.d.chars.includes(viewChar)) {
+      if (Save.d.coins < ci.harga) { Sfx.play('wrong'); toast('Syiling tidak cukup! Main atau belajar 📚 untuk dapat lebih 🪙'); return; }
+      Save.d.coins -= ci.harga; Save.d.chars.push(viewChar); Sfx.play('buy');
+      toast(`${ci.ikon} ${ci.nama} kini milik kamu!`);
+    } else Sfx.play('click');
+    Save.d.char = viewChar; Save.save();
+    Game.showGarage(viewChar);
+    buildSelect();
+  }
+
+  // ───────────── Senarai jurus & kombo ─────────────
   let comboReturn = 'scr-menu';
   function openCombos(from) {
     comboReturn = from;
-    $('combo-list').innerHTML = Game.COMBOS.map(c => `<div class="combo-item"><div class="combo-keys">${c.keys}</div><div><b>${c.nama}</b><span>${c.desc}</span></div></div>`).join('');
-    $('power-info').innerHTML = Game.POWER_IDS.map(id => {
-      const p = Game.POWERS[id], own = Save.d.powers.includes(id);
-      return `<div class="combo-item ${own ? '' : 'lock'}"><div class="combo-keys">${p.ikon}</div><div><b>${p.nama}${Save.d.power === id ? ' ✔' : own ? '' : ' 🔒'}</b><span>${p.desc}</span></div></div>`;
-    }).join('');
-    const cur = Game.POWERS[Save.d.power] || Game.POWERS.laser;
-    $('super-now').innerHTML = `SUPER kamu sekarang: <b>${cur.ikon} ${cur.sup}</b> — tukar kuasa di 🔧 Garaj untuk dapat SUPER lain!`;
+    const item = (k, n, d) => `<div class="combo-item"><div class="combo-keys">${k}</div><div><b>${n}</b><span>${d || ''}</span></div></div>`;
+    const ci = Game.charInfo(Save.d.char);
+    $('char-moves-title').textContent = `⭐ Jurus Khas ${ci.nama}`;
+    $('char-moves').innerHTML = item('▶ + 👊', ci.fpName, ci.fpDesc) + item('▶ + 🦶', ci.fkName, ci.fkDesc) + item('🦶 👊', ci.sigName, ci.sigDesc) +
+      item('⚡', ci.powerName, ci.powerDesc) + item('⭐', 'SUPER ' + ci.superName, 'Bila bar emas ⭐ penuh') + item('🤖', 'Robot lain', 'Tukar di 🤖 Pilih Robot');
+    $('combo-list').innerHTML = Game.COMBOS.map(c => item(c.keys, c.nama, c.desc)).join('');
     show('scr-combos');
   }
 
@@ -270,7 +298,15 @@
 
   // ───────────── Butang ─────────────
   const on = (id, fn) => $(id).addEventListener('click', e => { Sfx.unlock(); fn(e); });
-  on('btn-play', () => { Sfx.play('click'); fight(Save.d.level); });
+  on('btn-play', () => { Sfx.play('click'); openSelect(); });
+  on('gar-char', () => { Sfx.play('click'); openSelect(); });
+  on('sel-action', () => selectAction());
+  on('sel-fight', () => { Sfx.play('click'); fight(Save.d.level); });
+  on('sel-menu', () => { Sfx.play('click'); goMenu(); });
+  on('btn-music', () => {
+    Save.d.settings.music = Save.d.settings.music === false; Save.save();
+    Sfx.Music.setEnabled(Save.d.settings.music); refreshInfo(); Sfx.play('click');
+  });
   on('btn-garage', () => { Sfx.play('click'); goGarage(); });
   on('btn-learn', () => { Sfx.play('click'); Rehat.start(true); });
   on('btn-parent', () => { Sfx.play('click'); openGate(); });
@@ -315,6 +351,7 @@
   // ───────────── Rehat ─────────────
   Rehat.hooks.onStart = () => {
     Game.setFrozen(true);
+    Sfx.Music.stop();
     $('touch').classList.add('hidden');
     $('btn-pause').classList.add('hidden');
   };
@@ -332,7 +369,7 @@
     KeyZ: 'punch', KeyJ: 'punch', KeyX: 'kick', KeyK: 'kick',
     KeyC: 'block', KeyL: 'block', ArrowDown: 'block', KeyS: 'block',
     KeyV: 'dodge', KeyI: 'dodge', ShiftLeft: 'dodge', ShiftRight: 'dodge',
-    Space: 'special', KeyU: 'special', ArrowUp: 'special', KeyW: 'special',
+    Space: 'special', KeyU: 'special', ArrowUp: 'jump', KeyW: 'jump',
     KeyB: 'super', KeyQ: 'super', Enter: 'super'
   };
   window.addEventListener('keydown', e => {

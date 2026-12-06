@@ -13,8 +13,10 @@ const Save = (() => {
       skins: [0],
       power: 'laser',
       powers: ['laser'],
+      char: 'perkasa',
+      chars: ['perkasa'],
       rehat: { elapsed: 0, pending: false },
-      settings: { intervalMin: 10, perSubject: 1, sound: true, subjects: {} },
+      settings: { intervalMin: 10, perSubject: 1, sound: true, music: true, subjects: {} },
       asked: {},
       stats: { breaks: 0, correct: 0, answered: 0, wins: 0, losses: 0 }
     };
@@ -35,6 +37,11 @@ const Save = (() => {
       const raw = localStorage.getItem(KEY);
       if (raw) data = merge(defaults(), JSON.parse(raw));
     } catch (e) { data = defaults(); }
+    // kuasa yang pernah dibeli → buka robot yang berkaitan
+    const map = { laser: 'perkasa', roket: 'roketa', gempa: 'badak', pedang: 'pendekar', petir: 'halilintar', ais: 'kristal' };
+    for (const p of data.powers || []) { const c = map[p]; if (c && !data.chars.includes(c)) data.chars.push(c); }
+    if (!data.charMigrated) { data.charMigrated = true; if (map[data.power]) data.char = map[data.power]; }
+    if (!data.chars.includes(data.char)) data.char = 'perkasa';
     return data;
   }
   function save() {

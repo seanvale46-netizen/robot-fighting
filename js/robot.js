@@ -283,6 +283,54 @@ const Robot = (() => {
       ctx.beginPath(); ctx.moveTo(4, -10); ctx.lineTo(24, -10); ctx.lineWidth = 3; ctx.stroke();
       for (const x of [9, 14, 19]) { ctx.beginPath(); ctx.moveTo(x, -13); ctx.lineTo(x, -7); ctx.stroke(); }
       circle(ctx, -14, -36, 2.5, P.out); circle(ctx, -14, -8, 2.5, P.out);
+    } else if (type === 'badak') {
+      // kepala badak: tanduk besar di hadapan
+      rr(ctx, -24, -44, 52, 48, 14);
+      ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      rr(ctx, -18, -40, 26, 8, 4); ctx.fillStyle = P.mainL; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(10, -4); ctx.lineTo(34, -8); ctx.lineTo(34, -26); ctx.lineTo(12, -24); ctx.closePath();
+      ctx.fillStyle = P.metal; ctx.fill(); ctx.lineWidth = 3.5; ctx.stroke();
+      ctx.fillStyle = '#f2ead8';
+      ctx.beginPath(); ctx.moveTo(24, -24); ctx.quadraticCurveTo(40, -36, 46, -64); ctx.quadraticCurveTo(30, -44, 14, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4, -40); ctx.quadraticCurveTo(12, -50, 14, -62); ctx.quadraticCurveTo(18, -48, 16, -40); ctx.closePath(); ctx.fill(); ctx.stroke();
+      glowOn(); rr(ctx, 2, -36, 16, 7, 3.5); ctx.fillStyle = P.glow; ctx.fill(); glowOff();
+      circle(ctx, -8, -20, 7, P.accent, P.out);
+    } else if (type === 'kilat') {
+      // dua antena berbentuk kilat
+      ctx.fillStyle = P.accent; ctx.strokeStyle = P.out; ctx.lineWidth = 3;
+      for (const [x, s2] of [[-10, -1], [6, 1]]) {
+        ctx.beginPath();
+        ctx.moveTo(x, -40); ctx.lineTo(x + s2 * 8 - 6, -58); ctx.lineTo(x + s2 * 2, -56); ctx.lineTo(x + s2 * 10 - 8, -78);
+        ctx.lineTo(x + s2 * 4 + 4, -54); ctx.lineTo(x + s2 * 10 - 2, -56); ctx.lineTo(x + 6, -40); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+      rr(ctx, -20, -44, 44, 44, 18);
+      ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 4; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-2, -36); ctx.lineTo(28, -30); ctx.lineTo(28, -14); ctx.lineTo(4, -10); ctx.closePath();
+      ctx.fillStyle = P.metalD; ctx.fill(); ctx.lineWidth = 3.5; ctx.stroke();
+      glowOn(); ctx.beginPath(); ctx.moveTo(4, -30); ctx.lineTo(26, -26); ctx.lineTo(24, -20); ctx.lineTo(6, -22); ctx.closePath(); ctx.fillStyle = P.glow; ctx.fill(); glowOff();
+    } else if (type === 'pendekar') {
+      // topi keledar pendekar dengan jambul berkibar
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = P.out; ctx.lineWidth = 15;
+      ctx.beginPath(); ctx.moveTo(-2, -44); ctx.quadraticCurveTo(-34, -64 + Math.sin(f.t * 6) * 4, -56, -34 + Math.sin(f.t * 6 + 1) * 6); ctx.stroke();
+      ctx.strokeStyle = P.accent; ctx.lineWidth = 9; ctx.stroke();
+      rr(ctx, -22, -46, 46, 48, 14);
+      ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-22, -24); ctx.lineTo(24, -24); ctx.lineTo(24, -4); ctx.lineTo(4, 0); ctx.lineTo(-22, -6); ctx.closePath();
+      ctx.fillStyle = P.metalD; ctx.fill(); ctx.lineWidth = 3.5; ctx.stroke();
+      glowOn(); ctx.beginPath(); ctx.moveTo(6, -34); ctx.lineTo(24, -30); ctx.lineTo(8, -28); ctx.closePath(); ctx.fillStyle = P.glow; ctx.fill(); glowOff();
+      ctx.fillStyle = P.accent; ctx.beginPath(); ctx.moveTo(-14, -46); ctx.lineTo(-4, -60); ctx.lineTo(2, -46); ctx.closePath(); ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
+    } else if (type === 'kristal') {
+      // kepala dengan serpihan kristal
+      ctx.fillStyle = '#e9fbff'; ctx.strokeStyle = P.out; ctx.lineWidth = 3;
+      for (const [x, h, w] of [[-12, 30, 7], [0, 42, 8], [12, 28, 7]]) {
+        ctx.beginPath(); ctx.moveTo(x - w, -38); ctx.lineTo(x, -38 - h); ctx.lineTo(x + w, -38); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(-22, -6); ctx.lineTo(-24, -32); ctx.lineTo(-8, -46); ctx.lineTo(14, -46); ctx.lineTo(28, -30); ctx.lineTo(26, -6); ctx.lineTo(4, 2); ctx.closePath();
+      ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 4; ctx.stroke();
+      glowOn(); rr(ctx, 4, -32, 22, 9, 4.5); ctx.fillStyle = P.glow; ctx.fill(); glowOff();
+      ctx.lineWidth = 3; ctx.stroke();
     } else if (type === 'raksasa') {
       if (d.horns) {
         ctx.fillStyle = '#f4ecd8'; ctx.strokeStyle = P.out; ctx.lineWidth = 3.5;
@@ -326,6 +374,27 @@ const Robot = (() => {
     for (let i = 2; i < pts.length - 1; i += 3) circle(ctx, pts[i].x, pts[i].y - pts[i].r * 0.4, pts[i].r * 0.35, P.accent);
   }
 
+  function drawBackGear(ctx, J, P, d) {
+    ctx.save();
+    ctx.translate(J.hip.x, J.hip.y); ctx.rotate(J.L);
+    if (d.sword) {
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = P.out; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(-30, -40); ctx.lineTo(-74, -168); ctx.stroke();
+      ctx.strokeStyle = '#dfe6f0'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-34, -52); ctx.lineTo(-62, -132); ctx.stroke();
+      ctx.strokeStyle = P.out; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(-64, -138); ctx.lineTo(-76, -172); ctx.stroke();
+      ctx.strokeStyle = P.accent; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-64, -138); ctx.lineTo(-76, -172); ctx.stroke();
+      ctx.fillStyle = P.accent; rr(ctx, -76, -142, 26, 8, 4); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = P.out; ctx.stroke();
+    }
+    if (d.pods) {
+      rr(ctx, -52, -146, 44, 34, 7);
+      ctx.fillStyle = P.metal; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      for (const x of [-42, -30, -18]) {
+        ctx.beginPath(); ctx.moveTo(x - 5, -146); ctx.lineTo(x, -160); ctx.lineTo(x + 5, -146); ctx.closePath();
+        ctx.fillStyle = P.accent; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
   function drawJet(ctx, J, P, f) {
     ctx.save();
     ctx.translate(J.hip.x, J.hip.y); ctx.rotate(J.L);
@@ -366,6 +435,7 @@ const Robot = (() => {
     drawPad(ctx, J.shB, J.aB, J.L, pb, d, false);
     drawLeg(ctx, J.hpB, J.lB, pb, J.gB);
     if (d.jet) drawJet(ctx, J, pf, f);
+    if (d.pods || d.sword) drawBackGear(ctx, J, pf, d);
     drawLeg(ctx, J.hpF, J.lF, pf, J.gF);
     drawTorso(ctx, J, pf, d, f);
     drawHead(ctx, J, pf, d, f);
