@@ -309,7 +309,7 @@
   function openSettings() {
     const S = Save.d.settings;
     seg($('set-interval'), [5, 10, 15, 20], S.intervalMin, v => v + ' minit', v => { S.intervalMin = v; Save.save(); openSettings(); });
-    seg($('set-per'), [1, 2, 3], S.perSubject, v => v + ' soalan', v => { S.perSubject = v; Save.save(); openSettings(); });
+    seg($('set-per'), [1, 2, 3, 4, 5], S.perSubject, v => v + ' soalan', v => { S.perSubject = v; Save.save(); openSettings(); });
     const box = $('set-subjects');
     box.innerHTML = '';
     for (const s of Subjek.SENARAI) {

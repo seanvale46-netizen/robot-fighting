@@ -40,6 +40,53 @@ const Subjek = (() => {
   const NAMA_BENDA = { '🍎': 'epal', '🍊': 'oren', '⭐': 'bintang', '🎈': 'belon', '🐟': 'ikan', '🌸': 'bunga', '⚽': 'bola', '🍓': 'strawberi', '🚗': 'kereta', '🐤': 'anak ayam' };
   const PERKATAAN = ['kosong', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'lapan', 'sembilan', 'sepuluh',
     'sebelas', 'dua belas', 'tiga belas', 'empat belas', 'lima belas', 'enam belas', 'tujuh belas', 'lapan belas', 'sembilan belas', 'dua puluh'];
+  const EN_NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+    'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+  const VOKAL = 'aeiou';
+  // Perkataan sebenar yang tidak boleh dijadikan jawapan salah (supaya tiada dua jawapan betul)
+  const BM_REAL = new Set(('kotak kita kata buka bulu batu bila bilik bukan bulan bunga kakak katil kitab tapi topi roti rata susu sisi bola ' +
+    'bali balu buku baku beku kaku kuku lagu lagi mata mati bisa ikan ikat itik ayam ayah awan ekor kaki kuda kopi kunci pintu pasar ' +
+    'pagi padi pada roda rusa rumah sapu sabun satu suka sudu suku tiga tali tahu tepi tikus telur gula gigi guli gajah jam bas baju ' +
+    'kain kaya kayu kasut kasar katak kapal belon bulan balon pisang pasang kucing kacang bunga bangau lebah labah payung pokok ' +
+    'kelapa kelopak epal basikal harimau matahari telur arnab').split(' '));
+  const EN_REAL = new Set(('cut cot cat big bug beg bog bag peg pug pig hot hit hut hat son sin sun dig dug dog bet bit but bat bee ' +
+    'see sea tree free three ball bell bill bull doll dull fan fin fun fish dish moon mean man men pen pan pin top tip tap tin ten ' +
+    'tan car cur far for fox box bus bas buzz cow how now bow egg milk silk book look cook star stir hat hot home house mouse lion ' +
+    'line apple monkey money duck dock luck lock frog snake zebra orange banana elephant umbrella').split(' '));
+  // Ejaan salah yang munasabah (untuk soalan "pilih ejaan yang betul")
+  function salahEja(w, n = 3, real = BM_REAL) {
+    const out = new Set();
+    let guard = 0;
+    while (out.size < n && guard++ < 200) {
+      const a = w.split(''), r = Math.random(), i = R(0, a.length - 1);
+      if (r < 0.35 && a.length > 2) { const j = Math.min(a.length - 1, i + 1); if (a[i] === a[j]) continue; [a[i], a[j]] = [a[j], a[i]]; }
+      else if (r < 0.7) { const vi = a.map((c, k) => VOKAL.includes(c) ? k : -1).filter(k => k >= 0); if (!vi.length) continue; const k = pick(vi); a[k] = pick(VOKAL.replace(a[k], '').split('')); }
+      else if (r < 0.85) a.splice(i, 0, a[i]);
+      else if (a.length > 3) a.splice(i, 1);
+      const v = a.join('');
+      if (v !== w && !real.has(v)) out.add(v);
+    }
+    return [...out];
+  }
+  // Perkataan BM bergambar (dengan suku kata)
+  const BM_KATA = [
+    ['kucing', '🐱', 'ku-cing'], ['ikan', '🐟', 'i-kan'], ['bola', '⚽', 'bo-la'], ['buku', '📘', 'bu-ku'], ['rumah', '🏠', 'ru-mah'],
+    ['kereta', '🚗', 'ke-re-ta'], ['pisang', '🍌', 'pi-sang'], ['bunga', '🌸', 'bu-nga'], ['bulan', '🌙', 'bu-lan'], ['payung', '☂️', 'pa-yung'],
+    ['kasut', '👟', 'ka-sut'], ['topi', '🧢', 'to-pi'], ['epal', '🍎', 'e-pal'], ['telur', '🥚', 'te-lur'], ['roti', '🍞', 'ro-ti'],
+    ['susu', '🥛', 'su-su'], ['katak', '🐸', 'ka-tak'], ['arnab', '🐰', 'ar-nab'], ['lebah', '🐝', 'le-bah'], ['gajah', '🐘', 'ga-jah'],
+    ['harimau', '🐯', 'ha-ri-mau'], ['basikal', '🚲', 'ba-si-kal'], ['matahari', '☀️', 'ma-ta-ha-ri'], ['kelapa', '🥥', 'ke-la-pa'], ['pokok', '🌳', 'po-kok'],
+    ['kapal', '🚢', 'ka-pal'], ['kunci', '🔑', 'kun-ci'], ['jam', '⌚', 'jam'], ['bas', '🚌', 'bas'], ['belon', '🎈', 'be-lon'],
+  ];
+  // Perkataan English bergambar
+  const EN_KATA = [
+    ['dog', '🐶'], ['cat', '🐱'], ['apple', '🍎'], ['fish', '🐟'], ['sun', '☀️'], ['car', '🚗'], ['egg', '🥚'], ['bee', '🐝'],
+    ['ball', '⚽'], ['lion', '🦁'], ['monkey', '🐵'], ['moon', '🌙'], ['star', '⭐'], ['tree', '🌳'], ['house', '🏠'], ['banana', '🍌'],
+    ['pig', '🐷'], ['duck', '🦆'], ['umbrella', '☂️'], ['elephant', '🐘'], ['orange', '🍊'], ['snake', '🐍'], ['zebra', '🦓'], ['cow', '🐮'],
+    ['bag', '🎒'], ['book', '📘'], ['frog', '🐸'], ['milk', '🥛'], ['bus', '🚌'], ['hat', '👒'],
+  ];
+  const EN_JAMAK = { '🍎': 'apples', '⭐': 'stars', '🎈': 'balloons', '🐟': 'fish', '🌸': 'flowers', '⚽': 'balls', '🚗': 'cars', '🐤': 'chicks', '🍓': 'strawberries', '🍊': 'oranges' };
+  const NAMA = ['Ali', 'Siti', 'Mei Ling', 'Ravi', 'Aminah', 'Kumar', 'Farah', 'Daniel', 'Nurul', 'Adam'];
+  const BARANG = [['gula-gula', 'biji'], ['belon', 'biji'], ['buku', 'buah'], ['guli', 'biji'], ['epal', 'biji'], ['pensel', 'batang'], ['bunga', 'kuntum'], ['setem', 'keping']];
 
   const SENARAI = [
     // ───────────────────────── BAHASA MELAYU ─────────────────────────
@@ -75,6 +122,64 @@ const Subjek = (() => {
         { g: '👟', q: 'Ini ialah...', b: 'kasut', s: ['baju', 'topi', 'beg'] },
         { q: 'Huruf besar bagi huruf "d" ialah...', b: 'D', s: ['B', 'P', 'Q'] },
         { g: '🐔', q: 'Pilih ejaan yang betul.', b: 'ayam', s: ['aiam', 'ayem', 'ajam'] },
+        () => { // gabung suku kata
+          const w = pick(BM_KATA.filter(x => x[2].split('-').length === 2)), [a, b] = w[2].split('-');
+          const lain = pick(BM_KATA.filter(x => x !== w && x[2].split('-').length === 2))[2].split('-')[1];
+          return { q: `Gabungkan suku kata:  ${a} + ${b}`, qs: `Gabungkan suku kata ${a} dan ${b}`, b: w[0], s: [b + a, a + lain, a.slice(0, -1) + (a.endsWith('a') ? 'i' : 'a') + b].filter(x => x !== w[0]), i: `${a} + ${b} = ${w[0]} ${w[1]}` };
+        },
+        () => { // huruf yang hilang
+          const w = pick(BM_KATA.filter(x => x[0].length >= 4)), i = R(1, w[0].length - 2), c = w[0][i];
+          const pool = (VOKAL.includes(c) ? VOKAL : 'bcdgkmnprst').replace(c, '').split('')
+            .filter(x => !BM_REAL.has(w[0].slice(0, i) + x + w[0].slice(i + 1)));
+          const s2 = new Set(); let gd = 0; while (s2.size < Math.min(3, pool.length) && gd++ < 50) s2.add(pick(pool));
+          return { g: w[1], q: `Lengkapkan perkataan:  ${w[0].slice(0, i)} _ ${w[0].slice(i + 1)}`, qs: 'Apakah huruf yang hilang?', b: c, s: [...s2], i: `${w[0].split('').join('-')} = ${w[0]} ${w[1]}` };
+        },
+        () => { // ejaan betul
+          const w = pick(BM_KATA);
+          return { g: w[1], q: 'Pilih ejaan yang betul.', b: w[0], s: salahEja(w[0]) };
+        },
+        () => { // bilangan suku kata
+          const w = pick(BM_KATA), n = w[2].split('-').length;
+          return { g: w[1], q: `Berapakah suku kata dalam perkataan "${w[0]}"?`, b: String(n), s: near(n, 2, 1), i: `${w[2]} ada ${n} suku kata.` };
+        },
+        () => { // huruf pertama (bunyi awal)
+          const w = pick(BM_KATA), c = w[0][0];
+          const s2 = new Set(); while (s2.size < 3) { const x = pick('abcdeghijklmnoprstu'.split('')); if (x !== c) s2.add(x); }
+          return { g: w[1], q: 'Nama gambar ini bermula dengan huruf...', b: c, s: [...s2], i: `${w[1]} ${w[0]} bermula dengan huruf "${c}".` };
+        },
+        { q: 'Yang manakah huruf konsonan?', b: 'b', s: ['a', 'e', 'u'], i: 'Selain a, e, i, o, u, huruf lain ialah konsonan.' },
+        { q: 'Yang manakah huruf konsonan?', b: 'm', s: ['i', 'o', 'a'], i: 'Selain a, e, i, o, u, huruf lain ialah konsonan.' },
+        { q: 'Huruf vokal ada berapa?', b: '5', s: ['3', '4', '6'], i: 'a, e, i, o, u' },
+        { q: 'Huruf kecil bagi "B" ialah...', b: 'b', s: ['d', 'p', 'q'] },
+        { q: 'Huruf besar bagi "g" ialah...', b: 'G', s: ['C', 'Q', 'J'] },
+        { q: 'Huruf sebelum "f" ialah...', b: 'e', s: ['g', 'd', 'h'], i: 'd, e, f, g ...' },
+        { g: '🐄', q: 'Ini ialah...', b: 'lembu', s: ['kerbau', 'kambing', 'kuda'] },
+        { g: '🌳', q: 'Ini ialah...', b: 'pokok', s: ['bunga', 'rumput', 'daun'] },
+        { g: '✏️', q: 'Ini ialah...', b: 'pensel', s: ['pemadam', 'pembaris', 'buku'] },
+        { g: '🪑', q: 'Ini ialah...', b: 'kerusi', s: ['meja', 'katil', 'pintu'] },
+        { g: '🍉', q: 'Ini ialah buah...', b: 'tembikai', s: ['betik', 'nanas', 'durian'] },
+        { g: '🥭', q: 'Ini ialah buah...', b: 'mangga', s: ['pisang', 'rambutan', 'jambu'] },
+        { q: 'Apakah lawan kata "siang"?', b: 'malam', s: ['pagi', 'petang', 'tengah hari'] },
+        { q: 'Apakah lawan kata "naik"?', b: 'turun', s: ['lompat', 'jalan', 'lari'] },
+        { q: 'Apakah lawan kata "buka"?', b: 'tutup', s: ['masuk', 'ambil', 'beri'] },
+        { q: 'Apakah lawan kata "gembira"?', b: 'sedih', s: ['suka', 'seronok', 'ketawa'] },
+        { q: 'Apakah lawan kata "laju"?', b: 'perlahan', s: ['cepat', 'pantas', 'deras'] },
+        { q: 'Apakah lawan kata "bersih"?', b: 'kotor', s: ['cantik', 'kemas', 'wangi'] },
+        { q: 'Pilih kata tanya:  "___ nama kamu?"', qs: 'Pilih kata tanya yang betul untuk ayat: nama kamu?', b: 'Siapa', s: ['Bila', 'Berapa', 'Mengapa'], i: 'Siapa nama kamu?' },
+        { q: 'Pilih kata tanya:  "___ umur kamu?"', qs: 'Pilih kata tanya yang betul untuk ayat: umur kamu?', b: 'Berapa', s: ['Siapa', 'Di mana', 'Bila'], i: 'Berapa umur kamu?' },
+        { q: 'Pilih kata tanya:  "___ kamu tinggal?"', qs: 'Pilih kata tanya yang betul untuk ayat: kamu tinggal?', b: 'Di mana', s: ['Siapa', 'Berapa', 'Bila'], i: 'Di mana kamu tinggal?' },
+        { q: 'Ayat ini diakhiri dengan tanda apa?  "Siapakah nama kamu"', b: 'tanda soal ( ? )', s: ['noktah ( . )', 'koma ( , )'], i: 'Ayat tanya diakhiri dengan tanda soal.' },
+        { q: 'Ayat ini diakhiri dengan tanda apa?  "Saya suka makan nasi"', b: 'noktah ( . )', s: ['tanda soal ( ? )', 'koma ( , )'], i: 'Ayat penyata diakhiri dengan noktah.' },
+        { q: 'Pilih perkataan yang sesuai:  "Saya ___ ke sekolah."', b: 'pergi', s: ['makan', 'tidur', 'minum'] },
+        { q: 'Pilih perkataan yang sesuai:  "Adik ___ susu."', b: 'minum', s: ['tulis', 'baca', 'lompat'] },
+        { q: 'Pilih perkataan yang sesuai:  "Kakak ___ buku cerita."', b: 'membaca', s: ['memasak', 'berlari', 'mandi'] },
+        { q: 'Yang manakah nama benda?', b: 'meja', s: ['lari', 'cantik', 'makan'] },
+        { q: 'Yang manakah perbuatan?', b: 'melompat', s: ['kerusi', 'merah', 'besar'] },
+        { g: '📖', q: 'Baca: "Ali ada seekor kucing. Kucing Ali berwarna putih."  Apakah warna kucing Ali?', b: 'putih', s: ['hitam', 'oren', 'kelabu'] },
+        { g: '📖', q: 'Baca: "Siti pergi ke pasar bersama ibu. Mereka membeli ikan."  Siapakah yang pergi bersama Siti?', b: 'ibu', s: ['ayah', 'abang', 'nenek'] },
+        { g: '📖', q: 'Baca: "Hari ini hujan lebat. Amin membawa payung."  Apakah yang Amin bawa?', b: 'payung', s: ['bola', 'beg', 'topi'] },
+        { g: '📖', q: 'Baca: "Mei Ling suka makan pisang. Pisang berwarna kuning."  Apakah buah kegemaran Mei Ling?', b: 'pisang', s: ['epal', 'oren', 'anggur'] },
+        { g: '📖', q: 'Baca: "Ravi bermain bola di padang pada waktu petang."  Di manakah Ravi bermain bola?', b: 'di padang', s: ['di kelas', 'di dapur', 'di pasar'] },
       ]
     },
 
@@ -108,6 +213,69 @@ const Subjek = (() => {
         { q: 'Teacher says "Sit down". You...', b: 'sit down 🪑', s: ['stand up 🧍', 'jump 🦘', 'run 🏃'] },
         { g: '🌳', q: 'This is a...', b: 'tree', s: ['flower', 'house', 'car'] },
         { q: 'Which one is an animal?', b: 'cat 🐱', s: ['pen ✏️', 'ball ⚽', 'bag 🎒'] },
+        () => { // nombor dalam English
+          const n = R(1, 20), s2 = new Set(); while (s2.size < 3) { const v = R(Math.max(1, n - 4), Math.min(20, n + 4)); if (v !== n) s2.add(EN_NUM[v]); }
+          return { q: `How do you say ${n} in English?`, qs: `How do you say ${n} in English?`, b: EN_NUM[n], s: [...s2] };
+        },
+        () => { // membilang
+          const e = pick(Object.keys(EN_JAMAK)), n = R(2, 10), s2 = new Set(); while (s2.size < 3) { const v = R(Math.max(1, n - 3), Math.min(12, n + 3)); if (v !== n) s2.add(EN_NUM[v]); }
+          return { g: e.repeat(n), q: `How many ${EN_JAMAK[e]}?`, b: EN_NUM[n], s: [...s2], i: `There are ${EN_NUM[n]} ${EN_JAMAK[e]}.` };
+        },
+        () => { // huruf seterusnya / sebelum
+          const AB = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', i = R(1, 24), after = Math.random() < 0.6;
+          const ans = AB[after ? i + 1 : i - 1], s2 = new Set(); while (s2.size < 3) { const x = AB[R(Math.max(0, i - 3), Math.min(25, i + 3))]; if (x !== ans) s2.add(x); }
+          return { q: `Which letter comes ${after ? 'after' : 'before'} "${AB[i]}"?`, b: ans, s: [...s2], i: `${AB[i - 1]}, ${AB[i]}, ${AB[i + 1]}` };
+        },
+        () => { // huruf besar / kecil
+          const AB = 'abcdefghijklmnopqrstuvwxyz', c = pick(AB.split('')), big = Math.random() < 0.5;
+          const ans = big ? c.toUpperCase() : c, s2 = new Set(); while (s2.size < 3) { const x = pick(AB.split('')); if (x !== c) s2.add(big ? x.toUpperCase() : x); }
+          return big ? { q: `What is the capital letter of "${c}"?`, b: ans, s: [...s2] } : { q: `What is the small letter of "${c.toUpperCase()}"?`, b: ans, s: [...s2] };
+        },
+        () => { // bunyi awal
+          const w = pick(EN_KATA), c = w[0][0], s2 = new Set(); while (s2.size < 3) { const x = pick('abcdefghlmnoprstwz'.split('')); if (x !== c) s2.add(x); }
+          return { g: w[1], q: 'This word begins with the letter...', b: c, s: [...s2], i: `${w[1]} ${w[0]} begins with "${c}".` };
+        },
+        () => { // ejaan betul
+          const w = pick(EN_KATA);
+          return { g: w[1], q: 'Choose the correct spelling.', b: w[0], s: salahEja(w[0], 3, EN_REAL) };
+        },
+        () => { // perkataan bergambar
+          const w = pick(EN_KATA), s2 = new Set(); while (s2.size < 3) { const x = pick(EN_KATA)[0]; if (x !== w[0]) s2.add(x); }
+          return { g: w[1], q: 'What is this?', b: w[0], s: [...s2] };
+        },
+        { g: '🐸', q: 'What animal is this?', b: 'frog', s: ['fish', 'fox', 'fly'] },
+        { g: '🐒', q: 'What animal is this?', b: 'monkey', s: ['donkey', 'mouse', 'lion'] },
+        { g: '🦁', q: 'What animal is this?', b: 'lion', s: ['tiger', 'bear', 'cat'] },
+        { g: '👂', q: 'This is my...', b: 'ear', s: ['eye', 'arm', 'leg'] },
+        { g: '👄', q: 'This is my...', b: 'mouth', s: ['nose', 'hand', 'foot'] },
+        { g: '✋', q: 'This is my...', b: 'hand', s: ['head', 'foot', 'hair'] },
+        { g: '🟢', q: 'What colour is this?', b: 'green', s: ['red', 'blue', 'brown'] },
+        { g: '🟡', q: 'What colour is this?', b: 'yellow', s: ['orange', 'pink', 'white'] },
+        { g: '🟣', q: 'What colour is this?', b: 'purple', s: ['black', 'green', 'yellow'] },
+        { g: '🟠', q: 'What colour is this?', b: 'orange', s: ['red', 'purple', 'grey'] },
+        { g: '⚫', q: 'What colour is this?', b: 'black', s: ['white', 'blue', 'red'] },
+        { g: '📏', q: 'This is a...', b: 'ruler', s: ['pencil', 'book', 'chair'] },
+        { g: '✏️', q: 'This is a...', b: 'pencil', s: ['ruler', 'eraser', 'bag'] },
+        { g: '😀', q: 'This face is...', b: 'happy', s: ['sad', 'angry', 'sleepy'] },
+        { g: '😢', q: 'This face is...', b: 'sad', s: ['happy', 'funny', 'hungry'] },
+        { q: 'What do you say before you sleep?', b: 'Good night', s: ['Good morning', 'Hello', 'Good afternoon'] },
+        { q: 'Your friend says "Thank you". You say...', b: "You're welcome", s: ['Goodbye', 'Sorry', 'Good morning'] },
+        { q: '"Ibu" in English is...', b: 'mother', s: ['father', 'sister', 'brother'] },
+        { q: '"Ayah" in English is...', b: 'father', s: ['mother', 'baby', 'grandma'] },
+        { q: '"Kuning" in English is...', b: 'yellow', s: ['purple', 'green', 'brown'] },
+        { q: 'Which letter is a vowel?', b: 'e', s: ['b', 't', 'k'], i: 'The vowels are a, e, i, o, u.' },
+        { q: 'Which word begins with "b"?', b: 'ball', s: ['doll', 'cat', 'egg'] },
+        { q: 'Which word begins with "s"?', b: 'sun', s: ['moon', 'fish', 'car'] },
+        { q: 'Which word rhymes with "bee"?', b: 'tree', s: ['bus', 'cup', 'hat'], i: 'b-ee, tr-ee — bee and tree rhyme!' },
+        { q: 'Which word rhymes with "dog"?', b: 'frog', s: ['cat', 'pig', 'sun'], i: 'd-og, fr-og — dog and frog rhyme!' },
+        { q: 'Complete:  "I ___ a boy."', b: 'am', s: ['is', 'are'] },
+        { q: 'Complete:  "She ___ my sister."', b: 'is', s: ['am', 'are'] },
+        { q: 'Complete:  "This ___ a cat."', b: 'is', s: ['am', 'are'] },
+        { q: 'Which day comes after Monday?', b: 'Tuesday', s: ['Sunday', 'Friday', 'Wednesday'] },
+        { q: 'Which one can fly?', b: 'bird 🐦', s: ['fish 🐟', 'cat 🐱', 'cow 🐄'] },
+        { q: 'Which one can swim?', b: 'fish 🐟', s: ['lion 🦁', 'goat 🐐', 'cat 🐱'] },
+        { g: '🌧️', q: 'What is the weather like?', b: 'rainy', s: ['sunny', 'windy', 'snowy'] },
+        { g: '☀️', q: 'What is the weather like?', b: 'sunny', s: ['rainy', 'cloudy', 'snowy'] },
       ]
     },
 
@@ -186,6 +354,60 @@ const Subjek = (() => {
         { q: 'Matahari terbit pada waktu...', b: 'pagi', s: ['malam', 'tengah malam', 'petang'] },
         { g: '✏️  🚌', q: 'Yang manakah lebih panjang?', b: 'bas 🚌', s: ['pensel ✏️'] },
         { g: '🐘  🐭', q: 'Yang manakah lebih berat?', b: 'gajah 🐘', s: ['tikus 🐭'] },
+        () => { // pasangan nombor 10
+          const a = R(1, 9);
+          return { q: `${a} + ? = 10`, qs: `${a} tambah berapa jadi 10?`, b: String(10 - a), s: near(10 - a, 3, 0), i: `${a} + ${10 - a} = 10` };
+        },
+        () => { // nombor yang hilang
+          const a = R(2, 10), c = R(a + 1, 20);
+          return { q: `${a} + ? = ${c}`, qs: `${a} tambah berapa jadi ${c}?`, b: String(c - a), s: near(c - a, 3, 0), i: `${a} + ${c - a} = ${c}` };
+        },
+        () => { // tambah 2 digit (tanpa mengumpul semula)
+          const t = R(1, 8), o = R(0, 5), b = R(1, 9 - o), a = t * 10 + o;
+          return { q: `${a} + ${b} = ?`, qs: `${a} tambah ${b} sama dengan berapa?`, b: String(a + b), s: near(a + b, 4, 0), i: `${a} + ${b} = ${a + b}` };
+        },
+        () => { // tolak 2 digit (tanpa mengumpul semula)
+          const t = R(1, 9), o = R(3, 9), b = R(1, o), a = t * 10 + o;
+          return { q: `${a} − ${b} = ?`, qs: `${a} tolak ${b} sama dengan berapa?`, b: String(a - b), s: near(a - b, 4, 0), i: `${a} − ${b} = ${a - b}` };
+        },
+        () => { // cerita tambah
+          const n = pick(NAMA), [br, pj] = pick(BARANG), a = R(2, 9), b = R(1, 9);
+          return { q: `${n} ada ${a} ${pj} ${br}. Dia dapat ${b} ${pj} lagi. Berapakah jumlah ${br} ${n} sekarang?`, b: String(a + b), s: near(a + b, 3, 0), i: `${a} + ${b} = ${a + b}` };
+        },
+        () => { // cerita tolak
+          const n = pick(NAMA), [br, pj] = pick(BARANG), a = R(5, 15), b = R(1, a - 1);
+          return { q: `${n} ada ${a} ${pj} ${br}. Dia beri ${b} ${pj} kepada kawannya. Berapa ${pj} ${br} yang tinggal?`, b: String(a - b), s: near(a - b, 3, 0), i: `${a} − ${b} = ${a - b}` };
+        },
+        () => { // banding nombor
+          const a = R(1, 99); let b = R(1, 99); if (Math.random() < 0.15) b = a;
+          const ans = a < b ? 'lebih kecil daripada' : a > b ? 'lebih besar daripada' : 'sama dengan';
+          return { q: `${a} ___ ${b}`, qs: `${a} berbanding ${b}`, b: ans, s: ['lebih kecil daripada', 'lebih besar daripada', 'sama dengan'].filter(x => x !== ans) };
+        },
+        () => { // waktu pada jam
+          const h = R(1, 12), s2 = new Set(); while (s2.size < 3) { const v = R(1, 12); if (v !== h) s2.add(`pukul ${v}`); }
+          return { g: String.fromCodePoint(0x1F550 + h - 1), q: 'Pukul berapakah jam ini?', b: `pukul ${h}`, s: [...s2], i: `Jarum pendek tunjuk ${h}, jarum panjang tunjuk 12.` };
+        },
+        () => { // membilang secara loncat
+          const step = pick([2, 5, 10]), st = step * R(0, 4), seq = [0, 1, 2, 3].map(i => st + i * step), ans = st + 4 * step;
+          return { q: `Bilang ${step}-${step}: ${seq.join(', ')}, ?`, qs: `Bilang ${step} ${step}. ${seq.join(', ')}`, b: String(ans), s: [ans + 1, ans - 1, ans + step].map(String), i: `Tambah ${step} setiap kali.` };
+        },
+        () => { // susun nombor
+          const s3 = new Set(); while (s3.size < 3) s3.add(R(1, 50));
+          const arr = [...s3], asc = arr.slice().sort((x, y) => x - y), ans = asc.join(', ');
+          const w1 = asc.slice().reverse().join(', '), w2 = [asc[1], asc[0], asc[2]].join(', ');
+          return { q: `Susun dari KECIL ke BESAR:  ${arr.join(', ')}`, b: ans, s: [w1, w2].filter(x => x !== ans) };
+        },
+        { g: '🍕', q: 'Piza dipotong kepada 2 bahagian yang sama besar. Satu bahagian ialah...', b: 'satu perdua', s: ['satu perempat', 'dua', 'satu'] },
+        { g: '🍰', q: 'Kek dipotong kepada 4 bahagian yang sama besar. Satu bahagian ialah...', b: 'satu perempat', s: ['satu perdua', 'empat', 'satu'] },
+        { q: 'Setahun ada berapa bulan?', b: '12', s: ['10', '7', '24'], i: 'Januari hingga Disember: 12 bulan.' },
+        { q: 'Bulan selepas Mac ialah...', b: 'April', s: ['Mei', 'Februari', 'Jun'] },
+        { q: 'Bulan pertama dalam setahun ialah...', b: 'Januari', s: ['Disember', 'Mac', 'Jun'] },
+        { q: 'Nombor selepas "kedua" ialah...', b: 'ketiga', s: ['pertama', 'keempat', 'kelima'] },
+        { g: '🦒  🐈', q: 'Yang manakah lebih tinggi?', b: 'zirafah 🦒', s: ['kucing 🐈'] },
+        { g: '🎈  🧱', q: 'Yang manakah lebih ringan?', b: 'belon 🎈', s: ['bata 🧱'] },
+        { g: '🥛  🪣', q: 'Yang manakah boleh diisi lebih banyak air?', b: 'baldi 🪣', s: ['gelas 🥛'] },
+        { g: '▲', q: 'Segi tiga ada berapa bucu?', b: '3', s: ['4', '2', '5'] },
+        { g: '■', q: 'Segi empat sama ada berapa sisi?', b: '4', s: ['3', '5', '6'] },
       ]
     },
 

@@ -34,9 +34,10 @@ const Rehat = (() => {
   }
 
   function buildQueue() {
-    const per = Math.max(1, Math.min(3, Save.d.settings.perSubject | 0 || 1));
+    const per = Math.max(1, Math.min(5, Save.d.settings.perSubject | 0 || 3));
     const out = [];
-    for (const s of enabledSubjects()) for (let i = 0; i < per; i++) out.push({ s, q: Subjek.pilih(s, Save.d.asked) });
+    // bergilir-gilir: BM, BI, Matematik, BM, BI, Matematik, ...
+    for (let i = 0; i < per; i++) for (const s of enabledSubjects()) out.push({ s, q: Subjek.pilih(s, Save.d.asked) });
     return out;
   }
 
@@ -52,9 +53,11 @@ const Rehat = (() => {
     queue = buildQueue(); idx = 0; earned = 0; firstTry = 0;
     const mins = Math.round(intervalSec() / 60);
     $('rh-intro-title').textContent = voluntary ? 'MASA BELAJAR!' : 'MASA REHAT!';
+    const names = enabledSubjects().map(s => s.nama);
+    const senarai = names.length > 1 ? names.slice(0, -1).join(', ') + ' dan ' + names[names.length - 1] : names[0];
     $('rh-intro-msg').innerHTML = voluntary
-      ? 'Jom belajar! Jawab soalan daripada <b>semua mata pelajaran Darjah 1</b> untuk dapatkan syiling 🪙 dan naik taraf robot.'
-      : `Kamu sudah bermain ${overrideSec ? overrideSec + ' saat' : mins + ' minit'}. Robot Perkasa perlu <b>dicas semula</b> 🔋<br>Jawab soalan daripada <b>semua mata pelajaran Darjah 1</b> untuk mengecas robot dan dapatkan syiling 🪙.`;
+      ? `Jom belajar! Jawab soalan <b>${senarai}</b> Darjah 1 untuk dapatkan syiling 🪙 dan Teras Kosmik 💎.`
+      : `Kamu sudah bermain ${overrideSec ? overrideSec + ' saat' : mins + ' minit'}. Robot perlu <b>dicas semula</b> 🔋<br>Jawab soalan <b>${senarai}</b> Darjah 1 untuk mengecas robot dan dapatkan syiling 🪙.`;
     const subs = [...new Set(queue.map(x => x.s))];
     $('rh-intro-subjects').innerHTML = subs.map(s => `<span class="chip" style="--c:${s.warna}">${s.ikon} ${s.nama}</span>`).join('');
     $('rh-dots').innerHTML = queue.map((x, i) => `<span class="dot" data-i="${i}" style="--c:${x.s.warna}" title="${x.s.nama}">${x.s.ikon}</span>`).join('');

@@ -18,7 +18,8 @@ const Save = (() => {
       cores: 0,
       glove: false,
       rehat: { elapsed: 0, pending: false },
-      settings: { intervalMin: 10, perSubject: 1, sound: true, music: true, subjects: {} },
+      settings: { intervalMin: 10, perSubject: 3, sound: true, music: true, v2: true,
+        subjects: { bm: true, bi: true, mt: true, sn: false, pi: false, pm: false, pjk: false, psv: false, mz: false, ba: false } },
       asked: {},
       stats: { breaks: 0, correct: 0, answered: 0, wins: 0, losses: 0 }
     };
@@ -35,10 +36,17 @@ const Save = (() => {
   let data = defaults();
 
   function load() {
+    let oldSettings = false;
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) data = merge(defaults(), JSON.parse(raw));
+      if (raw) { const parsed = JSON.parse(raw); oldSettings = !(parsed.settings && parsed.settings.v2); data = merge(defaults(), parsed); }
     } catch (e) { data = defaults(); }
+    // Masa Rehat kini fokus Matematik, Bahasa Inggeris & Bahasa Melayu (subjek lain boleh dihidupkan oleh ibu bapa)
+    if (oldSettings) {
+      data.settings.v2 = true;
+      data.settings.perSubject = 3;
+      data.settings.subjects = { bm: true, bi: true, mt: true, sn: false, pi: false, pm: false, pjk: false, psv: false, mz: false, ba: false };
+    }
     // kuasa yang pernah dibeli → buka robot yang berkaitan
     const map = { laser: 'perkasa', roket: 'roketa', gempa: 'badak', pedang: 'pendekar', petir: 'halilintar', ais: 'kristal' };
     for (const p of data.powers || []) { const c = map[p]; if (c && !data.chars.includes(c)) data.chars.push(c); }

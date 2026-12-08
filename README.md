@@ -1,7 +1,7 @@
 # 🤖⚡ Robo Perkasa — Pertarungan Robot Gergasi
 
 Game pertarungan robot gergasi di tengah bandar, untuk kanak-kanak, dengan **Masa Rehat belajar setiap 10 minit**.
-Semasa rehat, murid menjawab soalan daripada **semua mata pelajaran Darjah 1 (KSSR)** sebelum boleh sambung bermain.
+Semasa rehat, murid menjawab soalan **Matematik, Bahasa Inggeris dan Bahasa Melayu Darjah 1 (KSSR)** sebelum boleh sambung bermain.
 
 Tiada pemasangan diperlukan: game ini hanya HTML + JavaScript (tiada pelayan, tiada fail gambar/audio luaran).
 
@@ -87,17 +87,19 @@ Bermula peringkat 3, musuh juga boleh guna Serangan SUPER mereka sendiri.
 ## ⏰ Masa Rehat (setiap 10 minit)
 
 - Selepas 10 minit bermain, permainan **berhenti automatik** dan Masa Rehat bermula.
-- Murid menjawab soalan untuk **setiap** mata pelajaran Darjah 1:
-  📖 Bahasa Melayu • 🔤 Bahasa Inggeris • 🔢 Matematik • 🔬 Sains • 🕌 Pendidikan Islam • 🤝 Pendidikan Moral •
-  ⚽ Pendidikan Jasmani & Kesihatan • 🎨 Pendidikan Seni Visual • 🎵 Pendidikan Muzik • 🌙 Bahasa Arab
+- Murid menjawab **9 soalan** secara bergilir: 📖 **Bahasa Melayu** → 🔤 **Bahasa Inggeris** → 🔢 **Matematik** (3 soalan setiap subjek).
+  - **Bahasa Melayu:** huruf vokal & konsonan, suku kata, huruf yang hilang, ejaan, lawan kata, kata tanya, tanda baca, ayat, bacaan & kefahaman ringkas.
+  - **Bahasa Inggeris:** abjad, bunyi awal (phonics), ejaan, nombor 1–20, warna, haiwan, anggota badan, perasaan, ucapan, ayat mudah (am / is / are).
+  - **Matematik:** membilang, tambah & tolak hingga 100, pasangan nombor 10, soalan cerita, nilai tempat, banding & susun nombor, bilang loncat, wang, waktu (jam), hari & bulan, pecahan (satu perdua, satu perempat), bentuk dan ukuran.
+- Subjek lain (Sains, Pendidikan Islam/Moral, PJK, Seni, Muzik, Bahasa Arab) masih ada, tetapi dimatikan. Ibu bapa boleh menghidupkannya dalam tetapan.
 - Jawapan salah? Murid boleh cuba lagi dan diberi fakta ringkas 💡 selepas jawapan betul.
-- Butang 🔊 membacakan soalan (berguna untuk murid yang baru belajar membaca). Soalan muzik ada bunyi 🎵 untuk didengar.
+- Butang 🔊 membacakan soalan (berguna untuk murid yang baru belajar membaca).
 - Rehat diakhiri dengan **aktiviti badan 20 saat** (regangan, lompat bintang, rehatkan mata, minum air).
 - Jawapan betul memberi syiling 🪙 (lebih banyak jika betul pada cubaan pertama) + bonus rehat.
 - Rehat **tidak boleh dilangkau**, dan muat semula halaman tidak akan membatalkannya.
 - Butang **📚 Belajar & Dapat 🪙** di menu membolehkan murid belajar bila-bila masa (ini juga dikira sebagai rehat).
 
-Bank soalan: lebih 170 soalan tetap, ditambah soalan Matematik dan Muzik yang dijana secara rawak.
+Bank soalan BM, BI & Matematik: lebih 150 soalan tetap dan 25 penjana soalan rawak (jadi soalan sentiasa berbeza).
 Soalan tidak berulang sehingga semua soalan dalam subjek itu sudah ditanya.
 
 ## 👨‍👩‍👧 Tetapan ibu bapa
@@ -105,8 +107,8 @@ Soalan tidak berulang sehingga semua soalan dalam subjek itu sudah ditanya.
 Tekan **Ibu Bapa** di menu dan jawab soalan sifir (untuk menghalang kanak-kanak mengubahnya). Di sini boleh:
 
 - tukar masa bermain sebelum rehat (5 / **10** / 15 / 20 minit),
-- pilih bilangan soalan bagi setiap subjek (1–3),
-- pilih mata pelajaran (contohnya Pendidikan Islam **atau** Pendidikan Moral sahaja),
+- pilih bilangan soalan bagi setiap subjek (1–5, lalai 3),
+- hidupkan atau matikan mata pelajaran (lalai: Matematik, Bahasa Inggeris, Bahasa Melayu),
 - lihat statistik dan mulakan rehat serta-merta.
 
 > Untuk menguji dengan cepat: buka `index.html?rehat=30` supaya rehat berlaku setiap 30 saat.
