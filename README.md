@@ -67,6 +67,16 @@ Musuh juga guna jurus khas, hempasan, sapuan dan lompatan, dan makin pandai di p
 Pukul musuh untuk mengisi tenaga ⚡. Bila penuh, tekan **⚡ Kuasa**. Kuasa ikut robot yang dipilih (lihat jadual robot).
 Hentakan Gempa tak boleh ditahan perisai: lompat atau elak!
 
+### 🧤 Sarung Tangan Kosmik
+
+Kuasa istimewa (rekaan asli) yang boleh dipakai oleh **mana-mana robot**, menggantikan kuasa ⚡ robot itu.
+Kumpul **6 Teras Kosmik** (Laser, Roket, Gempa, Pedang, Petir, Ais):
+
+- **1 teras** setiap kali habis 📚 **Masa Rehat** (termasuk butang Belajar & Dapat 🪙), atau
+- beli di **🔧 Garaj → 🧤 Sarung Tangan** dengan 400 🪙 setiap teras.
+
+Bila lengkap, tekan **🧤 Pakai Sarung Tangan**. Serangan ⚡: keenam-enam teras menyala dan menyerang satu demi satu, kemudian **Tinju Kosmik** gergasi. SUPER ⭐: **Nova Kosmik**.
+
 ### ⭐ Serangan SUPER
 
 Serangan paling hebat. **Bar emas ⭐** penuh perlahan-lahan apabila kamu memukul musuh, buat kombo atau dipukul. Bila penuh, tekan **⭐ SUPER**:

@@ -65,6 +65,13 @@ const Game = (() => {
   const POWER_IDS = Object.keys(POWERS);
   const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais' };
   for (const id of POWER_IDS) POWERS[id].sup = SUPER_INFO[id];
+  // Sarung Tangan Kosmik (rekaan asli): 6 Teras Kosmik — satu untuk setiap kuasa robot
+  POWERS.kosmik = { ikon: '🧤', nama: 'Sarung Tangan Kosmik', desc: '6 Teras Kosmik menyerang satu demi satu, kemudian Tinju Kosmik gergasi', harga: 0, wind: 0.75, act: 1.25, rec: 0.4, sup: 'Nova Kosmik' };
+  const CORES = [
+    { nama: 'Teras Laser', c: '#5ff6ff' }, { nama: 'Teras Roket', c: '#ff9f1c' }, { nama: 'Teras Gempa', c: '#ff3d3d' },
+    { nama: 'Teras Pedang', c: '#d65cff' }, { nama: 'Teras Petir', c: '#ffe14d' }, { nama: 'Teras Ais', c: '#e6fbff' },
+  ];
+  const gloveOn = () => !!Save.d.glove && (Save.d.cores || 0) >= 6;
 
   const COMBOS = [
     { keys: '👊 👊 👊', nama: 'Uppercut Gergasi', desc: 'Lambung musuh tinggi ke udara' },
@@ -121,6 +128,8 @@ const Game = (() => {
     superW: { lean: -0.15, head: -0.3, fs: 2.4, fe: 0.3, bs: 2.3, be: 0.3, fh: 0.5, fk: -0.6, bh: -0.55, bk: -0.15 },
     superUp: { lean: 0, head: -0.2, fs: 2.95, fe: 0.05, bs: 0.2, be: 1.6, fh: 0.1, fk: -0.15, bh: -0.1, bk: -0.2 },
     petirA: { lean: -0.1, head: -0.4, fs: 3.05, fe: 0.02, bs: -0.3, be: 1.6, fh: 0.45, fk: -0.6, bh: -0.5, bk: -0.2 },
+    kosmikW: { lean: -0.1, head: -0.3, fs: 2.95, fe: 0.05, bs: 0.3, be: 2.2, fh: 0.45, fk: -0.6, bh: -0.5, bk: -0.2 },
+    kosmikA: { lean: 0.15, fs: 1.5, fe: 0.04, bs: 0.2, be: 2.2, fh: 0.55, fk: -0.6, bh: -0.6, bk: -0.1, dx: 10 },
   };
 
   Object.assign(POSE, {
@@ -259,6 +268,7 @@ const Game = (() => {
     const c = charById(cid || Save.d.char), d = Object.assign({}, c.d);
     const s = SKINS[Save.d.skin];
     if (Save.d.skin > 0 && s) { d.main = s.main; d.accent = s.accent; d.glow = s.glow; }
+    if (gloveOn()) d.gauntlet = true;
     return d;
   }
   function playerStats(cid) {
@@ -268,7 +278,7 @@ const Game = (() => {
   function makePlayer(x, cid) {
     const c = charById(cid || Save.d.char), s = playerStats(c.id);
     return makeFighter({ name: c.nama, d: playerDesign(c.id), isP: true, x, facing: 1, size: c.size, hp: s.hp, dmg: s.dmg, def: s.def, spd: s.spd, en: s.en,
-      power: c.power, fp: c.fp, fk: c.fk, sig: c.sig, char: c.id });
+      power: gloveOn() ? 'kosmik' : c.power, fp: c.fp, fk: c.fk, sig: c.sig, char: c.id });
   }
   function enemyInfo(L) { return MUSUH[(L - 1) % MUSUH.length]; }
   function makeEnemy(L, x) {
@@ -318,7 +328,7 @@ const Game = (() => {
     scene = 'garage'; phase = 'none';
     P = makePlayer(250, cid); P.size = 1.15 * charById(cid || Save.d.char).size; E = null; resetFx(); clearInput();
   }
-  function refreshLook() { if (P) { P.d = playerDesign(P.char); P.power = charById(P.char).power; } }
+  function refreshLook() { if (P) { P.d = playerDesign(P.char); P.power = gloveOn() ? 'kosmik' : charById(P.char).power; } }
   function resetFx() {
     parts = []; floats = []; projs = []; banner = null; shake = 0; hitStop = 0; slow = 1; slowT = 0; flash = 0; bolt = 0; dark = 0; nextBolt = rnd(4, 8);
     superSeq = null; camZ = 1;
@@ -414,7 +424,8 @@ const Game = (() => {
     f.hitDone = false; f.lastHitOk = false; f.phaseA = 'wind'; f.aiChain = false; f.aiNext = null; f.pwCount = 0; f.pwFired = false; f.hits = 0;
     if (m === 'special') {
       const id = f.curPower;
-      Sfx.play(id === 'pedang' ? 'saber' : id === 'petir' ? 'zap' : id === 'ais' ? 'freeze' : 'charge');
+      Sfx.play(id === 'pedang' ? 'saber' : id === 'petir' ? 'zap' : id === 'ais' ? 'freeze' : id === 'kosmik' ? 'superCharge' : 'charge');
+      if (id === 'kosmik') { f.coreLit = 0; f.coreGlow = 0; }
       if (id === 'gempa') { f.vz = 1050; f.vx = f.facing * 160; Sfx.play('jump'); }
     } else Sfx.play(MOVES[m].name ? 'swoosh' : 'whoosh', 0.6);
   }
@@ -536,6 +547,7 @@ const Game = (() => {
     }
     if (f.state !== 'charge') f.armor = false;
     if (f.state !== 'teleport') f.vanish = 0;
+    if (f.state !== 'special') { f.coreLit = null; f.coreGlow = 0; }
     if (f.state === 'dodge' || f.state === 'jet' || f.state === 'flip' || f.state === 'heli' || f.state === 'shadow' || f.state === 'charge' || f.state === 'kneejet' || f.state === 'flykick' || f.state === 'slide' || (f.state === 'special' && f.curPower === 'pedang' && f.phaseA === 'act')) {
       f.trailT -= dt;
       if (f.trailT <= 0) { f.trailT = 0.045; f.trail.push({ x: f.x, y: f.y, rot: f.rot, pose: Object.assign({}, f.pose), facing: f.facing, life: 0.25 }); }
@@ -813,6 +825,20 @@ const Game = (() => {
   function powerUpdate(f, o, m, t, dt) {
     const id = f.curPower, at = t - m.wind;
     if (!o) return;
+    if (id === 'kosmik') {
+      dark = Math.max(dark, f.phaseA === 'wind' ? 0.8 * t / m.wind : 0.8);
+      if (f.phaseA === 'wind') {
+        const lit = Math.min(6, Math.floor(t / (m.wind / 6.5)));
+        while (f.pwCount < lit) { Sfx.play('core' + f.pwCount); f.pwCount++; }
+        f.coreLit = f.pwCount; f.coreGlow = t / m.wind;
+      } else if (f.phaseA === 'act') {
+        f.coreLit = 6; f.coreGlow = 1;
+        const times = [0, 0.13, 0.26, 0.39, 0.52, 0.65];
+        while (f.hits < 6 && at >= times[f.hits]) coreStrike(f, o, f.hits++);
+        if (f.hits === 6 && at >= 0.9 && !f.hitDone) { f.hitDone = true; cosmicPunch(f, o); }
+      }
+      return;
+    }
     if (id === 'laser' || id === 'ais') {
       if (f.phaseA === 'act' && !f.hitDone && at < 0.14) {
         const dx = (o.x - f.x) * f.facing;
@@ -869,6 +895,27 @@ const Game = (() => {
         }
       }
     }
+  }
+
+  function coreStrike(f, o, i) {
+    const C = CORES[i], pts = Robot.points(f);
+    const sx = pts.handF.x, sy = pts.handF.y, tx = o.x - f.facing * 20 * o.size, ty = o.y - rnd(120, 260) * o.size;
+    parts.push({ t: 'zap', x: sx, y: sy, x2: tx, y2: ty, c: C.c, life: 0.25, max: 0.25 });
+    Sfx.play('core' + i);
+    if (i === 0) sparks(tx, ty, C.c, 10, 400);
+    else if (i === 1) boom(tx, ty, 0.45);
+    else if (i === 2) { for (let j = 0; j < 6; j++) parts.push({ t: 'debris', x: tx, y: ty, vx: rnd(-250, 250), vy: rnd(-450, -150), a: rnd(0, 6), va: rnd(-10, 10), s: rnd(6, 12), life: 1, max: 1, c: '#7a5040' }); }
+    else if (i === 3) parts.push({ t: 'slash', x: tx, y: ty, a: rnd(-0.8, 0.8), life: 0.35, max: 0.35, c: C.c });
+    else if (i === 4) sparks(tx, ty, '#fff7a8', 14, 500);
+    else ice(tx, ty, 8);
+    applyHit(f, o, { dmg: 3.5, push: 50, stun: 0.4, blockMul: 0.3, shake: 4, x: tx, y: ty, sfx: 'punch', stop: 0.02, en: 0, noScale: true });
+  }
+  function cosmicPunch(f, o) {
+    const pts = Robot.points(f), hx = o.x - f.facing * 30 * o.size, hy = o.y - 190 * o.size;
+    parts.push({ t: 'zap', x: pts.handF.x, y: pts.handF.y, x2: hx, y2: hy, c: '#ffffff', big: true, life: 0.35, max: 0.35 });
+    CORES.forEach((C, i) => parts.push({ t: 'ring', x: hx, y: hy, r: 10, R: 120 + i * 40, life: 0.55, max: 0.55, c: `rgba(${rgbOf(C.c)},` }));
+    boom(hx, hy, 1.3); flash = Math.max(flash, 0.7);
+    applyHit(f, o, { dmg: 14, push: 400, launch: 900, blockMul: 0.4, shake: 22, x: hx, y: hy, sfx: 'superHit', stop: 0.16, big: true, name: '🧤 TINJU KOSMIK!', noScale: true });
   }
 
   function updateProjs(dt) {
@@ -962,6 +1009,7 @@ const Game = (() => {
     petir: { nama: 'RIBUT PETIR', ikon: '🌩️', col: '#7fd4ff', desc: 'Terapung di langit & panggil 9 petir' },
     ais: { nama: 'ZAMAN AIS', ikon: '❄️', col: '#bff6ff', desc: 'Bekukan musuh dalam kristal gergasi, kemudian pecahkan!' },
     nova: { nama: 'NOVA GERGASI', ikon: '⭐', col: GOLD, desc: 'Terbang ke langit & menjunam macam komet' },
+    kosmik: { nama: 'NOVA KOSMIK', ikon: '🧤', col: '#d65cff', desc: 'Sarung Tangan Kosmik: terbang & menjunam dengan kuasa 6 teras' },
   };
   function rgbOf(hex) { const n = parseInt(hex.replace('#', ''), 16); return `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`; }
 
@@ -1033,7 +1081,7 @@ const Game = (() => {
       const tt = S.t - 0.9;
       SUPER_UPD[S.type](S, tt, dt);
       if (!superSeq) return;
-      if (S.type !== 'nova') stepFighter(o, f, dt, false);
+      if (S.type !== 'nova' && S.type !== 'kosmik') stepFighter(o, f, dt, false);
       updateSuperParts(S, dt);
     }
     if (!superSeq) return;
@@ -1222,6 +1270,8 @@ const Game = (() => {
       dark = 1.5;
     },
   };
+
+  SUPER_UPD.kosmik = SUPER_UPD.nova;
 
   function updateSuperParts(S, dt) {
     const o = S.o;
@@ -1691,6 +1741,19 @@ const Game = (() => {
         rg.addColorStop(0, '#ffffff'); rg.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(ox, oy, w * 1.8, 0, Math.PI * 2); ctx.fill();
       }
+    } else if (id === 'kosmik') {
+      const pts = Robot.points(f), hx = pts.handF.x, hy = pts.handF.y;
+      const lit = f.coreLit || 0, col = CORES[Math.max(0, Math.min(5, lit - 1))].c;
+      const r = (18 + (f.coreGlow || 0) * 26 + Math.sin(time * 30) * 4) * f.size;
+      const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, r * 2.4);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, r * 2.4, 0, Math.PI * 2); ctx.fill();
+      for (let i = 0; i < lit; i++) {
+        const an = time * 4 + i * Math.PI / 3, ox = hx + Math.cos(an) * r * 1.9, oy = hy + Math.sin(an) * r * 1.9;
+        const gg = ctx.createRadialGradient(ox, oy, 0, ox, oy, 14);
+        gg.addColorStop(0, '#ffffff'); gg.addColorStop(0.4, CORES[i].c); gg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(ox, oy, 14, 0, Math.PI * 2); ctx.fill();
+      }
     } else if (id === 'petir') {
       const pts = Robot.points(f), hx = pts.handF.x, hy = pts.handF.y;
       const r = (14 + Math.sin(time * 30) * 4) * f.size;
@@ -1777,6 +1840,14 @@ const Game = (() => {
       } else if (p.t === 'ring') {
         ctx.strokeStyle = p.c + a + ')'; ctx.lineWidth = 5 * a + 1;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+      } else if (p.t === 'zap') {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        const n = 7, zp = [];
+        for (let i = 0; i <= n; i++) { const u = i / n, j = i && i < n ? 12 : 0; zp.push([p.x + (p.x2 - p.x) * u + rnd(-j, j), p.y + (p.y2 - p.y) * u + rnd(-j, j)]); }
+        ctx.globalAlpha = a; ctx.strokeStyle = p.c; ctx.lineWidth = p.big ? 26 : 10;
+        ctx.beginPath(); zp.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = p.big ? 8 : 3; ctx.stroke();
+        ctx.restore();
       } else if (p.t === 'slash') {
         const L = p.big ? 1100 : 760, wv = (p.big ? 26 : 12) * Math.min(1, a * 1.6);
         const dx = Math.cos(p.a) * L / 2, dy = Math.sin(p.a) * L / 2;
@@ -1991,7 +2062,8 @@ const Game = (() => {
     ctx.save();
     if (S.type === 'ais' && S.snow) { ctx.fillStyle = `rgba(190,235,255,${0.22 * S.snow})`; ctx.fillRect(-M * 3, -M * 3, W + M * 6, H + M * 6); }
     ctx.globalCompositeOperation = 'lighter';
-    const charging = S.t < 0.9 || (S.type === 'nova' && tt < 0.4);
+    const novaLike = S.type === 'nova' || S.type === 'kosmik';
+    const charging = S.t < 0.9 || (novaLike && tt < 0.4);
     if (charging) {
       const pw = S.t < 0.9 ? Math.min(1, S.t / 0.3) : 1 - tt / 0.4;
       const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 260 * f.size);
@@ -2005,7 +2077,7 @@ const Game = (() => {
         ctx.lineTo(cx + Math.cos(a + 0.08) * L, cy + Math.sin(a + 0.08) * L);
         ctx.closePath(); ctx.fill();
       }
-    } else if (S.type === 'nova' && tt >= 0.4) {
+    } else if (novaLike && tt >= 0.4) {
       const tx = S.sx - f.facing * 120, ty = GROUND - 600 - 180 * f.size;
       const g = ctx.createLinearGradient(f.x, f.y - 180 * f.size, tx, ty);
       g.addColorStop(0, 'rgba(255,250,210,.95)'); g.addColorStop(0.3, 'rgba(255,190,40,.6)'); g.addColorStop(1, 'rgba(255,120,0,0)');
@@ -2169,7 +2241,7 @@ const Game = (() => {
 
   return {
     init, resize, update, render, startLevel, showMenu, showGarage, refreshLook, key, clearInput,
-    enemyInfo, SKINS, MUSUH, POWERS, POWER_IDS, COMBOS, CHARS, MOVES, playerStats, cb,
+    enemyInfo, SKINS, MUSUH, POWERS, POWER_IDS, COMBOS, CHARS, MOVES, CORES, playerStats, cb,
     charInfo(id) {
       const c = charById(id), pw = POWERS[c.power];
       return Object.assign({}, c, { fpName: MOVES[c.fp].name, fkName: MOVES[c.fk].name, sigName: MOVES[c.sig].name, fpDesc: MOVE_DESC[c.fp], fkDesc: MOVE_DESC[c.fk], sigDesc: MOVE_DESC[c.sig], powerName: pw.nama, powerIkon: pw.ikon, powerDesc: pw.desc, superName: pw.sup });

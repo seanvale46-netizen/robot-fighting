@@ -173,6 +173,12 @@ const Sfx = (() => {
       noise({ fq: 2000, fqTo: 60, d: 1.6, v: 0.85 }); tone({ f: 70, to: 25, d: 1.4, v: 0.8 });
       seq([1047, 1319, 1568, 2093], 'square', 0.07, 0.07, 0.35);
     },
+    core0: () => tone({ f: 523, type: 'triangle', d: 0.22, v: 0.22 }),
+    core1: () => tone({ f: 587, type: 'triangle', d: 0.22, v: 0.22 }),
+    core2: () => tone({ f: 659, type: 'triangle', d: 0.22, v: 0.22 }),
+    core3: () => tone({ f: 784, type: 'triangle', d: 0.22, v: 0.22 }),
+    core4: () => tone({ f: 880, type: 'triangle', d: 0.22, v: 0.22 }),
+    core5: () => { tone({ f: 1047, type: 'triangle', d: 0.35, v: 0.24 }); tone({ f: 1568, type: 'sine', d: 0.4, v: 0.1 }); },
     zap: () => { tone({ f: 60, to: 1200, type: 'sawtooth', d: 0.45, v: 0.08 }); noise({ ft: 'highpass', fq: 3000, d: 0.45, v: 0.1 }); },
   };
 

@@ -178,6 +178,10 @@ const Rehat = (() => {
     $('rh-sum-title').textContent = firstTry === n ? 'SEMPURNA! 🌟' : firstTry >= n * 0.6 ? 'HEBAT!' : 'BAGUS, TERUS BERUSAHA!';
     $('rh-sum-msg').innerHTML = `Kamu jawab <b>${firstTry}</b> daripada <b>${n}</b> soalan dengan betul pada cubaan pertama.`;
     $('rh-sum-coins').textContent = `+${earned + bonus} 🪙  (termasuk bonus rehat +${bonus})`;
+    const c = Save.d.cores || 0;
+    $('rh-sum-core').innerHTML = c < 6
+      ? `💎 Kamu dapat <b>1 Teras Kosmik</b>! (${c + 1}/6)` + (c + 1 === 6 ? '<br>🧤 Sarung Tangan Kosmik LENGKAP! Pakai di 🔧 Garaj.' : '')
+      : '🧤 Sarung Tangan Kosmik kamu sudah lengkap!';
     earned += bonus;
     Sfx.play('win');
   }
@@ -190,10 +194,12 @@ const Rehat = (() => {
     Save.d.stats.breaks++;
     Save.d.rehat.elapsed = 0;
     Save.d.rehat.pending = false;
+    const gotCore = (Save.d.cores || 0) < 6;
+    if (gotCore) Save.d.cores = (Save.d.cores || 0) + 1;
     Save.save();
     $('scr-rehat').classList.remove('show');
     if (window.speechSynthesis) try { speechSynthesis.cancel(); } catch (e) { }
-    if (hooks.onEnd) hooks.onEnd(earned);
+    if (hooks.onEnd) hooks.onEnd(earned, gotCore);
   }
 
   function speakCurrent() {

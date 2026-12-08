@@ -15,6 +15,8 @@ const Save = (() => {
       powers: ['laser'],
       char: 'perkasa',
       chars: ['perkasa'],
+      cores: 0,
+      glove: false,
       rehat: { elapsed: 0, pending: false },
       settings: { intervalMin: 10, perSubject: 1, sound: true, music: true, subjects: {} },
       asked: {},

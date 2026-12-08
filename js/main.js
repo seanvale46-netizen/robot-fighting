@@ -54,7 +54,7 @@
   function fight(level) {
     Sfx.unlock();
     Game.startLevel(level || Save.d.level);
-    $('tc-special-ico').textContent = Game.charInfo(Save.d.char).powerIkon;
+    $('tc-special-ico').textContent = gloveOn() ? '🧤' : Game.charInfo(Save.d.char).powerIkon;
     show(null);
     if (!isTouch()) { $('keys-hint').classList.remove('hidden'); clearTimeout(fight._t); fight._t = setTimeout(() => $('keys-hint').classList.add('hidden'), 7000); }
   }
@@ -105,13 +105,14 @@
   function setTab(t) {
     garTab = t;
     document.querySelectorAll('#gar-tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-    for (const id of ['upg', 'skin']) $('tab-' + id).classList.toggle('hidden', id !== t);
+    for (const id of ['upg', 'skin', 'glove']) $('tab-' + id).classList.toggle('hidden', id !== t);
   }
   document.querySelectorAll('#gar-tabs .tab').forEach(b => b.addEventListener('click', () => { Sfx.play('click'); setTab(b.dataset.tab); }));
 
   function buildGarage() {
-    if (garTab !== 'upg' && garTab !== 'skin') garTab = 'upg';
+    if (garTab !== 'upg' && garTab !== 'skin' && garTab !== 'glove') garTab = 'upg';
     setTab(garTab);
+    buildGlove();
     const ul = $('upg-list');
     ul.innerHTML = '';
     for (const u of UPG) {
@@ -159,6 +160,38 @@
     });
   }
 
+  // ───────────── Sarung Tangan Kosmik ─────────────
+  const CORE_PRICE = 400;
+  const gloveOn = () => !!Save.d.glove && (Save.d.cores || 0) >= 6;
+  function buildGlove() {
+    const n = Save.d.cores || 0, done = n >= 6;
+    $('glove-box').innerHTML = `
+      <div class="glove-cores">${Game.CORES.map((c, i) => `<div class="core ${i < n ? 'on' : ''}" style="--c:${c.c}"><span></span><small>${c.nama}</small></div>`).join('')}</div>
+      <p class="glove-txt">${done ? '🧤 <b>Sarung Tangan Kosmik</b> sudah lengkap! Pakai untuk tukar kuasa ⚡ mana-mana robot.'
+        : `Kumpul <b>6 Teras Kosmik</b> (${n}/6). Dapat <b>1 teras</b> setiap kali habis 📚 Masa Rehat, atau beli dengan 🪙.`}</p>
+      <p class="glove-txt small">Serangan ⚡: 6 teras menyala &amp; menyerang satu demi satu, kemudian <b>Tinju Kosmik</b> gergasi. SUPER ⭐: <b>Nova Kosmik</b>.</p>`;
+    const btn = $('glove-btn');
+    btn.disabled = false;
+    if (!done) { btn.innerHTML = `💎 Beli 1 Teras — 🪙 ${CORE_PRICE}`; btn.className = 'btn ' + (Save.d.coins >= CORE_PRICE ? 'primary' : 'locked'); }
+    else if (Save.d.glove) { btn.textContent = '✖ Tanggalkan Sarung Tangan'; btn.className = 'btn gray'; }
+    else { btn.textContent = '🧤 Pakai Sarung Tangan'; btn.className = 'btn green'; }
+  }
+  $('glove-btn').addEventListener('click', () => {
+    Sfx.unlock();
+    const n = Save.d.cores || 0;
+    if (n < 6) {
+      if (Save.d.coins < CORE_PRICE) { Sfx.play('wrong'); toast('Syiling tidak cukup! Main atau belajar 📚 untuk dapat Teras Kosmik'); return; }
+      Save.d.coins -= CORE_PRICE; Save.d.cores = n + 1; Sfx.play('buy');
+      toast(Save.d.cores === 6 ? '🧤 Sarung Tangan Kosmik LENGKAP!' : `💎 Teras Kosmik ${Save.d.cores}/6`);
+    } else {
+      Save.d.glove = !Save.d.glove; Sfx.play(Save.d.glove ? 'superCharge' : 'click');
+      toast(Save.d.glove ? '🧤 Sarung Tangan Kosmik dipakai!' : 'Sarung tangan ditanggalkan');
+    }
+    Save.save();
+    Game.refreshLook();
+    buildGarage(); refreshInfo();
+  });
+
   let toastT = null;
   function toast(msg) {
     let t = document.querySelector('.toast');
@@ -199,7 +232,7 @@
         <span class="mk">▶ + 👊</span><span><b>${ci.fpName}</b> ${ci.fpDesc}</span>
         <span class="mk">▶ + 🦶</span><span><b>${ci.fkName}</b> ${ci.fkDesc}</span>
         <span class="mk">🦶 👊</span><span><b>${ci.sigName}</b> ${ci.sigDesc}</span>
-        <span class="mk">⚡ Kuasa</span><span><b>${ci.powerIkon} ${ci.powerName}</b> ${ci.powerDesc}</span>
+        <span class="mk">⚡ Kuasa</span><span>${gloveOn() ? '<b>🧤 Sarung Tangan Kosmik</b> (dipakai, ganti ' + ci.powerIkon + ' ' + ci.powerName + ')' : `<b>${ci.powerIkon} ${ci.powerName}</b> ${ci.powerDesc}`}</span>
         <span class="mk">⭐ SUPER</span><span><b>${ci.superName}</b></span>
       </div>`;
     const act = $('sel-action');
@@ -228,7 +261,8 @@
     const ci = Game.charInfo(Save.d.char);
     $('char-moves-title').textContent = `⭐ Jurus Khas ${ci.nama}`;
     $('char-moves').innerHTML = item('▶ + 👊', ci.fpName, ci.fpDesc) + item('▶ + 🦶', ci.fkName, ci.fkDesc) + item('🦶 👊', ci.sigName, ci.sigDesc) +
-      item('⚡', ci.powerName, ci.powerDesc) + item('⭐', 'SUPER ' + ci.superName, 'Bila bar emas ⭐ penuh') + item('🤖', 'Robot lain', 'Tukar di 🤖 Pilih Robot');
+      (gloveOn() ? item('🧤', 'Sarung Tangan Kosmik', '6 teras menyerang + Tinju Kosmik') + item('⭐', 'SUPER Nova Kosmik', 'Bila bar emas ⭐ penuh')
+        : item('⚡', ci.powerName, ci.powerDesc) + item('⭐', 'SUPER ' + ci.superName, 'Bila bar emas ⭐ penuh')) + item('🤖', 'Robot lain', 'Tukar di 🤖 Pilih Robot');
     $('combo-list').innerHTML = Game.COMBOS.map(c => item(c.keys, c.nama, c.desc)).join('');
     show('scr-combos');
   }
@@ -355,9 +389,9 @@
     $('touch').classList.add('hidden');
     $('btn-pause').classList.add('hidden');
   };
-  Rehat.hooks.onEnd = earned => {
+  Rehat.hooks.onEnd = (earned, gotCore) => {
     Game.setFrozen(false);
-    toast(`+${earned} 🪙 dari Masa Rehat! Robot dicas penuh 🔋`);
+    toast(`+${earned} 🪙 dari Masa Rehat!` + (gotCore ? ` 💎 Teras Kosmik ${Save.d.cores}/6` : ' Robot dicas penuh 🔋'));
     if (current === null) show(null);
     else if (current === 'scr-garage') { buildGarage(); show('scr-garage'); }
     else show(current);

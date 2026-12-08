@@ -122,12 +122,15 @@ const Robot = (() => {
     ctx.restore();
   }
 
-  function drawArm(ctx, sh, a, P, d) {
+  const CORE_COLS = ['#5ff6ff', '#ff9f1c', '#ff3d3d', '#d65cff', '#ffe14d', '#e6fbff'];
+  function drawArm(ctx, sh, a, P, d, front, f) {
+    const glove = front && d.gauntlet, solid = P.main === P.metal && P.main === P.accent;
     bar(ctx, sh, a.el, 24, P.metal, P.out);
     bar(ctx, a.el, a.hd, 33, P.main, P.out, P.mainL);
     const b1 = { x: a.el.x + (a.hd.x - a.el.x) * 0.62, y: a.el.y + (a.hd.y - a.el.y) * 0.62 };
     const b2 = { x: a.el.x + (a.hd.x - a.el.x) * 0.8, y: a.el.y + (a.hd.y - a.el.y) * 0.8 };
     bar(ctx, b1, b2, 35, P.accent, P.out);
+    if (glove) bar(ctx, b1, a.hd, 41, solid ? P.main : '#cfd6e2', P.out, solid ? null : '#ffffff');
     circle(ctx, a.el.x, a.el.y, 12, P.joint, P.out);
     // penumbuk / cakar
     const ux = Math.sin(a.a2), uy = Math.cos(a.a2);
@@ -141,9 +144,28 @@ const Robot = (() => {
         ctx.fill(); ctx.stroke();
       }
     }
-    rr(ctx, -15, -16, 31, 32, 9);
-    ctx.fillStyle = P.metalD; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(8, -12); ctx.lineTo(8, 12); ctx.lineWidth = 3; ctx.stroke();
+    if (glove) {
+      // Sarung Tangan Kosmik: krom dengan cincin 6 teras
+      const base = ctx.globalAlpha, lit = f && f.coreLit != null ? f.coreLit : 6, gl = (f && f.coreGlow) || 0;
+      rr(ctx, -21, -22, 46, 44, 12);
+      ctx.fillStyle = solid ? P.main : '#e4e9f1'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      rr(ctx, 13, -20, 10, 40, 4); ctx.fillStyle = solid ? P.main : '#c3cbd8'; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
+      for (let i = 0; i < 6; i++) {
+        const an = -Math.PI / 2 + i * Math.PI / 3, cx = -3 + Math.cos(an) * 11.5, cy = Math.sin(an) * 11.5;
+        ctx.globalAlpha = base * (i < lit ? 1 : 0.35);
+        if (i < lit && !solid) { ctx.shadowColor = CORE_COLS[i]; ctx.shadowBlur = 6 + gl * 14; }
+        circle(ctx, cx, cy, 4.6, solid ? P.main : CORE_COLS[i], P.out);
+        ctx.shadowBlur = 0;
+      }
+      ctx.globalAlpha = base;
+      if (!solid) { ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 6 + gl * 16; }
+      circle(ctx, -3, 0, 5.5, solid ? P.main : '#ffffff', P.out);
+      ctx.shadowBlur = 0;
+    } else {
+      rr(ctx, -15, -16, 31, 32, 9);
+      ctx.fillStyle = P.metalD; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(8, -12); ctx.lineTo(8, 12); ctx.lineWidth = 3; ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -431,7 +453,7 @@ const Robot = (() => {
     if (f.koA) { ctx.translate(-20, 0); ctx.rotate(-f.koA); ctx.translate(20, 0); }
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     if (d.tail) drawTail(ctx, J, pb, f.t);
-    drawArm(ctx, J.shB, J.aB, pb, d);
+    drawArm(ctx, J.shB, J.aB, pb, d, false, f);
     drawPad(ctx, J.shB, J.aB, J.L, pb, d, false);
     drawLeg(ctx, J.hpB, J.lB, pb, J.gB);
     if (d.jet) drawJet(ctx, J, pf, f);
@@ -439,7 +461,7 @@ const Robot = (() => {
     drawLeg(ctx, J.hpF, J.lF, pf, J.gF);
     drawTorso(ctx, J, pf, d, f);
     drawHead(ctx, J, pf, d, f);
-    drawArm(ctx, J.shF, J.aF, pf, d);
+    drawArm(ctx, J.shF, J.aF, pf, d, true, f);
     drawPad(ctx, J.shF, J.aF, J.L, pf, d, true);
     ctx.restore();
   }

@@ -378,3 +378,17 @@ body.portrait #rotate { display: flex; }
 .moves b { color: #ffe066; }
 .combo-list.three { grid-template-columns: 1fr 1fr 1fr; }
 .combo-list.three .combo-keys { min-width: 4.4em; font-size: 1em; }
+
+/* Sarung Tangan Kosmik */
+#tab-glove { align-items: stretch; }
+#glove-box { background: rgba(255,255,255,.06); border-radius: .8em; padding: .6em .8em; }
+.glove-cores { display: grid; grid-template-columns: repeat(6, 1fr); gap: .3em; margin-bottom: .4em; }
+.core { display: flex; flex-direction: column; align-items: center; gap: .2em; opacity: .45; }
+.core span { width: 2.2em; height: 2.2em; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, var(--c) 45%, rgba(0,0,0,.4)); border: .15em solid #141a2c; }
+.core.on { opacity: 1; }
+.core.on span { box-shadow: 0 0 .8em var(--c); }
+.core small { font-size: .6em; text-align: center; line-height: 1.1; }
+.glove-txt { font-size: .85em; line-height: 1.35; margin: .25em 0; }
+.glove-txt.small { font-size: .75em; opacity: .85; }
+.glove-txt b { color: #ffe066; }
+.core-msg { font-weight: 900; color: #ffe066; }
