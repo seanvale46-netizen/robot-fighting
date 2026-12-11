@@ -40,6 +40,7 @@ Setiap robot ada rupa, kekuatan, kuasa ⚡, SUPER ⭐ dan **jurus khas sendiri**
 | 🗡️ PENDEKAR | 800 🪙 | Ahli pedang | Tetakan Bulan Sabit | Langkah Bayang | Tarian Pedang | Pedang Tenaga / Tetakan Seribu |
 | ⚡ HALILINTAR | 1000 🪙 | Paling laju | Tumbukan Kilat (teleport) | Gelongsor Kilat | Tendangan Kilat Seribu | Panahan Petir / Ribut Petir |
 | ❄️ KRISTAL | 1200 🪙 | Pembeku | Peluru Ais | Duri Ais | Badai Salji | Sinar Beku / Zaman Ais |
+| 👑 RAJA GERHANA | 2500 🪙, atau percuma selepas kalahkan Peringkat 10 | Raja segala robot | Semua jurus ▶👊 (rawak) | Semua jurus ▶🦶 (rawak) | Semua kombo khas (rawak) | Semua kuasa ⚡ bergilir (Laser → Roket → Gempa → Pedang → Petir → Ais) / SUPER rawak |
 
 **▶ + 👊** bermaksud tekan arah ke musuh **serentak** dengan butang. Kalau berjalan lama dulu baru tekan, robot cuma menumbuk biasa.
 

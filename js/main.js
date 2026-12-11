@@ -204,6 +204,13 @@
   let viewChar = Save.d.char;
   const pct = (v, lo, hi) => Math.round(Math.max(0.08, Math.min(1, (v - lo) / (hi - lo))) * 100);
   function openSelect() {
+    // robot istimewa terbuka percuma selepas mengalahkan peringkat tertentu
+    for (const c of Game.CHARS) {
+      if (c.unlockLevel && Save.d.maxLevel > c.unlockLevel && !Save.d.chars.includes(c.id)) {
+        Save.d.chars.push(c.id); Save.save();
+        setTimeout(() => toast(`${c.ikon} ${c.nama} terbuka! Kamu sudah kalahkan Peringkat ${c.unlockLevel}.`), 300);
+      }
+    }
     viewChar = Save.d.char;
     Game.showGarage(viewChar);
     buildSelect();
@@ -215,9 +222,9 @@
     for (const c of Game.CHARS) {
       const own = Save.d.chars.includes(c.id);
       const b = document.createElement('button');
-      b.className = 'char-card' + (c.id === viewChar ? ' view' : '') + (c.id === Save.d.char ? ' mine' : '') + (own ? '' : ' lock');
+      b.className = 'char-card' + (c.id === viewChar ? ' view' : '') + (c.id === Save.d.char ? ' mine' : '') + (own ? '' : ' lock') + (c.unlockLevel ? ' boss' : '');
       b.style.setProperty('--m', c.d.main); b.style.setProperty('--a', c.d.accent);
-      b.innerHTML = `<span class="cc-sw">${c.ikon}</span><span><b>${c.nama}</b><small>${c.id === Save.d.char ? '✔ Dipilih' : own ? 'Milik kamu' : '🔒 🪙 ' + c.harga}</small></span>`;
+      b.innerHTML = `<span class="cc-sw">${c.ikon}</span><span><b>${c.nama}</b><small>${c.id === Save.d.char ? '✔ Dipilih' : own ? 'Milik kamu' : '🔒 🪙 ' + c.harga + (c.unlockLevel ? ` atau kalahkan Peringkat ${c.unlockLevel}` : '')}</small></span>`;
       b.addEventListener('click', () => { Sfx.play('click'); viewChar = c.id; Game.showGarage(c.id); buildSelect(); });
       grid.appendChild(b);
     }

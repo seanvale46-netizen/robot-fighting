@@ -220,8 +220,13 @@ const Game = (() => {
     { id: 'kristal', nama: 'KRISTAL', ikon: '❄️', jenis: 'Pembeku — bekukan musuh!', harga: 1200, power: 'ais', size: 1,
       d: { main: '#7fd8f0', metal: '#eef9ff', accent: '#2f6fd6', glow: '#e6fbff', head: 'kristal', bulk: 0.95, spikes: true },
       stat: { hp: 1, dmg: 0.98, spd: 1.05 }, fp: 'shard', fk: 'icespike', sig: 'blizzard' },
+    { id: 'gerhana', nama: 'RAJA GERHANA', ikon: '👑', jenis: 'Raja segala robot — ada SEMUA kuasa & jurus robot lain!', harga: 2500, unlockLevel: 10, power: 'semua', size: 1.12,
+      d: { main: '#2a2a3e', metal: '#4a4a66', accent: '#ff1744', glow: '#ff1744', head: 'mahkota', bulk: 1.2, spikes: true, claws: true, jet: true },
+      stat: { hp: 1.15, dmg: 1.1, spd: 1.0 }, fp: 'ANY', fk: 'ANY', sig: 'ANY' },
   ];
   const charById = id => CHARS.find(c => c.id === id) || CHARS[0];
+  // 'ANY' = boleh guna jurus mana-mana robot (dipilih secara rawak setiap kali)
+  const anyMove = (m, slot) => m === 'ANY' ? pick(CHARS.filter(c => c[slot] !== 'ANY').map(c => c[slot])) : m;
   const MOVE_DESC = {
     plasma: 'Tembak bola tenaga ke arah musuh', flykick: 'Terbang ke depan sambil menendang', tinju: '5 tumbukan laju + uppercut',
     cannon: 'Peluru meriam melambung & meletup', kneejet: 'Lutut berenjin roket meluru ke depan', airstrike: 'Lutut ke atas + 4 roket kecil',
@@ -258,7 +263,7 @@ const Game = (() => {
       flash: 0, invuln: 0, dodgeCd: 0, stun: 0, hitDone: false, lastHitOk: false, combo: 0, comboT: 0, juggle: 0, slammed: false,
       pwCount: 0, pwFired: false, hits: 0,
       char: o.char || null, fp: o.fp || 'plasma', fk: o.fk || 'flykick', sig: o.sig || 'tinju',
-      airUsed: 0, heldBy: null, throwDir: 1, rotBase: 0, vanish: 0, dashFrom: 0, dashTo: 0, armor: false,
+      airUsed: 0, powerIdx: 0, heldBy: null, throwDir: 1, rotBase: 0, vanish: 0, dashFrom: 0, dashTo: 0, armor: false,
       ctrl: { move: 0, block: false, action: null, dir: 0 }, ai: o.ai || null, aiT: 0.6, aiPlan: 'wait', aiBlockT: 0, aiSaw: false, aiChain: false,
       trail: [], trailT: 0, koA: 0, koLanded: false, thrust: 0, hint: 0, hintS: 0,
       superE: 0, superMult: o.superMult != null ? o.superMult : 1
@@ -395,7 +400,7 @@ const Game = (() => {
     if (a === 'special') {
       if (f.energy < 100) { if (f.isP) f.hint = 1.2; return true; }
       f.energy = 0;
-      f.curPower = f.power === 'rawak' ? pick(POWER_IDS) : f.power;
+      f.curPower = f.power === 'rawak' ? pick(POWER_IDS) : f.power === 'semua' ? POWER_IDS[(f.powerIdx++) % POWER_IDS.length] : f.power;
       startMove(f, 'special');
       const pw = POWERS[f.curPower];
       showBanner(pw.ikon + ' ' + pw.nama.toUpperCase() + '!', f);
@@ -415,8 +420,8 @@ const Game = (() => {
       return true;
     }
     const dir = f.ctrl.dir || 0;
-    if (a === 'punch') { startMove(f, dir > 0 ? f.fp : dir < 0 ? 'throw' : 'jab'); return true; }
-    if (a === 'kick') { startMove(f, dir > 0 ? f.fk : dir < 0 ? 'sweep' : 'kick'); return true; }
+    if (a === 'punch') { startMove(f, dir > 0 ? anyMove(f.fp, 'fp') : dir < 0 ? 'throw' : 'jab'); return true; }
+    if (a === 'kick') { startMove(f, dir > 0 ? anyMove(f.fk, 'fk') : dir < 0 ? 'sweep' : 'kick'); return true; }
     return false;
   }
   function startMove(f, m) {
@@ -490,7 +495,7 @@ const Game = (() => {
         // sambungan kombo
         const m = MOVES[f.state];
         let nx = m.next && m.next[c.action];
-        if (nx === 'SIG') nx = f.sig;
+        if (nx === 'SIG') nx = anyMove(f.sig, 'sig');
         if (nx && f.stateT >= m.wind + m.act * 0.5) { startMove(f, nx); used = true; }
       } else if (f.state === 'dodge' && c.action === 'punch' && f.stateT > 0.04) {
         startMove(f, 'jet'); used = true;
@@ -1017,7 +1022,7 @@ const Game = (() => {
     const o = f === P ? E : P;
     f.superE = 0;
     f.facing = o.x >= f.x ? 1 : -1;
-    const type = f.power === 'rawak' ? pick([...POWER_IDS, 'nova']) : (SUPERS[f.power] ? f.power : 'nova');
+    const type = f.power === 'rawak' || f.power === 'semua' ? pick([...POWER_IDS, 'nova']) : (SUPERS[f.power] ? f.power : 'nova');
     const D = SUPERS[type];
     const total = (f.isP ? 45 + o.maxHp * 0.12 : 28 + o.maxHp * 0.08) / f.dmgMult * (f.isP ? 1 + (f.dmgMult - 1) * 0.6 : 1);
     superSeq = { f, o, t: 0, type, col: D.col || f.d.glow, total, stage: 0, n1: 0, n2: 0, p: [], pose: 'superW', sx: 0 };
@@ -1962,7 +1967,7 @@ const Game = (() => {
     hpBar(W - 22 - bw, 34, bw, 24, E, true);
     enBar(22, 68, 220, 11, P, false);
     enBar(W - 22 - 220, 68, 220, 11, E, true);
-    outlinedText(POWERS[P.power] ? POWERS[P.power].ikon : '⚡', 250, 73, 17, '#ffe14d', 'left');
+    outlinedText(P.power === 'semua' ? POWERS[POWER_IDS[P.powerIdx % POWER_IDS.length]].ikon : POWERS[P.power] ? POWERS[P.power].ikon : '⚡', 250, 73, 17, '#ffe14d', 'left');
     outlinedText(E.power === 'rawak' ? '🎲' : (POWERS[E.power] ? POWERS[E.power].ikon : '⚡'), W - 250, 73, 17, '#ffe14d', 'right');
     if (P.energy >= 100) outlinedText('PENUH! Tekan ⚡', 276, 74, 14, Math.sin(time * 10) > 0 ? '#ffe14d' : '#ffffff', 'left');
     else if (P.hint > 0) outlinedText('Belum penuh!', 276, 74, 14, '#ff9d9d', 'left');
@@ -2243,7 +2248,17 @@ const Game = (() => {
     init, resize, update, render, startLevel, showMenu, showGarage, refreshLook, key, clearInput,
     enemyInfo, SKINS, MUSUH, POWERS, POWER_IDS, COMBOS, CHARS, MOVES, CORES, playerStats, cb,
     charInfo(id) {
-      const c = charById(id), pw = POWERS[c.power];
+      const c = charById(id);
+      if (c.power === 'semua') {
+        const others = CHARS.filter(x => x.power !== 'semua'), names = slot => others.map(x => MOVES[x[slot]].name.replace(/!$/, '').toLowerCase()).join(', ');
+        return Object.assign({}, c, {
+          fpName: 'SEMUA JURUS ▶👊!', fpDesc: 'Rawak: ' + names('fp'), fkName: 'SEMUA JURUS ▶🦶!', fkDesc: 'Rawak: ' + names('fk'),
+          sigName: 'SEMUA KOMBO KHAS!', sigDesc: 'Rawak: ' + names('sig'),
+          powerName: 'Semua Kuasa', powerIkon: '👑', powerDesc: 'Setiap tekan ⚡ guna kuasa seterusnya: ' + POWER_IDS.map(id => POWERS[id].ikon).join(' '),
+          superName: 'Rawak (semua SUPER + Nova Gergasi)'
+        });
+      }
+      const pw = POWERS[c.power];
       return Object.assign({}, c, { fpName: MOVES[c.fp].name, fkName: MOVES[c.fk].name, sigName: MOVES[c.sig].name, fpDesc: MOVE_DESC[c.fp], fkDesc: MOVE_DESC[c.fk], sigDesc: MOVE_DESC[c.sig], powerName: pw.nama, powerIkon: pw.ikon, powerDesc: pw.desc, superName: pw.sup });
     },
     setPaused(v) { paused = !!v; if (v) clearInput(); },
