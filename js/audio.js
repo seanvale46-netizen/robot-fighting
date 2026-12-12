@@ -179,6 +179,11 @@ const Sfx = (() => {
     core3: () => tone({ f: 784, type: 'triangle', d: 0.22, v: 0.22 }),
     core4: () => tone({ f: 880, type: 'triangle', d: 0.22, v: 0.22 }),
     core5: () => { tone({ f: 1047, type: 'triangle', d: 0.35, v: 0.24 }); tone({ f: 1568, type: 'sine', d: 0.4, v: 0.1 }); },
+    shoot: (vol) => { tone({ f: 900, to: 300, type: 'square', d: 0.1, v: 0.08, vol }); noise({ ft: 'highpass', fq: 2500, d: 0.06, v: 0.12, vol }); },
+    transform: () => {
+      tone({ f: 220, to: 880, type: 'sawtooth', d: 0.28, v: 0.08 }); noise({ ft: 'bandpass', fq: 1200, fqTo: 3500, d: 0.25, v: 0.15 });
+      [0.06, 0.16, 0.26].forEach(t => { tone({ f: 1400, type: 'square', d: 0.04, v: 0.08, delay: t }); noise({ ft: 'highpass', fq: 3000, d: 0.04, v: 0.15, delay: t }); });
+    },
     zap: () => { tone({ f: 60, to: 1200, type: 'sawtooth', d: 0.45, v: 0.08 }); noise({ ft: 'highpass', fq: 3000, d: 0.45, v: 0.1 }); },
   };
 

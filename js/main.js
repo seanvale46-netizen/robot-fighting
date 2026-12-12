@@ -55,6 +55,7 @@
     Sfx.unlock();
     Game.startLevel(level || Save.d.level);
     $('tc-special-ico').textContent = gloveOn() ? '🧤' : Game.charInfo(Save.d.char).powerIkon;
+    $('tc-tf-ico').textContent = Game.charInfo(Save.d.char).vehIkon || '🔄';
     show(null);
     if (!isTouch()) { $('keys-hint').classList.remove('hidden'); clearTimeout(fight._t); fight._t = setTimeout(() => $('keys-hint').classList.add('hidden'), 7000); }
   }
@@ -241,6 +242,7 @@
         <span class="mk">🦶 👊</span><span><b>${ci.sigName}</b> ${ci.sigDesc}</span>
         <span class="mk">⚡ Kuasa</span><span>${gloveOn() ? '<b>🧤 Sarung Tangan Kosmik</b> (dipakai, ganti ' + ci.powerIkon + ' ' + ci.powerName + ')' : `<b>${ci.powerIkon} ${ci.powerName}</b> ${ci.powerDesc}`}</span>
         <span class="mk">⭐ SUPER</span><span><b>${ci.superName}</b></span>
+        <span class="mk">🔄 Tukar</span><span><b>${ci.vehIkon} ${ci.vehName}</b> 👊 Rempuhan, 🦶 ${ci.vehWeapon.replace(/!$/, '').toLowerCase()}</span>
       </div>`;
     const act = $('sel-action');
     if (viewChar === Save.d.char) { act.textContent = '✔ Dipilih'; act.disabled = true; act.className = 'btn green'; }
@@ -269,7 +271,8 @@
     $('char-moves-title').textContent = `⭐ Jurus Khas ${ci.nama}`;
     $('char-moves').innerHTML = item('▶ + 👊', ci.fpName, ci.fpDesc) + item('▶ + 🦶', ci.fkName, ci.fkDesc) + item('🦶 👊', ci.sigName, ci.sigDesc) +
       (gloveOn() ? item('🧤', 'Sarung Tangan Kosmik', '6 teras menyerang + Tinju Kosmik') + item('⭐', 'SUPER Nova Kosmik', 'Bila bar emas ⭐ penuh')
-        : item('⚡', ci.powerName, ci.powerDesc) + item('⭐', 'SUPER ' + ci.superName, 'Bila bar emas ⭐ penuh')) + item('🤖', 'Robot lain', 'Tukar di 🤖 Pilih Robot');
+        : item('⚡', ci.powerName, ci.powerDesc) + item('⭐', 'SUPER ' + ci.superName, 'Bila bar emas ⭐ penuh')) +
+      item('🔄 ➜ 👊', 'Rempuhan', `Dalam bentuk ${ci.vehIkon} ${ci.vehName}`) + item('🔄 ➜ 🦶', ci.vehWeapon, `Senjata ${ci.vehName}`);
     $('combo-list').innerHTML = Game.COMBOS.map(c => item(c.keys, c.nama, c.desc)).join('');
     show('scr-combos');
   }
@@ -411,7 +414,8 @@
     KeyC: 'block', KeyL: 'block', ArrowDown: 'block', KeyS: 'block',
     KeyV: 'dodge', KeyI: 'dodge', ShiftLeft: 'dodge', ShiftRight: 'dodge',
     Space: 'special', KeyU: 'special', ArrowUp: 'jump', KeyW: 'jump',
-    KeyB: 'super', KeyQ: 'super', Enter: 'super'
+    KeyB: 'super', KeyQ: 'super', Enter: 'super',
+    KeyT: 'transform', KeyE: 'transform', KeyR: 'transform'
   };
   window.addEventListener('keydown', e => {
     Sfx.unlock();

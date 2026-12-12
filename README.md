@@ -17,6 +17,7 @@ Tiada pemasangan diperlukan: game ini hanya HTML + JavaScript (tiada pelayan, ti
 |---|---|---|
 | Gerak kiri / kanan | `←` `→` (atau `A` `D`) | ◀ ▶ |
 | Lompat | `↑` (atau `W`) | ⬆ Lompat |
+| Tukar bentuk (robot ⇄ kenderaan) | `T` | 🔄 Tukar |
 | Tumbuk | `Z` (atau `J`) | 👊 |
 | Tendang | `X` (atau `K`) | 🦶 |
 | Perisai (tahan) | `C` (atau `L` / `↓`) | 🛡️ |
@@ -40,9 +41,29 @@ Setiap robot ada rupa, kekuatan, kuasa ⚡, SUPER ⭐ dan **jurus khas sendiri**
 | 🗡️ PENDEKAR | 800 🪙 | Ahli pedang | Tetakan Bulan Sabit | Langkah Bayang | Tarian Pedang | Pedang Tenaga / Tetakan Seribu |
 | ⚡ HALILINTAR | 1000 🪙 | Paling laju | Tumbukan Kilat (teleport) | Gelongsor Kilat | Tendangan Kilat Seribu | Panahan Petir / Ribut Petir |
 | ❄️ KRISTAL | 1200 🪙 | Pembeku | Peluru Ais | Duri Ais | Badai Salji | Sinar Beku / Zaman Ais |
+| 🦅 HELANG BESI | 1500 🪙 | Pejuang udara pantas | Bom Tangan | Cakar Helang | Sayap Helang | Mesingan Plasma / Meriam Hiper |
+| 🌪️ PUSARAN | 1500 🪙 | Penguasa ribut | Cemeti Elektrik | Gasing Puting Beliung | Pusaran Angin | Puting Beliung / Ribut Petir |
+| 🧲 MAGNETRON | 1800 🪙 | Kuat, tarik musuh | Tarikan Magnet | Tukul Gergasi | Tumbukan Gerudi | Tarikan Magnet / Gempa Gergasi |
+| ⚙️ GERGAJI | 1800 🪙 | Pakar cakera gergaji | Cakera Gergaji (berpatah balik) | Pecutan Gergaji | Gergaji Berpusing | Ribut Cakera / Tetakan Seribu |
 | 👑 RAJA GERHANA | 2500 🪙, atau percuma selepas kalahkan Peringkat 10 | Raja segala robot | Semua jurus ▶👊 (rawak) | Semua jurus ▶🦶 (rawak) | Semua kombo khas (rawak) | Semua kuasa ⚡ bergilir (Laser → Roket → Gempa → Pedang → Petir → Ais) / SUPER rawak |
 
 **▶ + 👊** bermaksud tekan arah ke musuh **serentak** dengan butang. Kalau berjalan lama dulu baru tekan, robot cuma menumbuk biasa.
+
+### 🔄 Tukar bentuk jadi kenderaan
+
+Setiap robot boleh **bertukar bentuk** jadi kenderaan (rekaan asli). Tekan **🔄 Tukar** sekali lagi untuk kembali jadi robot.
+Dalam bentuk kenderaan robot bergerak jauh lebih laju, dan badannya rendah, jadi peluru yang tinggi terlepas di atas kepala.
+**👊 = Rempuhan**, **🦶 = senjata kenderaan**. Tekan ⚡ atau ⭐ untuk terus tukar balik dan guna kuasa. Kalau dilambung atau dibekukan, robot terpaksa tukar balik.
+
+| Robot | Kenderaan | Senjata 🦶 |
+|---|---|---|
+| Perkasa | 🏎️ Kereta Sport | Nitro Turbo (rempuhan api) |
+| Roketa | 🪖 Kereta Kebal | Tembakan Kebal |
+| Badak Besi, Magnetron | 🚛 Trak Gergasi | Jentolak (tolak berkali-kali, tak goyah) |
+| Pendekar, Gergaji | 🏍️ Motosikal Laju | Lompatan Wheelie |
+| Halilintar, Helang Besi, Raja Gerhana | ✈️ Jet Pejuang | Serangan Bom |
+| Kristal | ⛏️ Jentera Gerudi | Terowong Gerudi (muncul dari bawah tanah) |
+| Pusaran | 🚁 Helikopter | Roket Helikopter |
 
 ### 🥊 Kombo & jurus semua robot
 
@@ -116,10 +137,10 @@ Tekan **Ibu Bapa** di menu dan jawab soalan sifir (untuk menghalang kanak-kanak 
 
 ## 🎮 Ciri-ciri game
 
-- 10 musuh asli (robot & raksasa), setiap satu dengan rupa, kelajuan, kekuatan dan kuasa khas berbeza; selepas peringkat 10 musuh terus menjadi lebih kuat. Musuh peringkat tinggi juga pandai buat kombo.
+- 18 musuh asli (robot & raksasa), setiap satu dengan rupa, kelajuan, kekuatan dan kuasa khas berbeza. Peringkat 11–18: Kala Jengking, Gorila Besi, Jerung Laut, Helang Merah, Bayang Hitam, Dino Besi, Kapten Kilat dan bos Maharaja Omega. Ramai musuh boleh bertukar jadi kenderaan. Selepas peringkat 18 musuh terus menjadi lebih kuat.
 - 6 kombo (uppercut, backflip, hentakan meteor dan lain-lain) dengan lambungan ke udara, perisai, elakan dengan kesan bayang, dan 6 kuasa khas.
 - Latar bandar siang, petang, malam dan ribut.
-- 6 robot boleh dipilih, setiap satu dengan jurus sendiri; garaj untuk naik taraf (Kuasa Tumbukan, Perisai Besi, Enjin Pendorong, Teras Tenaga) dan 6 warna cat.
+- 11 robot boleh dipilih, setiap satu dengan jurus dan bentuk kenderaan sendiri; garaj untuk naik taraf (Kuasa Tumbukan, Perisai Besi, Enjin Pendorong, Teras Tenaga) dan 6 warna cat.
 - Kesan bunyi dan muzik latar yang dijana sendiri (tiada fail audio).
 - Kemajuan disimpan secara automatik dalam pelayar (`localStorage`).
 
