@@ -550,6 +550,11 @@ const Robot = (() => {
       rr(ctx, -124, -84, 34, 9, 3); fillStroke(P.accent, 3);
       rr(ctx, -112, -76, 7, 18, 2); fillStroke(P.metal, 3);
       rr(ctx, 104, -50, 14, 9, 3); glowShape();
+      // mesingan berkembar di atas bonet & pelancar peluru berpandu di atas bumbung
+      rr(ctx, 52, -76, 20, 18, 4); fillStroke(P.metalD, 3);
+      rr(ctx, 60, -74, 64, 6, 3); fillStroke(P.metal, 3); rr(ctx, 60, -65, 64, 6, 3); fillStroke(P.metal, 3);
+      rr(ctx, -36, -116, 50, 20, 6); fillStroke(P.metalD, 3);
+      for (const y of [-112, -103]) { ctx.beginPath(); ctx.moveTo(12, y - 3); ctx.lineTo(24, y + 1); ctx.lineTo(12, y + 5); ctx.closePath(); fillStroke(P.accent, 2); }
       wheel(-70, -20, 23); wheel(74, -20, 23);
     } else if (type === 'jet') {
       ctx.translate(0, -34 - Math.sin(t * 4) * 4);
@@ -561,6 +566,8 @@ const Robot = (() => {
       rr(ctx, -100, -6, 150, 6, 3); fillStroke(P.accent, 2.5);
       ctx.beginPath(); ctx.moveTo(-6, 2); ctx.lineTo(-44, 34); ctx.lineTo(-20, 34); ctx.lineTo(30, 4); ctx.closePath(); fillStroke(P.main);
       rr(ctx, -126, -14, 12, 22, 4); fillStroke(P.metalD, 3);
+      rr(ctx, 26, 8, 70, 7, 3); fillStroke(P.metal, 3);
+      for (const x of [-60, -40]) { rr(ctx, x - 4, 22, 30, 9, 4); fillStroke(P.accent, 2.5); }
     } else if (type === 'tank') {
       rr(ctx, -122, -48, 244, 48, 24); fillStroke('#2b3142');
       for (let i = 0; i < 6; i++) circle(ctx, -95 + i * 38, -24, 12, P.metalD, P.out);
@@ -571,6 +578,8 @@ const Robot = (() => {
       rr(ctx, -54, -118, 96, 42, 16); fillStroke(P.main);
       circle(ctx, -24, -118, 9, P.accent, P.out);
       rr(ctx, 6, -106, 22, 9, 4); glowShape();
+      rr(ctx, -20, -136, 16, 14, 3); fillStroke(P.metalD, 3);
+      rr(ctx, -12, -132, 48, 6, 3); fillStroke(P.metal, 3);
     } else if (type === 'truck') {
       rr(ctx, -128, -114, 146, 84, 8); fillStroke(P.metal);
       rr(ctx, -120, -84, 130, 12, 5); fillStroke(P.accent, 3);
@@ -580,6 +589,8 @@ const Robot = (() => {
       rr(ctx, 104, -38, 26, 11, 4); fillStroke(P.metal, 3);
       rr(ctx, 112, -66, 10, 8, 3); glowShape();
       rr(ctx, 6, -156, 11, 44, 4); fillStroke(P.metalD, 3);
+      rr(ctx, -120, -144, 78, 30, 5); fillStroke(P.metalD, 3);
+      for (const y of [-138, -129, -120]) { circle(ctx, -44, y + 4, 4, '#ff5a36', P.out); }
       wheel(-96, -22, 23); wheel(-50, -22, 23); wheel(82, -22, 23);
     } else if (type === 'bike') {
       flame(-96, -46, 50, 7);
@@ -591,6 +602,7 @@ const Robot = (() => {
       rr(ctx, -4, -86, 70, 7, 3); fillStroke(P.accent, 2.5);
       rr(ctx, -98, -54, 46, 10, 5); fillStroke(P.metalD, 3);
       ctx.beginPath(); ctx.moveTo(78, -84); ctx.lineTo(96, -84); ctx.lineTo(92, -72); ctx.lineTo(80, -72); ctx.closePath(); glowShape();
+      rr(ctx, 26, -66, 76, 5, 2); fillStroke(P.metal, 2.5); rr(ctx, 26, -58, 76, 5, 2); fillStroke(P.metal, 2.5);
       wheel(-62, -28, 28); wheel(70, -28, 28);
     } else if (type === 'drill') {
       rr(ctx, -112, -42, 202, 42, 21); fillStroke('#2b3142');
@@ -617,12 +629,31 @@ const Robot = (() => {
       ctx.beginPath(); ctx.ellipse(44, -24, 30, 18, 0, 0, Math.PI * 2); glowShape();
       rr(ctx, -50, -6, 110, 7, 3); fillStroke(P.accent, 2.5);
       rr(ctx, 2, -62, 12, 14, 4); fillStroke(P.metalD, 3);
+      rr(ctx, 58, 4, 22, 12, 4); fillStroke(P.metalD, 3); rr(ctx, 70, 7, 30, 5, 2); fillStroke(P.metal, 2.5);
+      rr(ctx, -24, 4, 54, 14, 6); fillStroke(P.metalD, 3);
+      ctx.beginPath(); ctx.moveTo(30, 5); ctx.lineTo(40, 11); ctx.lineTo(30, 17); ctx.closePath(); fillStroke('#ff5a36', 2);
       const sw = Math.cos(t * 34);
       ctx.save(); ctx.translate(8, -64); ctx.scale(sw, 1);
       rr(ctx, -120, -4, 240, 8, 4); ctx.fillStyle = 'rgba(40,46,64,.75)'; ctx.fill(); ctx.restore();
     }
+    // kilat muncung senjata
+    if (f.muzzle > 0) {
+      const tip = (VEH_TIPS[type] || {})[f.muzzleKey || 'gun'];
+      if (tip) {
+        ctx.save(); ctx.translate(tip[0], tip[1]); ctx.globalCompositeOperation = 'lighter';
+        const r = 10 + Math.random() * 8;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, rr2 = i % 2 ? r * 0.4 : r; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr2 + r * 0.6, Math.sin(a) * rr2); }
+        ctx.closePath(); ctx.fillStyle = 'rgba(255,230,120,.95)'; ctx.fill();
+        ctx.restore();
+      }
+    }
     ctx.restore();
   }
+  const VEH_TIPS = {
+    car: { gun: [124, -67], pod: [22, -105] }, jet: { gun: [96, 12] }, tank: { gun: [36, -129], pod: [162, -98] },
+    truck: { gun: [-40, -126], pod: [-40, -126] }, bike: { gun: [102, -60] }, drill: { gun: [176, -70], pod: [176, -70] }, heli: { gun: [100, 9], pod: [40, 11] },
+  };
 
   // Titik penting dalam koordinat dunia
   function points(f) {

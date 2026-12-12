@@ -242,7 +242,7 @@
         <span class="mk">🦶 👊</span><span><b>${ci.sigName}</b> ${ci.sigDesc}</span>
         <span class="mk">⚡ Kuasa</span><span>${gloveOn() ? '<b>🧤 Sarung Tangan Kosmik</b> (dipakai, ganti ' + ci.powerIkon + ' ' + ci.powerName + ')' : `<b>${ci.powerIkon} ${ci.powerName}</b> ${ci.powerDesc}`}</span>
         <span class="mk">⭐ SUPER</span><span><b>${ci.superName}</b></span>
-        <span class="mk">🔄 Tukar</span><span><b>${ci.vehIkon} ${ci.vehName}</b> 👊 Rempuhan, 🦶 ${ci.vehWeapon.replace(/!$/, '').toLowerCase()}</span>
+        <span class="mk">🔄 Tukar</span><span><b>${ci.vehIkon} ${ci.vehName}</b> 👊 ${ci.vehGun}, 🦶 ${ci.vehWeapon}, ▶👊 rempuh</span>
       </div>`;
     const act = $('sel-action');
     if (viewChar === Save.d.char) { act.textContent = '✔ Dipilih'; act.disabled = true; act.className = 'btn green'; }
@@ -272,7 +272,7 @@
     $('char-moves').innerHTML = item('▶ + 👊', ci.fpName, ci.fpDesc) + item('▶ + 🦶', ci.fkName, ci.fkDesc) + item('🦶 👊', ci.sigName, ci.sigDesc) +
       (gloveOn() ? item('🧤', 'Sarung Tangan Kosmik', '6 teras menyerang + Tinju Kosmik') + item('⭐', 'SUPER Nova Kosmik', 'Bila bar emas ⭐ penuh')
         : item('⚡', ci.powerName, ci.powerDesc) + item('⭐', 'SUPER ' + ci.superName, 'Bila bar emas ⭐ penuh')) +
-      item('🔄 ➜ 👊', 'Rempuhan', `Dalam bentuk ${ci.vehIkon} ${ci.vehName}`) + item('🔄 ➜ 🦶', ci.vehWeapon, `Senjata ${ci.vehName}`);
+      item('🔄 ➜ 👊', ci.vehGun, `Senjata tembak ${ci.vehIkon} ${ci.vehName}`) + item('🔄 ➜ 🦶', ci.vehWeapon, `Senjata berat ${ci.vehName}`) + item('🔄 ➜ ▶👊', 'Rempuhan', 'Rempuh musuh dengan kenderaan');
     $('combo-list').innerHTML = Game.COMBOS.map(c => item(c.keys, c.nama, c.desc)).join('');
     show('scr-combos');
   }
@@ -456,6 +456,7 @@
   // ───────────── Gelung utama ─────────────
   let last = performance.now(), infoT = 0;
   const superBtn = $('tc-super');
+  let lastVehKey = '';
   function frame(now) {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
@@ -464,6 +465,13 @@
     Game.render();
     infoT -= dt;
     superBtn.classList.toggle('ready', Game.superReady());
+    // label butang bertukar bila robot jadi kenderaan
+    const vh = Game.vehHud(), vk = vh ? vh.nama : '';
+    if (vk !== lastVehKey) {
+      lastVehKey = vk;
+      $('tc-p-ico').textContent = vh ? vh.i1 : '👊'; $('tc-p-lbl').textContent = vh ? vh.s1 : 'Tumbuk';
+      $('tc-k-ico').textContent = vh ? vh.i2 : '🦶'; $('tc-k-lbl').textContent = vh ? vh.s2 : 'Tendang';
+    }
     if (infoT <= 0) {
       infoT = 0.5;
       const t = fmt(Rehat.remaining());

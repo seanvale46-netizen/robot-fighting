@@ -51,19 +51,23 @@ Setiap robot ada rupa, kekuatan, kuasa ⚡, SUPER ⭐ dan **jurus khas sendiri**
 
 ### 🔄 Tukar bentuk jadi kenderaan
 
-Setiap robot boleh **bertukar bentuk** jadi kenderaan (rekaan asli). Tekan **🔄 Tukar** sekali lagi untuk kembali jadi robot.
-Dalam bentuk kenderaan robot bergerak jauh lebih laju, dan badannya rendah, jadi peluru yang tinggi terlepas di atas kepala.
-**👊 = Rempuhan**, **🦶 = senjata kenderaan**. Tekan ⚡ atau ⭐ untuk terus tukar balik dan guna kuasa. Kalau dilambung atau dibekukan, robot terpaksa tukar balik.
+Setiap robot boleh **bertukar bentuk** jadi kenderaan (rekaan asli) yang **bersenjata**. Tekan **🔄 Tukar** sekali lagi untuk kembali jadi robot.
+Dalam bentuk kenderaan robot lebih laju, dan badannya rendah, jadi peluru tinggi terlepas di atas kepala. Di telefon, butang 👊 dan 🦶 bertukar nama mengikut senjata kenderaan.
 
-| Robot | Kenderaan | Senjata 🦶 |
-|---|---|---|
-| Perkasa | 🏎️ Kereta Sport | Nitro Turbo (rempuhan api) |
-| Roketa | 🪖 Kereta Kebal | Tembakan Kebal |
-| Badak Besi, Magnetron | 🚛 Trak Gergasi | Jentolak (tolak berkali-kali, tak goyah) |
-| Pendekar, Gergaji | 🏍️ Motosikal Laju | Lompatan Wheelie |
-| Halilintar, Helang Besi, Raja Gerhana | ✈️ Jet Pejuang | Serangan Bom |
-| Kristal | ⛏️ Jentera Gerudi | Terowong Gerudi (muncul dari bawah tanah) |
-| Pusaran | 🚁 Helikopter | Roket Helikopter |
+- **👊** = senjata tembak
+- **🦶** = senjata berat
+- **▶ + 👊** = rempuhan
+- **⚡ / ⭐** = terus tukar balik jadi robot dan guna kuasa
+
+| Kenderaan | 👊 Senjata tembak | 🦶 Senjata berat | Robot |
+|---|---|---|---|
+| 🏎️ Kereta Sport | Mesingan Berkembar | Peluru Berpandu (▶👊: Nitro Turbo) | Perkasa |
+| ✈️ Jet Pejuang | Laser Jet | Serangan Bom | Halilintar, Helang Besi, Raja Gerhana |
+| 🪖 Kereta Kebal | Mesingan Kebal | Tembakan Meriam | Roketa |
+| 🚛 Trak Gergasi | Pelancar Roket | Jentolak | Badak Besi, Magnetron |
+| 🏍️ Motosikal Laju | Mesingan Motosikal | Lompatan Wheelie | Pendekar, Gergaji |
+| ⛏️ Jentera Gerudi | Peluru Gerudi | Terowong Gerudi | Kristal |
+| 🚁 Helikopter | Mesingan Helikopter | Roket Helikopter | Pusaran |
 
 ### 🥊 Kombo & jurus semua robot
 

@@ -73,6 +73,11 @@ const Game = (() => {
     wheelie: { wind: 0.08, act: 0.5, rec: 0.24, range: 175, dmg: 11, push: 300, launch: 460, en: 9, shake: 9, fx: 'kick', veh: true, hold: true, name: 'LOMPATAN WHEELIE!' },
     tunnel: { wind: 0.12, act: 0.62, rec: 0.3, noMelee: true, dmg: 13, en: 10, veh: true, name: 'TEROWONG GERUDI!' },
     rocketpods: { wind: 0.14, act: 0.4, rec: 0.3, noMelee: true, en: 8, veh: true, name: 'ROKET HELIKOPTER!' },
+    vgun: { wind: 0.04, act: 0.46, rec: 0.14, noMelee: true, en: 6, veh: true },
+    vlaser: { wind: 0.06, act: 0.4, rec: 0.16, noMelee: true, en: 6, veh: true },
+    vmissile: { wind: 0.1, act: 0.25, rec: 0.3, noMelee: true, en: 7, veh: true, name: 'PELURU BERPANDU!' },
+    vrocket: { wind: 0.1, act: 0.3, rec: 0.3, noMelee: true, en: 7, veh: true, name: 'PELANCAR ROKET!' },
+    vdrill: { wind: 0.16, act: 0.1, rec: 0.32, noMelee: true, proj: 'shell', drill: true, en: 7, veh: true, name: 'PELURU GERUDI!' },
   };
 
   // Kuasa khas (guna bila tenaga ⚡ penuh)
@@ -90,14 +95,22 @@ const Game = (() => {
   };
   // kenderaan (rekaan asli) — setiap robot boleh bertukar bentuk
   const VEHICLES = {
-    car: { nama: 'Kereta Sport', ikon: '🏎️', spd: 2.0, weapon: 'nitro', h: 100 },
-    jet: { nama: 'Jet Pejuang', ikon: '✈️', spd: 2.2, weapon: 'bombrun', h: 80 },
-    tank: { nama: 'Kereta Kebal', ikon: '🪖', spd: 1.5, weapon: 'shell', h: 120 },
-    truck: { nama: 'Trak Gergasi', ikon: '🚛', spd: 1.6, weapon: 'bulldoze', h: 160 },
-    bike: { nama: 'Motosikal Laju', ikon: '🏍️', spd: 2.3, weapon: 'wheelie', h: 110 },
-    drill: { nama: 'Jentera Gerudi', ikon: '⛏️', spd: 1.5, weapon: 'tunnel', h: 115 },
-    heli: { nama: 'Helikopter', ikon: '🚁', spd: 1.9, weapon: 'rocketpods', h: 130 },
+    // w1 = senjata 👊 (tembak), w2 = senjata berat 🦶, dash = rempuhan ▶👊
+    car: { nama: 'Kereta Sport', ikon: '🏎️', spd: 2.0, h: 100, w1: 'vgun', w2: 'vmissile', dash: 'nitro', n1: 'Mesingan Berkembar', n2: 'Peluru Berpandu', i1: '💥', i2: '🚀', s1: 'Tembak', s2: 'Peluru' },
+    jet: { nama: 'Jet Pejuang', ikon: '✈️', spd: 2.2, h: 80, w1: 'vlaser', w2: 'bombrun', dash: 'ram', n1: 'Laser Jet', n2: 'Serangan Bom', i1: '⚡', i2: '💣', s1: 'Laser', s2: 'Bom' },
+    tank: { nama: 'Kereta Kebal', ikon: '🪖', spd: 1.5, h: 120, w1: 'vgun', w2: 'shell', dash: 'ram', n1: 'Mesingan Kebal', n2: 'Tembakan Meriam', i1: '💥', i2: '💣', s1: 'Tembak', s2: 'Meriam' },
+    truck: { nama: 'Trak Gergasi', ikon: '🚛', spd: 1.6, h: 160, w1: 'vrocket', w2: 'bulldoze', dash: 'ram', n1: 'Pelancar Roket', n2: 'Jentolak', i1: '🚀', i2: '🚛', s1: 'Roket', s2: 'Jentolak' },
+    bike: { nama: 'Motosikal Laju', ikon: '🏍️', spd: 2.3, h: 110, w1: 'vgun', w2: 'wheelie', dash: 'ram', n1: 'Mesingan Motosikal', n2: 'Lompatan Wheelie', i1: '💥', i2: '🏍️', s1: 'Tembak', s2: 'Wheelie' },
+    drill: { nama: 'Jentera Gerudi', ikon: '⛏️', spd: 1.5, h: 115, w1: 'vdrill', w2: 'tunnel', dash: 'ram', n1: 'Peluru Gerudi', n2: 'Terowong Gerudi', i1: '⛏️', i2: '🕳️', s1: 'Gerudi', s2: 'Terowong' },
+    heli: { nama: 'Helikopter', ikon: '🚁', spd: 1.9, h: 130, w1: 'vgun', w2: 'rocketpods', dash: 'ram', n1: 'Mesingan Helikopter', n2: 'Roket Helikopter', i1: '💥', i2: '🚀', s1: 'Tembak', s2: 'Roket' },
   };
+  for (const k in VEHICLES) VEHICLES[k].weapon = VEHICLES[k].w2;
+  // kedudukan muncung senjata kenderaan (koordinat tempatan; jet & helikopter termasuk ketinggian terapung)
+  const MOUNT = {
+    car: { gun: [124, -67], pod: [22, -105] }, jet: { gun: [96, -22], pod: [0, -30] }, tank: { gun: [36, -129], pod: [162, -98] },
+    truck: { gun: [-40, -126], pod: [-40, -126] }, bike: { gun: [102, -60], pod: [102, -60] }, drill: { gun: [176, -70], pod: [176, -70] }, heli: { gun: [100, -47], pod: [40, -45] },
+  };
+  const mountPos = (f, key) => { const m = (MOUNT[f.veh] || MOUNT.car)[key]; return { x: f.x + f.facing * m[0] * f.size, y: f.y + m[1] * f.size }; };
   const bodyTop = tg => tg.vehicle ? tg.y - (VEHICLES[tg.veh] || VEHICLES.car).h * tg.size : tg.y - 330 * tg.size;
   const POWER_IDS = Object.keys(POWERS);
   const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Meriam Hiper', tornado: 'Ribut Petir', magnet: 'Gempa Gergasi', cakera: 'Tetakan Seribu' };
@@ -120,7 +133,7 @@ const Game = (() => {
     { keys: '💨 👊', nama: 'Tumbukan Jet', desc: 'Elak, kemudian meluru dengan roket' },
     { keys: '◀ + 👊', nama: 'Hempas Gergasi', desc: 'Dekat musuh: tangkap & hempas (tembus perisai!)' },
     { keys: '◀ + 🦶', nama: 'Sapuan Kaki', desc: 'Sapu kaki musuh sampai jatuh' },
-    { keys: '🔄', nama: 'Tukar Bentuk', desc: 'Jadi kenderaan laju! 👊 rempuh, 🦶 senjata kenderaan' },
+    { keys: '🔄', nama: 'Tukar Bentuk', desc: 'Jadi kenderaan! 👊 tembak, 🦶 senjata berat, ▶👊 rempuh' },
     { keys: '⬆ ➜ 👊 / 🦶', nama: 'Serangan Udara', desc: 'Lompat, kemudian tumbuk atau tendang menjunam' },
     { keys: '🌀 + 👊', nama: 'Kombo Udara', desc: 'Musuh terapung? Terus pukul sebelum dia jatuh!' },
   ];
@@ -342,7 +355,7 @@ const Game = (() => {
       flash: 0, invuln: 0, dodgeCd: 0, stun: 0, hitDone: false, lastHitOk: false, combo: 0, comboT: 0, juggle: 0, slammed: false,
       pwCount: 0, pwFired: false, hits: 0,
       char: o.char || null, fp: o.fp || 'plasma', fk: o.fk || 'flykick', sig: o.sig || 'tinju',
-      airUsed: 0, powerIdx: 0, veh: o.veh || null, vehicle: false, tfTo: false, tfDone: false, wheelA: 0, prevX: o.x, vtilt: 0, burrow: false, dove: false, heldBy: null, throwDir: 1, rotBase: 0, vanish: 0, dashFrom: 0, dashTo: 0, armor: false,
+      airUsed: 0, powerIdx: 0, muzzle: 0, muzzleKey: 'gun', veh: o.veh || null, vehicle: false, tfTo: false, tfDone: false, wheelA: 0, prevX: o.x, vtilt: 0, burrow: false, dove: false, heldBy: null, throwDir: 1, rotBase: 0, vanish: 0, dashFrom: 0, dashTo: 0, armor: false,
       ctrl: { move: 0, block: false, action: null, dir: 0 }, ai: o.ai || null, aiT: 0.6, aiPlan: 'wait', aiBlockT: 0, aiSaw: false, aiChain: false,
       trail: [], trailT: 0, koA: 0, koLanded: false, thrust: 0, hint: 0, hintS: 0,
       superE: 0, superMult: o.superMult != null ? o.superMult : 1
@@ -483,8 +496,15 @@ const Game = (() => {
     if (f.vehicle) {
       if ((a === 'special' && f.energy >= 100) || (a === 'super' && f.superE >= 100)) {
         f.vehicle = false; sparks(f.x, f.y - 120 * f.size, f.d.glow, 14, 420); Sfx.play('transform');
-      } else if (a === 'punch') { startMove(f, 'ram'); return true; }
-      else if (a === 'kick') { startMove(f, VEHICLES[f.veh].weapon); return true; }
+      } else if (a === 'punch') {
+        const vh = VEHICLES[f.veh];
+        startMove(f, (f.ctrl.dir || 0) > 0 ? vh.dash : vh.w1);
+        return true;
+      } else if (a === 'kick') {
+        const vh = VEHICLES[f.veh];
+        startMove(f, vh.w2); showBanner(`${vh.i2} ${vh.n2.toUpperCase()}!`, f);
+        return true;
+      }
     }
     if (a === 'super') {
       if (f.superE < 100 || !(f === P ? E : P)) { if (f.isP) f.hintS = 1.4; return true; }
@@ -615,6 +635,7 @@ const Game = (() => {
     else if (f.state === 'transform') {
       if (!f.tfDone && f.stateT >= 0.22) {
         f.tfDone = true; f.vehicle = f.tfTo;
+        if (f.vehicle && f.isP) { const vh = VEHICLES[f.veh]; banner = { text: `${vh.ikon} 👊 ${vh.n1}  •  🦶 ${vh.n2}`, c: '#ffe14d', life: 2.2, max: 2.2 }; }
         sparks(f.x, f.y - 100 * f.size, f.d.glow, 16, 420); ring(f.x, f.y - 100 * f.size, 'rgba(255,255,255,', 120); shake += 3;
       }
       if (f.stateT >= 0.45) setState(f, 'idle');
@@ -654,6 +675,7 @@ const Game = (() => {
     }
     if (f.state !== 'charge' && !(MOVES[f.state] && MOVES[f.state].armorMove)) f.armor = false;
     if (f.state !== 'tunnel') f.burrow = false;
+    f.muzzle = Math.max(0, f.muzzle - dt);
     if (f.state !== 'wheelie') f.vtilt *= Math.exp(-dt * 10);
     if (f.vehicle) f.wheelA += (f.x - f.prevX) / 22;
     f.prevX = f.x;
@@ -773,12 +795,58 @@ const Game = (() => {
         if (Math.abs(o.x - f.x) < 110 * o.size && o.z < 120) applyHit(f, o, { dmg: m.dmg, push: 120, launch: 900, unblockable: true, shake: 12, x: o.x, y: GROUND - 80, sfx: 'boom', stop: 0.1, big: true, en: m.en, name: m.name });
       }
     },
+    vgun(f, o, m, t, dt, ph) {
+      if (ph !== 'act') return;
+      const want = Math.min(6, Math.floor((t - m.wind) / 0.075) + 1);
+      while (f.pwCount < want) {
+        f.pwCount++;
+        const mp = mountPos(f, 'gun');
+        projs.push({ t: 'ball', x: mp.x, y: mp.y + rnd(-3, 3), vx: f.facing * 1150, r: 7, c: '#ffe066', dmg: 2, push: 30, stun: 0.25, owner: f, tgt: o, life: 1.2 });
+        f.muzzle = 0.05; f.muzzleKey = 'gun'; f.vx -= f.facing * 30;
+        Sfx.play('shoot', 0.6);
+      }
+    },
+    vlaser(f, o, m, t, dt, ph) {
+      if (ph !== 'act') return;
+      const want = Math.min(4, Math.floor((t - m.wind) / 0.09) + 1);
+      while (f.pwCount < want) {
+        f.pwCount++;
+        const mp = mountPos(f, 'gun');
+        projs.push({ t: 'ball', x: mp.x, y: mp.y, vx: f.facing * 1300, r: 10, c: '#7df9ff', dmg: 3, push: 40, stun: 0.28, owner: f, tgt: o, life: 1.2 });
+        f.muzzle = 0.05; f.muzzleKey = 'gun';
+        Sfx.play('beam', 0.4);
+      }
+    },
+    vmissile(f, o, m, t, dt, ph) {
+      if (ph !== 'act') return;
+      const want = Math.min(2, Math.floor((t - m.wind) / 0.1) + 1);
+      while (f.pwCount < want) {
+        f.pwCount++;
+        const mp = mountPos(f, 'pod');
+        projs.push({ t: 'missile', x: mp.x, y: mp.y, vx: f.facing * 420, vy: -320, age: 0.15, life: 3, owner: f, tgt: o, smokeT: 0, dmg: 7 });
+        f.muzzle = 0.08; f.muzzleKey = 'pod';
+        Sfx.play('missile');
+      }
+    },
+    vrocket(f, o, m, t, dt, ph) {
+      if (ph !== 'act') return;
+      const want = Math.min(3, Math.floor((t - m.wind) / 0.08) + 1);
+      while (f.pwCount < want) {
+        f.pwCount++;
+        const mp = mountPos(f, 'gun');
+        projs.push({ t: 'missile', x: mp.x, y: mp.y, vx: f.facing * 700, vy: -260, age: 0.25, life: 3, owner: f, tgt: o, smokeT: 0, dmg: 5 });
+        f.muzzle = 0.06; f.muzzleKey = 'gun';
+        Sfx.play('missile');
+      }
+    },
     rocketpods(f, o, m, t, dt, ph) {
       if (ph !== 'act') return;
       const want = Math.min(4, Math.floor((t - m.wind) / 0.08) + 1);
       while (f.pwCount < want) {
         f.pwCount++;
-        projs.push({ t: 'missile', x: f.x + f.facing * 30, y: f.y - 70 * f.size, vx: f.facing * 650, vy: -rnd(80, 220), age: 0.3, life: 3, owner: f, tgt: o, smokeT: 0, dmg: 3 });
+        const mp = mountPos(f, 'pod');
+        projs.push({ t: 'missile', x: mp.x, y: mp.y, vx: f.facing * 650, vy: -rnd(80, 220), age: 0.3, life: 3, owner: f, tgt: o, smokeT: 0, dmg: 3 });
+        f.muzzle = 0.06; f.muzzleKey = 'pod';
         Sfx.play('missile');
       }
     },
@@ -836,8 +904,9 @@ const Game = (() => {
       projs.push(Object.assign(base, { t: 'saw', x: hx + f.facing * 20, y: hy, vx: f.facing * 820, vy: 0, age: 0, outT: 0.45, spin: 0, dmg: 5, r: 20 }));
       Sfx.play('slash');
     } else if (m.proj === 'shell') {
-      projs.push(Object.assign(base, { t: 'shell', x: f.x + f.facing * 150 * f.size, y: f.y - 100 * f.size, vx: f.facing * 950, dmg: 12 }));
-      Sfx.play('kick'); smoke(f.x + f.facing * 150 * f.size, f.y - 100 * f.size, 5, '200,200,200', 0.8); f.vx -= f.facing * 160; shake += 4;
+      const mp = f.vehicle ? mountPos(f, 'pod') : { x: f.x + f.facing * 150 * f.size, y: f.y - 100 * f.size };
+      projs.push(Object.assign(base, { t: 'shell', x: mp.x, y: mp.y, vx: f.facing * 950, dmg: 12, drill: !!m.drill }));
+      Sfx.play('kick'); smoke(mp.x, mp.y, 5, '200,200,200', 0.8); f.vx -= f.facing * 160; shake += 4; f.muzzle = 0.08; f.muzzleKey = 'pod';
     }
     else if (m.proj === 'quake') {
       projs.push({ t: 'shock', x: f.x + f.facing * 70 * f.size, dir: f.facing, owner: f, tgt: o, hit: false, life: 0.55, dmg: 10, launch: 520, small: true, name: m.name });
@@ -1672,7 +1741,7 @@ const Game = (() => {
     if (e.vehicle && isFree(e)) {
       const dist = Math.abs(p.x - e.x), toward = p.x > e.x ? 1 : -1;
       c.move = dist > 170 ? toward : 0; c.block = false;
-      if (dist < 240 && Math.random() < dt * 2.2) { c.action = Math.random() < 0.5 ? 'punch' : 'kick'; return; }
+      if (dist < 650 && Math.random() < dt * 1.8) { const r = Math.random(); c.action = r < 0.55 ? 'punch' : 'kick'; if (r < 0.15 && dist < 300) c.dir = 1; return; }
       if ((dist < 200 && Math.random() < dt * 1.2) || Math.random() < dt * 0.25) c.action = 'transform';
       return;
     }
@@ -2178,7 +2247,8 @@ const Game = (() => {
         ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,190,90,.8)';
         ctx.beginPath(); ctx.moveTo(-14, -6); ctx.lineTo(-44 - Math.random() * 10, 0); ctx.lineTo(-14, 6); ctx.closePath(); ctx.fill();
         ctx.globalCompositeOperation = 'source-over';
-        Robot.rr(ctx, -16, -8, 30, 16, 7); ctx.fillStyle = '#c9b27a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#141a2c'; ctx.stroke();
+        if (p.drill) { ctx.beginPath(); ctx.moveTo(-16, -14); ctx.lineTo(30, 0); ctx.lineTo(-16, 14); ctx.closePath(); ctx.fillStyle = '#c9d0dc'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#141a2c'; ctx.stroke(); }
+        else { Robot.rr(ctx, -16, -8, 30, 16, 7); ctx.fillStyle = '#c9b27a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#141a2c'; ctx.stroke(); }
         ctx.restore(); continue;
       }
       if (p.t === 'tornado') {
@@ -2662,7 +2732,7 @@ const Game = (() => {
         const others = CHARS.filter(x => x.power !== 'semua'), names = slot => others.map(x => MOVES[x[slot]].name.replace(/!$/, '').toLowerCase()).join(', ');
         const vh = VEHICLES[c.veh] || VEHICLES.car;
         return Object.assign({}, c, {
-          vehName: vh.nama, vehIkon: vh.ikon, vehWeapon: MOVES[vh.weapon].name,
+          vehName: vh.nama, vehIkon: vh.ikon, vehGun: vh.n1, vehWeapon: vh.n2,
           fpName: 'SEMUA JURUS ▶👊!', fpDesc: 'Rawak: ' + names('fp'), fkName: 'SEMUA JURUS ▶🦶!', fkDesc: 'Rawak: ' + names('fk'),
           sigName: 'SEMUA KOMBO KHAS!', sigDesc: 'Rawak: ' + names('sig'),
           powerName: 'Semua Kuasa', powerIkon: '👑', powerDesc: 'Setiap tekan ⚡ guna kuasa seterusnya: ' + POWER_IDS.map(id => POWERS[id].ikon).join(' '),
@@ -2670,12 +2740,13 @@ const Game = (() => {
         });
       }
       const pw = POWERS[c.power], vh = VEHICLES[c.veh] || VEHICLES.car;
-      return Object.assign({}, c, { vehName: vh.nama, vehIkon: vh.ikon, vehWeapon: MOVES[vh.weapon].name, fpName: MOVES[c.fp].name, fkName: MOVES[c.fk].name, sigName: MOVES[c.sig].name, fpDesc: MOVE_DESC[c.fp], fkDesc: MOVE_DESC[c.fk], sigDesc: MOVE_DESC[c.sig], powerName: pw.nama, powerIkon: pw.ikon, powerDesc: pw.desc, superName: pw.sup });
+      return Object.assign({}, c, { vehName: vh.nama, vehIkon: vh.ikon, vehGun: vh.n1, vehWeapon: vh.n2, fpName: MOVES[c.fp].name, fkName: MOVES[c.fk].name, sigName: MOVES[c.sig].name, fpDesc: MOVE_DESC[c.fp], fkDesc: MOVE_DESC[c.fk], sigDesc: MOVE_DESC[c.sig], powerName: pw.nama, powerIkon: pw.ikon, powerDesc: pw.desc, superName: pw.sup });
     },
     setPaused(v) { paused = !!v; if (v) clearInput(); },
     setFrozen(v) { const was = frozen; frozen = !!v; if (v) clearInput(); if (was && !v && scene === 'fight' && phase === 'fight') resumeT = 1.6; },
     get scene() { return scene; }, get phase() { return phase; }, get paused() { return paused; }, get level() { return level; },
     debug: () => ({ P, E, projs, sup: superSeq }),
-    superReady: () => !!(P && scene === 'fight' && P.superE >= 100)
+    superReady: () => !!(P && scene === 'fight' && P.superE >= 100),
+    vehHud: () => (P && scene === 'fight' && P.vehicle ? VEHICLES[P.veh] : null)
   };
 })();
