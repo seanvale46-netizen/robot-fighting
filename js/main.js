@@ -170,7 +170,7 @@
       <div class="glove-cores">${Game.CORES.map((c, i) => `<div class="core ${i < n ? 'on' : ''}" style="--c:${c.c}"><span></span><small>${c.nama}</small></div>`).join('')}</div>
       <p class="glove-txt">${done ? '🧤 <b>Sarung Tangan Kosmik</b> sudah lengkap! Pakai untuk tukar kuasa ⚡ mana-mana robot.'
         : `Kumpul <b>6 Teras Kosmik</b> (${n}/6). Dapat <b>1 teras</b> setiap kali habis 📚 Masa Rehat, atau beli dengan 🪙.`}</p>
-      <p class="glove-txt small">Serangan ⚡: 6 teras menyala &amp; menyerang satu demi satu, kemudian <b>Tinju Kosmik</b> gergasi. SUPER ⭐: <b>Nova Kosmik</b>.</p>`;
+      <p class="glove-txt small">Serangan ⚡: 6 teras menyala &amp; menyerang satu demi satu, kemudian <b>Tinju Kosmik</b> gergasi. SUPER ⭐ kekal SUPER khas robot kamu sendiri.</p>`;
     const btn = $('glove-btn');
     btn.disabled = false;
     if (!done) { btn.innerHTML = `💎 Beli 1 Teras — 🪙 ${CORE_PRICE}`; btn.className = 'btn ' + (Save.d.coins >= CORE_PRICE ? 'primary' : 'locked'); }
@@ -241,7 +241,7 @@
         <span class="mk">▶ + 🦶</span><span><b>${ci.fkName}</b> ${ci.fkDesc}</span>
         <span class="mk">🦶 👊</span><span><b>${ci.sigName}</b> ${ci.sigDesc}</span>
         <span class="mk">⚡ Kuasa</span><span>${gloveOn() ? '<b>🧤 Sarung Tangan Kosmik</b> (dipakai, ganti ' + ci.powerIkon + ' ' + ci.powerName + ')' : `<b>${ci.powerIkon} ${ci.powerName}</b> ${ci.powerDesc}`}</span>
-        <span class="mk">⭐ SUPER</span><span><b>${ci.superName}</b></span>
+        <span class="mk">⭐ SUPER</span><span><b>${ci.superIkon} ${ci.superName}</b> ${ci.superDesc}</span>
         <span class="mk">🔄 Tukar</span><span><b>${ci.vehIkon} ${ci.vehName}</b> 👊 ${ci.vehGun}, 🦶 ${ci.vehWeapon}, ▶👊 rempuh</span>
       </div>`;
     const act = $('sel-action');
@@ -270,8 +270,8 @@
     const ci = Game.charInfo(Save.d.char);
     $('char-moves-title').textContent = `⭐ Jurus Khas ${ci.nama}`;
     $('char-moves').innerHTML = item('▶ + 👊', ci.fpName, ci.fpDesc) + item('▶ + 🦶', ci.fkName, ci.fkDesc) + item('🦶 👊', ci.sigName, ci.sigDesc) +
-      (gloveOn() ? item('🧤', 'Sarung Tangan Kosmik', '6 teras menyerang + Tinju Kosmik') + item('⭐', 'SUPER Nova Kosmik', 'Bila bar emas ⭐ penuh')
-        : item('⚡', ci.powerName, ci.powerDesc) + item('⭐', 'SUPER ' + ci.superName, 'Bila bar emas ⭐ penuh')) +
+      (gloveOn() ? item('🧤', 'Sarung Tangan Kosmik', '6 teras menyerang + Tinju Kosmik') + item('⭐', ci.superIkon + ' SUPER ' + ci.superName, ci.superDesc + ' (bila bar emas ⭐ penuh)')
+        : item('⚡', ci.powerName, ci.powerDesc) + item('⭐', ci.superIkon + ' SUPER ' + ci.superName, ci.superDesc + ' (bila bar emas ⭐ penuh)')) +
       item('🔄 ➜ 👊', ci.vehGun, `Senjata tembak ${ci.vehIkon} ${ci.vehName}`) + item('🔄 ➜ 🦶', ci.vehWeapon, `Senjata berat ${ci.vehName}`) + item('🔄 ➜ ▶👊', 'Rempuhan', 'Rempuh musuh dengan kenderaan');
     $('combo-list').innerHTML = Game.COMBOS.map(c => item(c.keys, c.nama, c.desc)).join('');
     show('scr-combos');

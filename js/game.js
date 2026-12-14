@@ -113,8 +113,7 @@ const Game = (() => {
   const mountPos = (f, key) => { const m = (MOUNT[f.veh] || MOUNT.car)[key]; return { x: f.x + f.facing * m[0] * f.size, y: f.y + m[1] * f.size }; };
   const bodyTop = tg => tg.vehicle ? tg.y - (VEHICLES[tg.veh] || VEHICLES.car).h * tg.size : tg.y - 330 * tg.size;
   const POWER_IDS = Object.keys(POWERS);
-  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Meriam Hiper', tornado: 'Ribut Petir', magnet: 'Gempa Gergasi', cakera: 'Tetakan Seribu' };
-  const SUPER_FOR = { gatling: 'laser', tornado: 'petir', magnet: 'gempa', cakera: 'pedang' };
+  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa' };
   for (const id of POWER_IDS) POWERS[id].sup = SUPER_INFO[id];
   // Sarung Tangan Kosmik (rekaan asli): 6 Teras Kosmik — satu untuk setiap kuasa robot
   POWERS.kosmik = { ikon: '🧤', nama: 'Sarung Tangan Kosmik', desc: '6 Teras Kosmik menyerang satu demi satu, kemudian Tinju Kosmik gergasi', harga: 0, wind: 0.75, act: 1.25, rec: 0.4, sup: 'Nova Kosmik' };
@@ -350,7 +349,7 @@ const Game = (() => {
     return {
       name: o.name, d: o.d, isP: !!o.isP, size: o.size || 1, x: o.x, y: GROUND, z: 0, vx: 0, vz: 0, facing: o.facing,
       state: 'idle', stateT: 0, phaseA: 'wind', hp: o.hp, maxHp: o.hp, hpShow: o.hp, hpHold: 0, energy: 0,
-      dmgMult: o.dmg, defMult: o.def, spdMult: o.spd, enMult: o.en, power: o.power || 'laser', curPower: 'laser',
+      dmgMult: o.dmg, defMult: o.def, spdMult: o.spd, enMult: o.en, power: o.power || 'laser', supPower: o.supPower || o.power || 'laser', curPower: 'laser',
       pose: Object.assign({}, BASE), t: Math.random() * 10, walkPh: 0, rot: 0,
       flash: 0, invuln: 0, dodgeCd: 0, stun: 0, hitDone: false, lastHitOk: false, combo: 0, comboT: 0, juggle: 0, slammed: false,
       pwCount: 0, pwFired: false, hits: 0,
@@ -375,7 +374,7 @@ const Game = (() => {
   function makePlayer(x, cid) {
     const c = charById(cid || Save.d.char), s = playerStats(c.id);
     return makeFighter({ name: c.nama, d: playerDesign(c.id), isP: true, x, facing: 1, size: c.size, hp: s.hp, dmg: s.dmg, def: s.def, spd: s.spd, en: s.en,
-      power: gloveOn() ? 'kosmik' : c.power, fp: c.fp, fk: c.fk, sig: c.sig, char: c.id, veh: c.veh });
+      power: gloveOn() ? 'kosmik' : c.power, fp: c.fp, fk: c.fk, sig: c.sig, char: c.id, veh: c.veh, supPower: c.power });
   }
   function enemyInfo(L) { return MUSUH[(L - 1) % MUSUH.length]; }
   function makeEnemy(L, x) {
@@ -426,7 +425,7 @@ const Game = (() => {
     scene = 'garage'; phase = 'none';
     P = makePlayer(250, cid); P.size = 1.15 * charById(cid || Save.d.char).size; E = null; resetFx(); clearInput();
   }
-  function refreshLook() { if (P) { P.d = playerDesign(P.char); P.power = gloveOn() ? 'kosmik' : charById(P.char).power; } }
+  function refreshLook() { if (P) { P.d = playerDesign(P.char); P.power = gloveOn() ? 'kosmik' : charById(P.char).power; P.supPower = charById(P.char).power; } }
   function resetFx() {
     parts = []; floats = []; projs = []; banner = null; shake = 0; hitStop = 0; slow = 1; slowT = 0; flash = 0; bolt = 0; dark = 0; nextBolt = rnd(4, 8);
     superSeq = null; camZ = 1;
@@ -1375,15 +1374,27 @@ const Game = (() => {
     ais: { nama: 'ZAMAN AIS', ikon: '❄️', col: '#bff6ff', desc: 'Bekukan musuh dalam kristal gergasi, kemudian pecahkan!' },
     nova: { nama: 'NOVA GERGASI', ikon: '⭐', col: GOLD, desc: 'Terbang ke langit & menjunam macam komet' },
     kosmik: { nama: 'NOVA KOSMIK', ikon: '🧤', col: '#d65cff', desc: 'Sarung Tangan Kosmik: terbang & menjunam dengan kuasa 6 teras' },
+    gatling: { nama: 'SERBUAN HELANG', ikon: '🦅', col: '#ffb020', desc: 'Terbang menyerbu 3 kali sambil menembak, kemudian cakar junam' },
+    tornado: { nama: 'TAUFAN GERGASI', ikon: '🌪️', col: '#9ffcff', desc: 'Taufan gergasi sedut & pusingkan musuh di udara, kemudian tendangan hempas' },
+    magnet: { nama: 'MEDAN MAGNET', ikon: '🧲', col: '#7fb8ff', desc: 'Magnet raksasa tarik besi buruk ke musuh, tarik musuh, kemudian TOLAK!' },
+    cakera: { nama: 'GERGAJI RAKSASA', ikon: '⚙️', col: '#ffb347', desc: 'Gergaji gergasi mengisar musuh, membesar & meletup' },
+    gerhana: { nama: 'GERHANA PENUH', ikon: '🌑', col: '#ff1744', desc: 'Gerhana di langit, 10 bayang robot menyerang, kemudian sinar gerhana' },
   };
+  Object.assign(POSE, {
+    magnetUp: { lean: -0.12, head: -0.3, fs: 2.75, fe: 0.3, bs: 2.65, be: 0.3, fh: 0.45, fk: -0.6, bh: -0.5, bk: -0.15 },
+    tolakA: { lean: 0.22, head: -0.05, fs: 1.5, fe: 0.06, bs: 1.4, be: 0.1, fh: 0.55, fk: -0.65, bh: -0.6, bk: -0.12, dx: 14 },
+  });
   function rgbOf(hex) { const n = parseInt(hex.replace('#', ''), 16); return `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`; }
 
   function startSuper(f) {
     const o = f === P ? E : P;
     f.superE = 0;
     f.facing = o.x >= f.x ? 1 : -1;
-    let type = f.power === 'rawak' || f.power === 'semua' ? pick([...POWER_IDS, 'nova']) : f.power;
-    type = SUPERS[type] ? type : (SUPER_FOR[type] || 'nova');
+    // SUPER ikut robot (bukan ikut sarung tangan) — setiap robot ada SUPER sendiri
+    let type = f.supPower || f.power;
+    if (type === 'rawak') type = pick([...POWER_IDS, 'gerhana', 'nova']);
+    if (type === 'semua') type = 'gerhana';
+    if (!SUPERS[type]) type = 'nova';
     const D = SUPERS[type];
     const total = (f.isP ? 45 + o.maxHp * 0.12 : 28 + o.maxHp * 0.08) / f.dmgMult * (f.isP ? 1 + (f.dmgMult - 1) * 0.6 : 1);
     superSeq = { f, o, t: 0, type, col: D.col || f.d.glow, total, stage: 0, n1: 0, n2: 0, p: [], pose: 'superW', sx: 0 };
@@ -1448,6 +1459,7 @@ const Game = (() => {
       SUPER_UPD[S.type](S, tt, dt);
       if (!superSeq) return;
       if (S.type !== 'nova' && S.type !== 'kosmik') stepFighter(o, f, dt, false);
+      if (S.hold) holdFoe(S, o);
       updateSuperParts(S, dt);
     }
     if (!superSeq) return;
@@ -1639,6 +1651,261 @@ const Game = (() => {
 
   SUPER_UPD.kosmik = SUPER_UPD.nova;
 
+  // ── SUPER khas robot baharu ──
+  const edgeX = d => (d > 0 ? RIGHT + 170 : LEFT - 170);
+  // pegang musuh di udara (taufan / magnet)
+  function holdFoe(S, o) {
+    if (o.state === 'ko') return;
+    if (o.state !== 'hurt') setState(o, 'hurt', true);
+    o.stun = 9; o.vehicle = false; o.burrow = false; o.juggle = 0;
+    o.x = clamp(S.hx, LEFT + 30, RIGHT - 30); o.z = Math.max(20, S.hz); o.vz = 0; o.vx = 0; o.y = GROUND - o.z;
+    o.rot = S.hrot != null ? S.hrot : 0;
+  }
+  function releaseFoe(S, o) {
+    S.hold = false; S.hrot = null;
+    const TAU = Math.PI * 2; o.rot = ((o.rot % TAU) + TAU) % TAU; if (o.rot > Math.PI) o.rot -= TAU;
+    o.stun = 0.3; o.juggle = 0;
+  }
+
+  Object.assign(SUPER_UPD, {
+    // 🦅 HELANG BESI: 3 serbuan udara sambil menembak, kemudian cakar junam
+    gatling(S, tt, dt) {
+      const f = S.f, o = S.o;
+      if (!S.init) { S.init = 1; S.F = f.facing; S.x0 = f.x; S.pass = -1; }
+      const F = S.F;
+      dark = 1.3;
+      if (tt < 0.3) {
+        S.pose = 'superUp';
+        if (S.stage === 0) { S.stage = 1; Sfx.play('jump'); Sfx.play('swoosh'); dust(f.x, GROUND, 20, 2); }
+        const u = tt / 0.3; f.z = (1 - (1 - u) * (1 - u)) * 250; f.thrust = 1;
+        return;
+      }
+      if (tt < 1.65) {
+        const i = Math.min(2, Math.floor((tt - 0.3) / 0.45)), u = clamp((tt - 0.3 - i * 0.45) / 0.45, 0, 1);
+        const d = i % 2 ? -F : F;
+        if (S.pass !== i) { S.pass = i; Sfx.play('superDive'); }
+        const xs = i === 0 ? S.x0 : edgeX(-d), xe = edgeX(d);
+        f.x = xs + (xe - xs) * u;
+        f.z = 250 - Math.sin(u * Math.PI) * 60;
+        f.facing = d; f.rot = -1.1; f.thrust = 1; S.pose = 'jetA';
+        if (Math.random() < 0.7) parts.push({ t: 'fire', x: f.x - d * rnd(40, 80), y: f.y - 170 * f.size + rnd(-20, 20), vx: -d * rnd(100, 250), vy: rnd(-60, 60), r: rnd(8, 16), life: 0.3, max: 0.5 });
+        const dx = Math.abs(f.x - o.x);
+        S.fireT = (S.fireT || 0) - dt;
+        if (dx < 460 && S.fireT <= 0) {
+          S.fireT = 0.03;
+          const pt = Robot.points(f).handF;
+          const tx = o.x + rnd(-45, 45), ty = o.y - rnd(50, 320) * o.size;
+          const a = Math.atan2(ty - pt.y, tx - pt.x), sp = 2400;
+          S.p.push({ k: 'tr', x: pt.x, y: pt.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: Math.hypot(tx - pt.x, ty - pt.y) / sp });
+          f.muzzle = 0.05;
+          if (Math.random() < 0.45) Sfx.play('shoot');
+        }
+        S.hitT = (S.hitT || 0) - dt;
+        if (dx < 420 && S.hitT <= 0 && S.n1 < (i + 1) * 5) { S.hitT = 0.05; S.n1++; superHit(S, 0.024, { push: 20, stun: 0.5, stop: 0.012, shake: 4 }); }
+        return;
+      }
+      if (tt < 1.92) {
+        if (S.stage === 1) { S.stage = 2; f.facing = F; S.dx0 = o.x - F * 220; Sfx.play('superDive'); Sfx.play('swoosh'); }
+        S.pose = 'diveKickA'; f.rot = 0; f.thrust = 1;
+        const u = (tt - 1.65) / 0.27, e = u * u;
+        f.x = S.dx0 + (o.x - F * 70 * o.size - S.dx0) * e;
+        f.z = 640 + (Math.max(o.z, 0) + 50 - 640) * e;
+        for (let i = 0; i < 2; i++) parts.push({ t: 'fire', x: f.x + rnd(-25, 25), y: f.y - rnd(150, 260) * f.size, vx: rnd(-40, 40), vy: rnd(-300, -120), r: rnd(12, 24), life: 0.4, max: 0.6 });
+        return;
+      }
+      if (o.state === 'down' || o.state === 'getup') { o.koA = 0; setState(o, 'idle', true); }
+      superFinal(S, 0.64, { launch: 950 });
+      for (let i = 0; i < 3; i++) parts.push({ t: 'slash', x: o.x + (i - 1) * 26, y: o.y - 190 * o.size, a: Math.PI / 2 - 0.25 * F, life: 0.45, max: 0.45, c: '#ffe066' });
+      superEnd();
+      f.vz = 420; f.vx = -F * 260; f.thrust = 1;
+    },
+
+    // 🌪️ PUSARAN: taufan gergasi sedut & pusingkan musuh, kemudian tendangan hempas
+    tornado(S, tt, dt) {
+      const f = S.f, o = S.o;
+      if (!S.init) { S.init = 1; S.F = f.facing; S.tx = clamp(o.x, LEFT + 100, RIGHT - 100); }
+      const F = S.F;
+      dark = 1.3;
+      S.tw = tt < 0.5 ? tt / 0.5 : tt < 2.05 ? 1 : Math.max(0, 1 - (tt - 2.05) / 0.4);
+      if (S.tw > 0.3 && S.n2 < 16 && Math.random() < 0.5) {
+        S.n2++;
+        S.p.push({ k: 'orb', a: rnd(0, 6.3), h: rnd(20, 440), rr: rnd(0.75, 1.15), va: rnd(5, 9) * (Math.random() < 0.5 ? 1 : -1), sa: rnd(0, 6), s: rnd(7, 15), c: pick(['#7a6a58', '#8d99ae', '#5c4a3a', '#b5651d', '#4f6d7a']), life: 9 });
+      }
+      S.swT = (S.swT || 0) - dt;
+      if (S.swT <= 0 && tt < 2.0) { S.swT = 0.28; Sfx.play('swoosh'); }
+      shake = Math.max(shake, 3);
+      if (tt < 0.5) {
+        S.pose = 'magnetUp';
+        if (S.stage === 0) { S.stage = 1; Sfx.play('whoosh'); }
+        o.vx += (S.tx - o.x) * dt * 8;
+      } else if (tt < 1.75) {
+        S.pose = 'magnetUp';
+        if (S.stage === 1) { S.stage = 2; superHit(S, 0.04, { launch: 300, push: 0, stop: 0.04, shake: 8, sfx: 'kick' }); if (!superSeq) return; S.hold = true; }
+        const u = Math.min(1, (tt - 0.5) / 0.5);
+        S.hz = 40 + (1 - (1 - u) * (1 - u)) * 120 + Math.sin(tt * 5) * 14;
+        S.hx = S.tx + Math.sin(tt * 7) * 55;
+        S.hrot = (tt - 0.5) * 13;
+        const want = tt < 0.62 ? 0 : Math.min(10, Math.floor((tt - 0.62) / 0.11) + 1);
+        while (S.n1 < want) { S.n1++; superHit(S, 0.04, { push: 0, stun: 0.5, stop: 0.012, shake: 4, sfx: 'kick' }); if (!superSeq) return; }
+      } else if (tt < 2.05) {
+        if (S.stage === 2) { S.stage = 3; S.fx0 = f.x; Sfx.play('jump'); Sfx.play('swoosh'); }
+        const u = (tt - 1.75) / 0.3;
+        S.hx = S.tx; S.hrot = (tt - 0.5) * 13;
+        S.pose = 'kickA';
+        f.x = S.fx0 + (S.tx - F * 115 * o.size - S.fx0) * u;
+        f.z = (S.hz + 80) * Math.sin(u * Math.PI / 2);
+        f.rot = -0.75 * u; f.thrust = 1;
+      } else {
+        if (S.stage === 3) {
+          S.stage = 4; releaseFoe(S, o);
+          superFinal(S, 0.56, { slam: true, push: 120 });
+          if (!superSeq) return;
+          ring(o.x, o.y - 120 * o.size, 'rgba(160,255,255,', 320);
+        }
+        S.pose = 'kickA'; f.rot *= Math.exp(-dt * 8);
+        f.z = Math.max(0, f.z - 1300 * dt);
+        if (tt > 2.45) superEnd();
+      }
+    },
+
+    // 🧲 MAGNETRON: magnet raksasa tarik besi buruk, tarik musuh, kemudian TOLAK!
+    magnet(S, tt, dt) {
+      const f = S.f, o = S.o;
+      if (!S.init) { S.init = 1; S.F = f.facing; }
+      const F = S.F;
+      dark = 1.3;
+      S.mag = Math.min(1, tt / 0.35);
+      if (tt < 1.4) {
+        S.pose = 'magnetUp';
+        if (S.stage === 0) { S.stage = 1; Sfx.play('zap'); Sfx.play('charge'); }
+        if (tt > 0.35) {
+          const want = Math.min(12, Math.floor((tt - 0.35) / 0.07) + 1);
+          while (S.n2 < want) {
+            S.n2++;
+            const side = S.n2 % 3 === 0 ? 0 : (S.n2 % 2 ? 1 : -1);
+            const sx = side ? edgeX(side) : o.x + rnd(-320, 320), sy = side ? rnd(120, 420) : -80;
+            S.p.push({ k: 'scrap', sx, sy, x: sx, y: sy, t: 0, dur: 0.32, ox: rnd(-55, 55), oy: rnd(-115, 115), a: rnd(0, 6), va: rnd(-14, 14), s: rnd(14, 24), shape: S.n2 % 3, life: 9 });
+            if (S.n2 % 2) Sfx.play('whoosh');
+          }
+        }
+      } else if (tt < 1.75) {
+        if (S.stage === 1) { S.stage = 2; S.hold = true; S.px0 = o.x; S.hx = o.x; S.hz = Math.max(20, o.z); Sfx.play('superDive'); Sfx.play('zap'); }
+        const u = (tt - 1.4) / 0.35, e = u * u;
+        S.hx = S.px0 + (f.x + F * 125 * f.size - S.px0) * e;
+        S.hz = 25 + Math.sin(u * Math.PI) * 55;
+        S.pose = 'crossW';
+      } else {
+        if (S.stage === 2) {
+          S.stage = 3; releaseFoe(S, o);
+          floatText(f.x + F * 60, f.y - 340 * f.size, 'TOLAK!', '#ff5a5a', 46);
+          for (const q of S.p) if (q.k === 'scrap') { q.k = 'out'; q.vx = F * rnd(300, 900) + rnd(-200, 200); q.vy = rnd(-700, -200); q.life = 0.55; q.va = rnd(-16, 16); }
+          superFinal(S, 0.7, { launch: 650, push: 750 });
+          if (!superSeq) return;
+          const rx = f.x + F * 90, ry = f.y - 170 * f.size;
+          ring(rx, ry, 'rgba(255,90,90,', 420); ring(rx, ry, 'rgba(120,180,255,', 280);
+          Sfx.play('zap');
+        }
+        S.pose = 'tolakA';
+        if (tt > 2.3) superEnd();
+      }
+    },
+
+    // ⚙️ GERGAJI: gergaji gergasi mengisar musuh, membesar & meletup
+    cakera(S, tt, dt) {
+      const f = S.f, o = S.o;
+      if (!S.init) { S.init = 1; S.F = f.facing; S.saw = { x: f.x, y: f.y - 340 * f.size, r: 0, a: 0, spd: 8, glow: 0.15 }; }
+      const F = S.F, sw = S.saw;
+      dark = 1.3;
+      if (sw) sw.a += sw.spd * dt;
+      const rim = n => { for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2); parts.push({ t: 'spark', x: sw.x + Math.cos(a) * sw.r, y: sw.y + Math.sin(a) * sw.r, vx: -Math.sin(a) * 700 + rnd(-80, 80), vy: Math.cos(a) * 700 + rnd(0, 200), life: 0.3, max: 0.3, c: pick(['#ffd27a', '#ff9f1c', '#ffffff']), w: rnd(2, 4) }); } };
+      if (tt < 0.4) {
+        S.pose = 'magnetUp';
+        if (S.stage === 0) { S.stage = 1; Sfx.play('saber'); Sfx.play('charge'); }
+        sw.x = f.x + F * 8; sw.y = f.y - 345 * f.size; sw.r = 115 * (tt / 0.4); sw.spd = 8 + tt * 50;
+        if (Math.random() < 0.6) rim(1);
+      } else if (tt < 0.7) {
+        S.pose = 'crossA';
+        if (S.stage === 1) { S.stage = 2; Sfx.play('swoosh'); S.sx0 = sw.x; S.sy0 = sw.y; }
+        const u = (tt - 0.4) / 0.3;
+        sw.x = S.sx0 + (o.x - S.sx0) * u; sw.y = S.sy0 + (o.y - 170 * o.size - S.sy0) * u; sw.r = 115; sw.spd = 30;
+      } else if (tt < 1.75) {
+        S.pose = 'tolakA';
+        sw.x = o.x - F * 10; sw.y = o.y - 170 * o.size; sw.spd = 34; sw.glow = 0.3;
+        shake = Math.max(shake, 4);
+        rim(3);
+        const want = Math.min(10, Math.floor((tt - 0.7) / 0.1) + 1);
+        while (S.n1 < want) { S.n1++; superHit(S, 0.035, { push: 15, stun: 0.5, stop: 0.012, shake: 5, sfx: S.n1 % 3 ? 'slash' : 'saber' }); if (!superSeq) return; }
+      } else if (tt < 2.05) {
+        S.pose = 'tolakA';
+        if (S.stage === 2) { S.stage = 3; Sfx.play('charge'); }
+        const u = (tt - 1.75) / 0.3;
+        sw.x = o.x - F * 10; sw.y = o.y - 170 * o.size; sw.r = 115 + u * 65; sw.spd = 34 + u * 30; sw.glow = 0.3 + u * 0.5;
+        shake = Math.max(shake, 6);
+        rim(5);
+      } else {
+        if (S.stage === 3) {
+          S.stage = 4;
+          const bx = sw.x, by = sw.y;
+          S.saw = null;
+          for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; S.p.push({ k: 'out', disc: true, x: bx, y: by, vx: Math.cos(a) * rnd(600, 900), vy: Math.sin(a) * rnd(600, 900) - 250, a: 0, va: 30, s: 26, life: 0.45 }); }
+          Sfx.play('shatter');
+          superFinal(S, 0.65, { launch: 950 });
+          if (!superSeq) return;
+        }
+        S.pose = 'tolakA';
+        if (tt > 2.5) superEnd();
+      }
+    },
+
+    // 🌑 RAJA GERHANA: gerhana di langit, 10 bayang robot menyerang, kemudian sinar gerhana
+    gerhana(S, tt, dt) {
+      const f = S.f, o = S.o;
+      if (!S.init) {
+        S.init = 1; S.F = f.facing;
+        S.ex = clamp((f.x + o.x) / 2, 220, W - 220); S.ey = 140;
+        const poses = ['jetA', 'flykickA', 'crossA'];
+        S.g = CHARS.filter(c => c.power !== 'semua').map((c, i) => ({
+          d: Object.assign({}, c.d), ikon: c.ikon, t0: 0.65 + i * 0.13, dir: i % 2 ? -1 : 1, hit: false, started: false,
+          pose: Object.assign({}, BASE, POSE[poses[i % 3]]), lift: i % 3 === 1 ? 60 : 0
+        }));
+      }
+      dark = 2;
+      f.z = Math.min(1, tt / 0.4) * 130 + Math.sin(tt * 4) * 8;
+      if (tt < 0.6) {
+        S.pose = 'superUp';
+        if (S.stage === 0) { S.stage = 1; Sfx.play('superCharge'); }
+      } else if (tt < 2.1) {
+        S.pose = 'win';
+        for (const g of S.g) {
+          const u = (tt - g.t0) / 0.3;
+          if (u >= 0 && !g.started) { g.started = true; Sfx.play('swoosh'); }
+          if (u >= 0.5 && !g.hit) {
+            g.hit = true;
+            superHit(S, 0.04, { push: 0, stun: 0.5, stop: 0.02, shake: 6 });
+            if (!superSeq) return;
+            floatText(o.x + rnd(-30, 30), o.y - 330 * o.size, g.ikon, '#ffffff', 40);
+          }
+        }
+      } else if (tt < 2.45) {
+        S.pose = 'petirA';
+        if (S.stage === 1) { S.stage = 2; Sfx.play('beam'); Sfx.play('thunder'); }
+        S.beam = Math.min(1, (tt - 2.1) / 0.12);
+        shake = Math.max(shake, 8);
+        if (Math.random() < 0.8) sparks(o.x + rnd(-40, 40), o.y - rnd(40, 300) * o.size, '#ff5a7a', 2, 400);
+      } else {
+        if (S.stage === 2) {
+          S.stage = 3;
+          if (o.state === 'down' || o.state === 'getup') { o.koA = 0; setState(o, 'idle', true); }
+          superFinal(S, 0.6, { launch: 1000 });
+          if (!superSeq) return;
+        }
+        S.beam = Math.max(0, 1 - (tt - 2.45) / 0.35);
+        S.pose = 'win';
+        if (tt > 2.9) superEnd();
+      }
+    },
+  });
+
   function updateSuperParts(S, dt) {
     const o = S.o;
     for (const q of S.p) {
@@ -1653,6 +1920,27 @@ const Game = (() => {
           if (q.k === 'down') { superHit(S, 0.035, { push: 40, stun: 0.4, sfx: 'boom', stop: 0.015, shake: 5, x: q.x, y: q.y }); boom(q.x, q.y, 0.55); }
           else superFinal(S, 0.51);
         } else if (q.y > GROUND) { q.dead = true; boom(q.x, GROUND - 6, 0.5); }
+      } else if (q.k === 'tr') {
+        q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt;
+        if (q.life <= 0) { q.dead = true; sparks(q.x, q.y, '#ffe066', 2, 260); }
+      } else if (q.k === 'orb') {
+        q.a += q.va * dt; q.sa += 8 * dt;
+        if (S.tw <= 0) q.dead = true;
+      } else if (q.k === 'scrap') {
+        q.a += q.va * dt;
+        const tx = o.x + q.ox * o.size, ty = o.y - 190 * o.size + q.oy * o.size;
+        if (!q.stuck) {
+          q.t += dt; const u = Math.min(1, q.t / q.dur), e = u * u;
+          q.x = q.sx + (tx - q.sx) * e; q.y = q.sy + (ty - q.sy) * e;
+          if (u >= 1) {
+            q.stuck = true; q.va *= 0.1;
+            sparks(tx, ty, '#cfe0ff', 6, 300);
+            superHit(S, 0.025, { push: 0, stun: 0.6, stop: 0.015, shake: 4, sfx: 'block', x: tx, y: ty });
+          }
+        } else { q.x = tx; q.y = ty; }
+      } else if (q.k === 'out') {
+        q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 1800 * dt; q.a += q.va * dt; q.life -= dt;
+        if (q.life <= 0 || q.y > GROUND + 20) q.dead = true;
       } else { q.life -= dt; if (q.life <= 0) q.dead = true; }
     }
     S.p = S.p.filter(q => !q.dead);
@@ -2543,7 +2831,9 @@ const Game = (() => {
     if (!superSeq) return;
     const S = superSeq, f = S.f, tt = S.t - 0.9, rgb = rgbOf(S.col);
     const cx = f.x, cy = f.y - 170 * f.size;
+    if (S.type === 'gerhana') drawEclipse(S);
     ctx.save();
+    if (S.type === 'tornado' && S.tw > 0) drawTornado(S);
     if (S.type === 'ais' && S.snow) { ctx.fillStyle = `rgba(190,235,255,${0.22 * S.snow})`; ctx.fillRect(-M * 3, -M * 3, W + M * 6, H + M * 6); }
     ctx.globalCompositeOperation = 'lighter';
     const novaLike = S.type === 'nova' || S.type === 'kosmik';
@@ -2601,6 +2891,184 @@ const Game = (() => {
     ctx.restore();
   }
 
+  function drawEclipse(S) {
+    const tt = S.t - 0.9, m = clamp(tt / 0.6, 0, 1);
+    ctx.save();
+    ctx.fillStyle = `rgba(0,0,0,${0.5 * Math.min(1, S.t / 0.6)})`;
+    ctx.fillRect(-M * 3, -M * 3, W + M * 6, H + M * 6);
+    if (tt < 0 || S.ex == null) { ctx.restore(); return; }
+    const ex = S.ex, ey = S.ey, R = 58;
+    ctx.globalCompositeOperation = 'lighter';
+    const cr = R + 40 * m + Math.sin(time * 6) * 5;
+    const g = ctx.createRadialGradient(ex, ey, R * 0.8, ex, ey, cr * 2.3);
+    g.addColorStop(0, `rgba(255,${(210 - 150 * m) | 0},${(140 - 110 * m) | 0},0.95)`);
+    g.addColorStop(0.35, `rgba(255,40,70,${0.35 + 0.35 * m})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, cr * 2.3, 0, Math.PI * 2); ctx.fill();
+    if (m >= 1) {
+      ctx.fillStyle = 'rgba(255,60,90,.55)';
+      for (let i = 0; i < 14; i++) {
+        const a = time * 0.6 + (i / 14) * Math.PI * 2, L = R + 55 + Math.sin(time * 5 + i * 2) * 22;
+        ctx.beginPath();
+        ctx.moveTo(ex + Math.cos(a - 0.07) * R, ey + Math.sin(a - 0.07) * R);
+        ctx.lineTo(ex + Math.cos(a) * L, ey + Math.sin(a) * L);
+        ctx.lineTo(ex + Math.cos(a + 0.07) * R, ey + Math.sin(a + 0.07) * R);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(ex, ey, R - 2, 0, Math.PI * 2); ctx.fill();
+    const mx = ex + (1 - m) * 150;
+    ctx.fillStyle = '#06060d'; ctx.beginPath(); ctx.arc(mx, ey, R, 0, Math.PI * 2); ctx.fill();
+    if (m >= 1) { ctx.strokeStyle = 'rgba(255,40,80,.9)'; ctx.lineWidth = 3; ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function tornadoW(fr) { return 26 + fr * fr * 170 + fr * 30; }
+  function drawTornado(S) {
+    const tw = S.tw, Ht = 520 * tw, x0 = S.tx, N = 22;
+    // badan corong
+    ctx.fillStyle = `rgba(170,240,255,${0.13 * tw})`;
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) { const fr = i / N; ctx.lineTo(x0 + Math.sin(time * 5 + fr * 6) * 16 * fr - tornadoW(fr) * tw, GROUND - fr * Ht); }
+    for (let i = N; i >= 0; i--) { const fr = i / N; ctx.lineTo(x0 + Math.sin(time * 5 + fr * 6) * 16 * fr + tornadoW(fr) * tw, GROUND - fr * Ht); }
+    ctx.closePath(); ctx.fill();
+    // gelang angin berpusing
+    ctx.lineWidth = 5;
+    for (let i = 0; i <= N; i++) {
+      const fr = i / N, w = tornadoW(fr) * tw, y = GROUND - fr * Ht, xc = x0 + Math.sin(time * 5 + fr * 6) * 16 * fr;
+      ctx.strokeStyle = `rgba(200,255,255,${(0.16 + 0.3 * (1 - fr)) * tw})`;
+      ctx.setLineDash([w * 0.7, w * 0.5]); ctx.lineDashOffset = -time * 600 - i * 30;
+      ctx.beginPath(); ctx.ellipse(xc, y, w, Math.max(4, w * 0.16), 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    // debu di kaki taufan
+    if (Math.random() < 0.5 * tw) parts.push({ t: 'smoke', x: x0 + rnd(-60, 60), y: GROUND - 6, vx: rnd(-160, 160), vy: rnd(-90, -20), r: rnd(8, 14), life: 0.5, max: 0.6, c: '200,190,170' });
+  }
+
+  function drawSaw(x, y, r, a, glow, hub) {
+    if (r < 2) return;
+    ctx.save(); ctx.translate(x, y);
+    if (glow > 0) {
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(0, 0, r * 0.5, 0, 0, r * 1.35);
+      g.addColorStop(0, `rgba(255,200,110,${glow})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.35, 0, Math.PI * 2); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.rotate(a);
+    const n = Math.max(10, Math.round(r / 5)), T = Math.PI * 2;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) { const a0 = (i / n) * T, a1 = ((i + 0.6) / n) * T; ctx.lineTo(Math.cos(a0) * r, Math.sin(a0) * r); ctx.lineTo(Math.cos(a1) * r * 0.82, Math.sin(a1) * r * 0.82); }
+    ctx.closePath(); ctx.fillStyle = '#d6dce6'; ctx.fill();
+    ctx.lineWidth = Math.max(2, r * 0.035); ctx.strokeStyle = '#141a2c'; ctx.stroke();
+    ctx.fillStyle = '#9aa5b4'; ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, T); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#3a3f4f';
+    for (let i = 0; i < 4; i++) { const b = (i / 4) * T; ctx.beginPath(); ctx.arc(Math.cos(b) * r * 0.38, Math.sin(b) * r * 0.38, r * 0.1, 0, T); ctx.fill(); }
+    ctx.fillStyle = hub || '#e07a1f'; ctx.beginPath(); ctx.arc(0, 0, r * 0.18, 0, T); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawScrap(q) {
+    ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.a);
+    ctx.lineWidth = 3; ctx.strokeStyle = '#141a2c';
+    const s = q.s;
+    if (q.shape === 0) {
+      ctx.fillStyle = '#9aa5b4'; ctx.beginPath();
+      for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, rr = i % 2 ? s * 0.75 : s; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3a3f4f'; ctx.beginPath(); ctx.arc(0, 0, s * 0.3, 0, Math.PI * 2); ctx.fill();
+    } else if (q.shape === 1) {
+      Robot.rr(ctx, -s, -s * 0.55, s * 2, s * 1.1, 4); ctx.fillStyle = '#7d8794'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#c3ccd8'; ctx.fillRect(-s * 0.7, -s * 0.3, s * 0.5, s * 0.25);
+    } else {
+      Robot.rr(ctx, -s * 0.35, -s, s * 0.7, s * 2, 3); ctx.fillStyle = '#b8a24a'; ctx.fill(); ctx.stroke();
+      Robot.rr(ctx, -s * 0.6, -s, s * 1.2, s * 0.5, 3); ctx.fillStyle = '#8d7b3a'; ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawMagnet(S, f, o) {
+    const tt = S.t - 0.9, mx = f.x, my = f.y - 395 * f.size + Math.sin(time * 8) * 4, R = 62 * S.mag;
+    const tolak = tt >= 1.75, ta = Math.atan2(o.y - 170 * o.size - my, o.x - mx);
+    // garis medan magnet
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.lineWidth = 4; ctx.setLineDash([14, 12]); ctx.lineDashOffset = (tolak ? 1 : -1) * time * 260;
+    ctx.strokeStyle = tolak ? 'rgba(255,90,90,.7)' : 'rgba(120,190,255,.7)';
+    const ox = o.x, oy = o.y - 170 * o.size;
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath(); ctx.moveTo(mx + Math.cos(ta) * R, my + Math.sin(ta) * R);
+      ctx.quadraticCurveTo((mx + ox) / 2 + i * 30, (my + oy) / 2 - 80 + i * 60, ox, oy + i * 40);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // ladam magnet raksasa
+    ctx.save(); ctx.translate(mx, my); ctx.rotate(ta);
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#141a2c'; ctx.lineWidth = 40 * S.mag;
+    ctx.beginPath(); ctx.arc(0, 0, R, Math.PI / 2, Math.PI * 1.5); ctx.moveTo(0, -R); ctx.lineTo(R * 0.8, -R); ctx.moveTo(0, R); ctx.lineTo(R * 0.8, R); ctx.stroke();
+    ctx.strokeStyle = '#e63946'; ctx.lineWidth = 32 * S.mag;
+    ctx.beginPath(); ctx.arc(0, 0, R, Math.PI / 2, Math.PI * 1.5); ctx.moveTo(0, -R); ctx.lineTo(R * 0.55, -R); ctx.moveTo(0, R); ctx.lineTo(R * 0.55, R); ctx.stroke();
+    ctx.strokeStyle = '#e8eef5';
+    ctx.beginPath(); ctx.moveTo(R * 0.55, -R); ctx.lineTo(R * 0.8, -R); ctx.moveTo(R * 0.55, R); ctx.lineTo(R * 0.8, R); ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = tolak ? 'rgba(255,90,90,.5)' : 'rgba(120,190,255,.5)';
+    for (const sy of [-R, R]) { ctx.beginPath(); ctx.arc(R * 0.9, sy, 22 + Math.sin(time * 20) * 4, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+
+  function drawSuperExtras(S, f, o) {
+    const tt = S.t - 0.9;
+    if (S.type === 'tornado' && S.tw > 0) {
+      for (const q of S.p) if (q.k === 'orb') {
+        const fr = q.h / 520, r = tornadoW(fr) * q.rr * S.tw;
+        const x = S.tx + Math.sin(time * 5 + fr * 6) * 16 * fr + Math.cos(q.a) * r, y = GROUND - q.h * S.tw + Math.sin(q.a) * r * 0.16;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(q.sa);
+        ctx.fillStyle = q.c; ctx.strokeStyle = '#141a2c'; ctx.lineWidth = 2;
+        ctx.fillRect(-q.s / 2, -q.s / 2, q.s, q.s * 0.7); ctx.strokeRect(-q.s / 2, -q.s / 2, q.s, q.s * 0.7);
+        ctx.restore();
+      }
+    }
+    if (S.type === 'magnet' && S.mag > 0) drawMagnet(S, f, o);
+    for (const q of S.p) {
+      if (q.k === 'scrap') drawScrap(q);
+      else if (q.k === 'out') { if (q.disc) drawSaw(q.x, q.y, q.s, q.a, 0.25, '#e07a1f'); else drawScrap(q); }
+    }
+    if (S.p.some(q => q.k === 'tr')) {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (const q of S.p) if (q.k === 'tr') { ctx.moveTo(q.x - q.vx * 0.03, q.y - q.vy * 0.03); ctx.lineTo(q.x, q.y); }
+      ctx.stroke(); ctx.restore();
+    }
+    if (S.type === 'cakera' && S.saw) drawSaw(S.saw.x, S.saw.y, S.saw.r, S.saw.a, S.saw.glow, f.d.main);
+    if (S.type === 'gerhana' && S.g) {
+      for (const g of S.g) {
+        const u = (tt - g.t0) / 0.3;
+        if (u < -0.05 || u > 1.05) continue;
+        for (let k2 = 3; k2 >= 0; k2--) {
+          const uu = u - k2 * 0.05; if (uu < 0 || uu > 1) continue;
+          const gx = o.x - g.dir * 650 + g.dir * 1300 * uu;
+          const gf = { x: gx, y: GROUND - g.lift - Math.max(0, o.z), facing: g.dir, size: 1, pose: g.pose, d: g.d, t: time, energy: 0, thrust: 1, koA: 0, rot: 0 };
+          ctx.save();
+          if (k2) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 - k2 * 0.08; Robot.draw(ctx, gf, 'ghost'); }
+          else { ctx.globalAlpha = 0.85; Robot.draw(ctx, gf); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; Robot.draw(ctx, gf, 'ghost'); }
+          ctx.restore();
+        }
+      }
+      ctx.globalAlpha = 1;
+      if (S.beam > 0) {
+        const tx = o.x, ty = o.y - 150 * o.size, w = 70 * S.beam * (1 + Math.sin(time * 50) * 0.08);
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(255,30,70,.55)'; ctx.lineWidth = w * 2;
+        ctx.beginPath(); ctx.moveTo(S.ex, S.ey); ctx.lineTo(tx, ty); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,220,230,.9)'; ctx.lineWidth = w * 0.7;
+        ctx.beginPath(); ctx.moveTo(S.ex, S.ey); ctx.lineTo(tx, ty); ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
   function drawSuperFront() {
     if (!superSeq) return;
     const S = superSeq, f = S.f, o = S.o;
@@ -2653,6 +3121,7 @@ const Game = (() => {
       ctx.restore();
       if (Math.random() < 0.4) sparks(cx + rnd(-w, w), rnd(top, bot), '#ffffff', 1, 80);
     }
+    drawSuperExtras(S, f, o);
   }
 
   function drawGroundParts() {
@@ -2736,11 +3205,11 @@ const Game = (() => {
           fpName: 'SEMUA JURUS ▶👊!', fpDesc: 'Rawak: ' + names('fp'), fkName: 'SEMUA JURUS ▶🦶!', fkDesc: 'Rawak: ' + names('fk'),
           sigName: 'SEMUA KOMBO KHAS!', sigDesc: 'Rawak: ' + names('sig'),
           powerName: 'Semua Kuasa', powerIkon: '👑', powerDesc: 'Setiap tekan ⚡ guna kuasa seterusnya: ' + POWER_IDS.map(id => POWERS[id].ikon).join(' '),
-          superName: 'Rawak (semua SUPER + Nova Gergasi)'
+          superName: 'Gerhana Penuh', superIkon: SUPERS.gerhana.ikon, superDesc: SUPERS.gerhana.desc
         });
       }
       const pw = POWERS[c.power], vh = VEHICLES[c.veh] || VEHICLES.car;
-      return Object.assign({}, c, { vehName: vh.nama, vehIkon: vh.ikon, vehGun: vh.n1, vehWeapon: vh.n2, fpName: MOVES[c.fp].name, fkName: MOVES[c.fk].name, sigName: MOVES[c.sig].name, fpDesc: MOVE_DESC[c.fp], fkDesc: MOVE_DESC[c.fk], sigDesc: MOVE_DESC[c.sig], powerName: pw.nama, powerIkon: pw.ikon, powerDesc: pw.desc, superName: pw.sup });
+      return Object.assign({}, c, { vehName: vh.nama, vehIkon: vh.ikon, vehGun: vh.n1, vehWeapon: vh.n2, fpName: MOVES[c.fp].name, fkName: MOVES[c.fk].name, sigName: MOVES[c.sig].name, fpDesc: MOVE_DESC[c.fp], fkDesc: MOVE_DESC[c.fk], sigDesc: MOVE_DESC[c.sig], powerName: pw.nama, powerIkon: pw.ikon, powerDesc: pw.desc, superName: pw.sup, superIkon: (SUPERS[c.power] || SUPERS.nova).ikon, superDesc: (SUPERS[c.power] || SUPERS.nova).desc });
     },
     setPaused(v) { paused = !!v; if (v) clearInput(); },
     setFrozen(v) { const was = frozen; frozen = !!v; if (v) clearInput(); if (was && !v && scene === 'fight' && phase === 'fight') resumeT = 1.6; },

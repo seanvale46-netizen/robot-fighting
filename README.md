@@ -41,11 +41,11 @@ Setiap robot ada rupa, kekuatan, kuasa ⚡, SUPER ⭐ dan **jurus khas sendiri**
 | 🗡️ PENDEKAR | 800 🪙 | Ahli pedang | Tetakan Bulan Sabit | Langkah Bayang | Tarian Pedang | Pedang Tenaga / Tetakan Seribu |
 | ⚡ HALILINTAR | 1000 🪙 | Paling laju | Tumbukan Kilat (teleport) | Gelongsor Kilat | Tendangan Kilat Seribu | Panahan Petir / Ribut Petir |
 | ❄️ KRISTAL | 1200 🪙 | Pembeku | Peluru Ais | Duri Ais | Badai Salji | Sinar Beku / Zaman Ais |
-| 🦅 HELANG BESI | 1500 🪙 | Pejuang udara pantas | Bom Tangan | Cakar Helang | Sayap Helang | Mesingan Plasma / Meriam Hiper |
-| 🌪️ PUSARAN | 1500 🪙 | Penguasa ribut | Cemeti Elektrik | Gasing Puting Beliung | Pusaran Angin | Puting Beliung / Ribut Petir |
-| 🧲 MAGNETRON | 1800 🪙 | Kuat, tarik musuh | Tarikan Magnet | Tukul Gergasi | Tumbukan Gerudi | Tarikan Magnet / Gempa Gergasi |
-| ⚙️ GERGAJI | 1800 🪙 | Pakar cakera gergaji | Cakera Gergaji (berpatah balik) | Pecutan Gergaji | Gergaji Berpusing | Ribut Cakera / Tetakan Seribu |
-| 👑 RAJA GERHANA | 2500 🪙, atau percuma selepas kalahkan Peringkat 10 | Raja segala robot | Semua jurus ▶👊 (rawak) | Semua jurus ▶🦶 (rawak) | Semua kombo khas (rawak) | Semua kuasa ⚡ bergilir (Laser → Roket → Gempa → Pedang → Petir → Ais) / SUPER rawak |
+| 🦅 HELANG BESI | 1500 🪙 | Pejuang udara pantas | Bom Tangan | Cakar Helang | Sayap Helang | Mesingan Plasma / **Serbuan Helang** |
+| 🌪️ PUSARAN | 1500 🪙 | Penguasa ribut | Cemeti Elektrik | Gasing Puting Beliung | Pusaran Angin | Puting Beliung / **Taufan Gergasi** |
+| 🧲 MAGNETRON | 1800 🪙 | Kuat, tarik musuh | Tarikan Magnet | Tukul Gergasi | Tumbukan Gerudi | Tarikan Magnet / **Medan Magnet** |
+| ⚙️ GERGAJI | 1800 🪙 | Pakar cakera gergaji | Cakera Gergaji (berpatah balik) | Pecutan Gergaji | Gergaji Berpusing | Ribut Cakera / **Gergaji Raksasa** |
+| 👑 RAJA GERHANA | 2500 🪙, atau percuma selepas kalahkan Peringkat 10 | Raja segala robot | Semua jurus ▶👊 (rawak) | Semua jurus ▶🦶 (rawak) | Semua kombo khas (rawak) | Semua kuasa ⚡ bergilir (Laser → Roket → Gempa → Pedang → Petir → Ais → …) / **Gerhana Penuh** |
 
 **▶ + 👊** bermaksud tekan arah ke musuh **serentak** dengan butang. Kalau berjalan lama dulu baru tekan, robot cuma menumbuk biasa.
 
@@ -101,12 +101,27 @@ Kumpul **6 Teras Kosmik** (Laser, Roket, Gempa, Pedang, Petir, Ais):
 - **1 teras** setiap kali habis 📚 **Masa Rehat** (termasuk butang Belajar & Dapat 🪙), atau
 - beli di **🔧 Garaj → 🧤 Sarung Tangan** dengan 400 🪙 setiap teras.
 
-Bila lengkap, tekan **🧤 Pakai Sarung Tangan**. Serangan ⚡: keenam-enam teras menyala dan menyerang satu demi satu, kemudian **Tinju Kosmik** gergasi. SUPER ⭐: **Nova Kosmik**.
+Bila lengkap, tekan **🧤 Pakai Sarung Tangan**. Serangan ⚡: keenam-enam teras menyala dan menyerang satu demi satu, kemudian **Tinju Kosmik** gergasi. SUPER ⭐ kekal SUPER khas robot kamu sendiri.
 
 ### ⭐ Serangan SUPER
 
 Serangan paling hebat. **Bar emas ⭐** penuh perlahan-lahan apabila kamu memukul musuh, buat kombo atau dipukul. Bila penuh, tekan **⭐ SUPER**:
-skrin jadi gelap, kamera zum, robot bercahaya, kemudian keluar SUPER robot itu (Meriam Hiper, Hujan Roket, Gempa Gergasi, Tetakan Seribu, Ribut Petir atau Zaman Ais).
+skrin jadi gelap, kamera zum, robot bercahaya, kemudian keluar SUPER robot itu. **Setiap robot ada SUPER sendiri yang berlainan:**
+
+| Robot | SUPER ⭐ | Apa berlaku |
+|---|---|---|
+| 🤖 Perkasa | ⚡ Meriam Hiper | Laser gergasi berterusan menolak musuh ke dinding |
+| 🚀 Roketa | 🚀 Hujan Roket | 15 roket jatuh dari langit, kemudian roket gergasi |
+| 🦏 Badak Besi | 🌋 Gempa Gergasi | Hentakan dari langit, tiang batu meletus dari tanah |
+| 🗡️ Pendekar | 🗡️ Tetakan Seribu | Tetak dari semua arah, kemudian pedang gergasi |
+| ⚡ Halilintar | 🌩️ Ribut Petir | Terapung di langit & panggil 9 petir |
+| ❄️ Kristal | ❄️ Zaman Ais | Bekukan musuh dalam kristal gergasi, kemudian pecahkan |
+| 🦅 Helang Besi | 🦅 Serbuan Helang | Terbang menyerbu 3 kali sambil menembak, kemudian cakar junam dari langit |
+| 🌪️ Pusaran | 🌪️ Taufan Gergasi | Taufan gergasi menyedut & memusingkan musuh di udara, kemudian tendangan hempas |
+| 🧲 Magnetron | 🧲 Medan Magnet | Magnet raksasa tarik besi buruk ke musuh, tarik musuh dekat, kemudian TOLAK! |
+| ⚙️ Gergaji | ⚙️ Gergaji Raksasa | Gergaji gergasi mengisar musuh, membesar & meletup jadi 10 cakera |
+| 👑 Raja Gerhana | 🌑 Gerhana Penuh | Bulan tutup matahari, 10 bayang robot menyerang, kemudian sinar gerhana |
+
 Musuh biasa hilang lebih kurang separuh nyawa. Serangan ini tak boleh ditahan atau dielak.
 Bermula peringkat 3, musuh juga boleh guna Serangan SUPER mereka sendiri.
 
