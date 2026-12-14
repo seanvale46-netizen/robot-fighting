@@ -393,7 +393,7 @@ body.portrait #rotate { display: flex; }
 .glove-txt b { color: #ffe066; }
 .core-msg { font-weight: 900; color: #ffe066; }
 
-.char-card.boss { grid-column: 1 / -1; border-color: rgba(255,23,68,.55); background: linear-gradient(90deg, rgba(255,23,68,.16), rgba(255,210,63,.1)); }
+.char-card.boss { grid-column: span 2; border-color: rgba(255,23,68,.55); background: linear-gradient(90deg, rgba(255,23,68,.16), rgba(255,210,63,.1)); }
 .char-card.boss.view { border-color: #ffd23f; }
 
 /* Bengkel Bina Robot */

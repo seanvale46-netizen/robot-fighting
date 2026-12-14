@@ -46,6 +46,7 @@ Setiap robot ada rupa, kekuatan, kuasa ⚡, SUPER ⭐ dan **jurus khas sendiri**
 | 🧲 MAGNETRON | 1800 🪙 | Kuat, tarik musuh | Tarikan Magnet | Tukul Gergasi | Tumbukan Gerudi | Tarikan Magnet / **Medan Magnet** |
 | ⚙️ GERGAJI | 1800 🪙 | Pakar cakera gergaji | Cakera Gergaji (berpatah balik) | Pecutan Gergaji | Gergaji Berpusing | Ribut Cakera / **Gergaji Raksasa** |
 | 👑 RAJA GERHANA | 2500 🪙, atau percuma selepas kalahkan Peringkat 10 | Raja segala robot | Semua jurus ▶👊 (rawak) | Semua jurus ▶🦶 (rawak) | Semua kombo khas (rawak) | Semua kuasa ⚡ bergilir (Laser → Roket → Gempa → Pedang → Petir → Ais → …) / **Gerhana Penuh** |
+| 🌟 SUPER TAKKAN 1000 PENDEKAR KUASA SUPER DUPER | 4000 🪙, atau percuma selepas kalahkan Peringkat 15 | **Robot paling kuat** — nyawa, kuasa & laju paling tinggi, bar ⭐ penuh lebih cepat | Semua jurus ▶👊 (rawak) | Semua jurus ▶🦶 (rawak) | Semua kombo khas (rawak) | Semua kuasa ⚡ bergilir / **Serangan 1000 Pendekar** |
 
 **▶ + 👊** bermaksud tekan arah ke musuh **serentak** dengan butang. Kalau berjalan lama dulu baru tekan, robot cuma menumbuk biasa.
 
@@ -59,7 +60,7 @@ Cipta robot sendiri! Tekan **🛠️ Bina Robot** di menu utama, atau kad **🛠
 | 💪 Badan | 💨 Laju (pantas, nyawa kurang), ⚖️ Seimbang, 🛡️ Kebal (besar & kuat, tapi perlahan) + aksesori: Jet, Pod Roket, Pedang, Duri, Cakar, Ekor |
 | 🎨 Warna | Warna badan, besi, hiasan dan cahaya mata |
 | 🔄 Kenderaan | Kereta Sport, Jet, Kereta Kebal, Trak, Motosikal, Gerudi atau Helikopter (dengan senjatanya) |
-| ⚡ Kuasa | Kuasa ⚡ dan SUPER ⭐ mana-mana robot yang kamu sudah ada (beli robot lain untuk buka kuasanya; Raja Gerhana buka semua). Jurus khas ikut kuasa yang dipilih. |
+| ⚡ Kuasa | Kuasa ⚡ dan SUPER ⭐ mana-mana robot yang kamu sudah ada (beli robot lain untuk buka kuasanya; Raja Gerhana atau Super Takkan 1000 Pendekar buka semua). Jurus khas ikut kuasa yang dipilih. |
 
 Beri nama robot (atau tekan **🎲 Nama**), tekan **🎲 Rawak** untuk robot rawak, kemudian **✔ Simpan Robot**. Robot ciptaan terus dipilih untuk bertarung. Tekan **🛠️ Ubah** di skrin Pilih Robot untuk mengubahnya bila-bila masa. Cat dari Garaj tidak menukar warna robot ciptaan (warnanya dipilih di bengkel).
 
@@ -135,6 +136,7 @@ skrin jadi gelap, kamera zum, robot bercahaya, kemudian keluar SUPER robot itu. 
 | 🧲 Magnetron | 🧲 Medan Magnet | Magnet raksasa tarik besi buruk ke musuh, tarik musuh dekat, kemudian TOLAK! |
 | ⚙️ Gergaji | ⚙️ Gergaji Raksasa | Gergaji gergasi mengisar musuh, membesar & meletup jadi 10 cakera |
 | 👑 Raja Gerhana | 🌑 Gerhana Penuh | Bulan tutup matahari, 10 bayang robot menyerang, kemudian sinar gerhana |
+| 🌟 Super Takkan 1000 Pendekar Kuasa Super Duper | 🌟 Serangan 1000 Pendekar | Pendekar mini pelangi menyerbu musuh sambil kiraan naik ke 1000, kemudian Tumbukan SUPER DUPER pelangi |
 
 Musuh biasa hilang lebih kurang separuh nyawa. Serangan ini tak boleh ditahan atau dielak.
 Bermula peringkat 3, musuh juga boleh guna Serangan SUPER mereka sendiri.
@@ -194,3 +196,5 @@ js/main.js        Menu, garaj, tetapan & gelung utama
 ## 🌐 Kongsi secara dalam talian (pilihan)
 
 Aktifkan **GitHub Pages** (Settings → Pages → pilih cawangan) dan game boleh dimainkan terus dari pautan web.
+
+**Kemas kini automatik:** fail `version.json` menyimpan nombor versi game. Setiap kali game dibuka (dan setiap 3 minit di menu), game menyemak nombor itu. Jika ada versi lebih baharu, game memuat semula sendiri sekali, atau menunjukkan butang **🆕 Versi baharu!** di menu. Bila mengemas kini game, naikkan nombor yang sama di `version.json`, `APP_V` dalam `js/main.js` dan `?v=` dalam `index.html`.

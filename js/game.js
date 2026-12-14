@@ -306,6 +306,10 @@ const Game = (() => {
     { id: 'gerhana', nama: 'RAJA GERHANA', ikon: '👑', jenis: 'Raja segala robot — ada SEMUA kuasa & jurus robot lain!', harga: 2500, unlockLevel: 10, power: 'semua', size: 1.12,
       d: { main: '#2a2a3e', metal: '#4a4a66', accent: '#ff1744', glow: '#ff1744', head: 'mahkota', bulk: 1.2, spikes: true, claws: true, jet: true },
       stat: { hp: 1.15, dmg: 1.1, spd: 1.0 }, fp: 'ANY', fk: 'ANY', sig: 'ANY' },
+    { id: 'superduper', nama: 'SUPER TAKKAN 1000 PENDEKAR KUASA SUPER DUPER', ikon: '🌟', jenis: 'Robot PALING KUAT dalam game! Ada SEMUA kuasa & jurus robot lain, SUPER paling hebat', harga: 4000, unlockLevel: 15,
+      power: 'semua', sup: 'duper', size: 1.18, veh: 'tank', superMult: 1.4,
+      d: { main: '#ffc61a', metal: '#6a2cd6', accent: '#ff2fd2', glow: '#ffffff', head: 'pendekar', bulk: 1.25, sword: true, jet: true, spikes: true },
+      stat: { hp: 1.4, dmg: 1.3, spd: 1.15, en: 1.3 }, fp: 'ANY', fk: 'ANY', sig: 'ANY' },
   ];
   const charById = id => (id === 'custom' ? customChar() : (CHARS.find(c => c.id === id) || CHARS[0]));
 
@@ -405,12 +409,12 @@ const Game = (() => {
   }
   function playerStats(cid) {
     const u = Save.d.upg, st = charById(cid || Save.d.char).stat;
-    return { hp: Math.round((140 + u.perisai * 16) * st.hp), dmg: (1 + u.kuasa * 0.12) * st.dmg, def: 1 - u.perisai * 0.035, spd: (1 + u.laju * 0.07) * st.spd, en: 1 + u.tenaga * 0.15 };
+    return { hp: Math.round((140 + u.perisai * 16) * st.hp), dmg: (1 + u.kuasa * 0.12) * st.dmg, def: 1 - u.perisai * 0.035, spd: (1 + u.laju * 0.07) * st.spd, en: (1 + u.tenaga * 0.15) * (st.en || 1) };
   }
   function makePlayer(x, cid) {
     const c = charById(cid || Save.d.char), s = playerStats(c.id);
     return makeFighter({ name: c.nama, d: playerDesign(c.id), isP: true, x, facing: 1, size: c.size, hp: s.hp, dmg: s.dmg, def: s.def, spd: s.spd, en: s.en,
-      power: gloveOn() ? 'kosmik' : c.power, fp: c.fp, fk: c.fk, sig: c.sig, char: c.id, veh: c.veh, supPower: c.power });
+      power: gloveOn() ? 'kosmik' : c.power, fp: c.fp, fk: c.fk, sig: c.sig, char: c.id, veh: c.veh, supPower: c.sup || c.power, superMult: c.superMult });
   }
   function enemyInfo(L) { return MUSUH[(L - 1) % MUSUH.length]; }
   function makeEnemy(L, x) {
@@ -461,7 +465,7 @@ const Game = (() => {
     scene = 'garage'; phase = 'none';
     P = makePlayer(250, cid); P.size = 1.15 * charById(cid || Save.d.char).size; E = null; resetFx(); clearInput();
   }
-  function refreshLook() { if (P) { P.d = playerDesign(P.char); P.power = gloveOn() ? 'kosmik' : charById(P.char).power; P.supPower = charById(P.char).power; } }
+  function refreshLook() { if (P) { P.d = playerDesign(P.char); P.power = gloveOn() ? 'kosmik' : charById(P.char).power; P.supPower = charById(P.char).sup || charById(P.char).power; } }
   function resetFx() {
     parts = []; floats = []; projs = []; banner = null; shake = 0; hitStop = 0; slow = 1; slowT = 0; flash = 0; bolt = 0; dark = 0; nextBolt = rnd(4, 8);
     superSeq = null; camZ = 1;
@@ -1415,7 +1419,10 @@ const Game = (() => {
     magnet: { nama: 'MEDAN MAGNET', ikon: '🧲', col: '#7fb8ff', desc: 'Magnet raksasa tarik besi buruk ke musuh, tarik musuh, kemudian TOLAK!' },
     cakera: { nama: 'GERGAJI RAKSASA', ikon: '⚙️', col: '#ffb347', desc: 'Gergaji gergasi mengisar musuh, membesar & meletup' },
     gerhana: { nama: 'GERHANA PENUH', ikon: '🌑', col: '#ff1744', desc: 'Gerhana di langit, 10 bayang robot menyerang, kemudian sinar gerhana' },
+    duper: { nama: 'SERANGAN 1000 PENDEKAR', ikon: '🌟', col: '#ffe066', desc: '1000 pendekar mini pelangi menyerbu musuh, kemudian Tumbukan SUPER DUPER!' },
   };
+  const SUP_NAMA = { gerhana: 'Gerhana Penuh', duper: 'Serangan 1000 Pendekar' };
+  const RAINBOW = ['#ff3b3b', '#ff9f1c', '#ffe066', '#7dff6b', '#00d1ff', '#7c4dff', '#ff4df0'];
   Object.assign(POSE, {
     magnetUp: { lean: -0.12, head: -0.3, fs: 2.75, fe: 0.3, bs: 2.65, be: 0.3, fh: 0.45, fk: -0.6, bh: -0.5, bk: -0.15 },
     tolakA: { lean: 0.22, head: -0.05, fs: 1.5, fe: 0.06, bs: 1.4, be: 0.1, fh: 0.55, fk: -0.65, bh: -0.6, bk: -0.12, dx: 14 },
@@ -1704,6 +1711,69 @@ const Game = (() => {
   }
 
   Object.assign(SUPER_UPD, {
+    // 🌟 SUPER TAKKAN 1000 PENDEKAR: 1000 pendekar mini menyerbu, kemudian Tumbukan Super Duper pelangi
+    duper(S, tt, dt) {
+      const f = S.f, o = S.o;
+      if (!S.init) {
+        S.init = 1; S.F = f.facing; S.army = []; S.count = 0;
+        S.designs = RAINBOW.map(c => ({ main: c, metal: '#2b2b3e', accent: '#ffffff', glow: '#ffffff', head: 'pendekar', bulk: 0.95, sword: true }));
+      }
+      const F = S.F;
+      dark = 1.4;
+      if (tt < 0.5) {
+        S.pose = 'superUp';
+        if (S.stage === 0) { S.stage = 1; Sfx.play('superCharge'); }
+        f.z = (tt / 0.5) * 150; f.thrust = 1;
+      } else if (tt < 2.05) {
+        S.pose = 'win'; f.z = 150 + Math.sin(tt * 4) * 8; f.thrust = 1;
+        const want = Math.min(40, Math.floor((tt - 0.5) / 0.035) + 1);
+        while (S.n2 < want) {
+          const i = S.n2++, from = i % 3;
+          S.army.push({
+            sx: from === 0 ? LEFT - 120 : from === 1 ? RIGHT + 120 : o.x + rnd(-280, 280), sy: from === 2 ? -80 : GROUND,
+            t: 0, dur: rnd(0.32, 0.42), d: S.designs[i % S.designs.length], lift: rnd(30, 160), hit: i % 2 === 0, from,
+            pose: Object.assign({}, BASE, POSE[i % 2 ? 'pedangA' : 'flykickA'])
+          });
+          if (i % 4 === 0) Sfx.play('swoosh');
+        }
+        S.count = Math.min(1000, Math.round(((tt - 0.5) / 1.45) * 1000));
+      } else if (tt < 2.4) {
+        S.count = 1000;
+        if (S.stage === 1) { S.stage = 2; Sfx.play('superDive'); Sfx.play('swoosh'); S.fx0 = f.x; S.fz0 = f.z; }
+        const u = (tt - 2.05) / 0.35, e = u * u;
+        S.pose = 'jetA'; f.thrust = 1;
+        f.x = S.fx0 + (o.x - F * 130 * o.size - S.fx0) * e;
+        f.z = S.fz0 + (Math.max(o.z, 0) - S.fz0) * e;
+        for (let i = 0; i < 3; i++) parts.push({ t: 'spark', x: f.x - F * rnd(0, 80), y: f.y - rnd(80, 260) * f.size, vx: -F * rnd(200, 500), vy: rnd(-80, 80), life: 0.4, max: 0.4, c: pick(RAINBOW), w: rnd(3, 6) });
+      } else {
+        if (S.stage === 2) {
+          S.stage = 3;
+          if (o.state === 'down' || o.state === 'getup') { o.koA = 0; setState(o, 'idle', true); }
+          const hx = o.x, hy = o.y - 170 * o.size;
+          superFinal(S, 0.5, { launch: 1100, push: 420 });
+          RAINBOW.forEach((c, i) => ring(hx, hy, `rgba(${rgbOf(c)},`, 160 + i * 70));
+          if (!superSeq) return;
+          floatText(hx, hy - 240, 'SUPER DUPER!', '#ffe066', 56);
+        }
+        S.pose = 'crossA'; f.z = Math.max(0, f.z - 900 * dt);
+        if (tt > 2.95) superEnd();
+      }
+      for (const a of S.army) {
+        if (a.done) continue;
+        a.t += dt; const u = Math.min(1, a.t / a.dur);
+        const tx = o.x + (a.from === 1 ? 40 : a.from === 0 ? -40 : 0), ty = o.y - 60 * o.size;
+        a.x = a.sx + (tx - a.sx) * u; a.y = a.sy + (ty - a.sy) * u - Math.sin(u * Math.PI) * a.lift;
+        a.facing = tx >= a.sx ? 1 : -1;
+        if (u >= 1) {
+          a.done = true;
+          const hx = o.x + rnd(-30, 30), hy = o.y - rnd(80, 280) * o.size;
+          parts.push({ t: 'slash', x: hx, y: hy, a: rnd(-1, 1), life: 0.3, max: 0.3, c: a.d.main });
+          sparks(hx, hy, a.d.main, 6, 400);
+          if (a.hit && S.n1 < 20) { S.n1++; superHit(S, 0.025, { push: 0, stun: 0.5, stop: 0.01, shake: 4, x: hx, y: hy, sfx: S.n1 % 2 ? 'slash' : 'punch' }); if (!superSeq) return; }
+        }
+      }
+    },
+
     // 🦅 HELANG BESI: 3 serbuan udara sambil menembak, kemudian cakar junam
     gatling(S, tt, dt) {
       const f = S.f, o = S.o;
@@ -2691,8 +2761,9 @@ const Game = (() => {
       }
     }
   }
-  function outlinedText(text, x, y, size, fill, align, stroke) {
+  function outlinedText(text, x, y, size, fill, align, stroke, maxW) {
     ctx.font = `900 ${size}px ${FONT}`;
+    if (maxW) { const w = ctx.measureText(text).width; if (w > maxW) { size *= maxW / w; ctx.font = `900 ${size}px ${FONT}`; } }
     ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
     ctx.lineWidth = Math.max(3, size / 7); ctx.strokeStyle = stroke || '#12162a';
@@ -2764,8 +2835,8 @@ const Game = (() => {
 
   function drawHUD() {
     const bw = 350;
-    outlinedText(P.name, 22, 20, 18, '#ffffff', 'left');
-    outlinedText(E.name, W - 22, 20, 18, '#ffffff', 'right');
+    outlinedText(P.name, 22, 20, 18, '#ffffff', 'left', null, 400);
+    outlinedText(E.name, W - 22, 20, 18, '#ffffff', 'right', null, 400);
     hpBar(22, 34, bw, 24, P, false);
     hpBar(W - 22 - bw, 34, bw, 24, E, true);
     enBar(22, 68, 220, 11, P, false);
@@ -2803,7 +2874,7 @@ const Game = (() => {
       if (phaseT < 1.5) {
         const u = Math.min(1, phaseT / 0.3);
         outlinedText('PERINGKAT ' + level, W / 2 + (1 - u) * -400, 210, 64, '#ffd23f');
-        outlinedText(P.name + '  VS  ' + E.name, W / 2 + (1 - u) * 400, 275, 30, '#ffffff');
+        outlinedText(P.name + '  VS  ' + E.name, W / 2 + (1 - u) * 400, 275, 30, '#ffffff', 'center', null, 900);
         if (tip) outlinedText('💡 Tip: ' + tip, W / 2, 330, 22, '#7df9ff');
       } else if (phaseT < 3.3) {
         const n = 3 - Math.floor((phaseT - 1.5) / 0.6), u = ((phaseT - 1.5) % 0.6) / 0.6;
@@ -3077,6 +3148,20 @@ const Game = (() => {
       for (const q of S.p) if (q.k === 'tr') { ctx.moveTo(q.x - q.vx * 0.03, q.y - q.vy * 0.03); ctx.lineTo(q.x, q.y); }
       ctx.stroke(); ctx.restore();
     }
+    if (S.type === 'duper') {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 7;
+      const hx = f.x, hy = f.y - 170 * f.size;
+      RAINBOW.forEach((c, i) => { ctx.strokeStyle = c; ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.arc(hx, hy, (150 + i * 9) * f.size + Math.sin(time * 6 + i) * 4, 0, Math.PI * 2); ctx.stroke(); });
+      ctx.restore(); ctx.globalAlpha = 1;
+      for (const a of S.army || []) {
+        if (a.done || a.x == null) continue;
+        Robot.draw(ctx, { x: a.x, y: a.y, facing: a.facing, size: 0.5, pose: a.pose, d: a.d, t: time, energy: 0, thrust: 0, koA: 0, rot: 0 });
+      }
+      if (tt >= 0.5) {
+        const pulse = 1 + Math.sin(time * 18) * 0.04;
+        outlinedText(`${S.count} PENDEKAR!`, W / 2, banner ? 128 : 175, 44 * pulse, RAINBOW[Math.floor(time * 10) % RAINBOW.length], 'center', '#12162a', 760);
+      }
+    }
     if (S.type === 'cakera' && S.saw) drawSaw(S.saw.x, S.saw.y, S.saw.r, S.saw.a, S.saw.glow, f.d.main);
     if (S.type === 'gerhana' && S.g) {
       for (const g of S.g) {
@@ -3250,7 +3335,7 @@ const Game = (() => {
           fpName: 'SEMUA JURUS ▶👊!', fpDesc: 'Rawak: ' + names('fp'), fkName: 'SEMUA JURUS ▶🦶!', fkDesc: 'Rawak: ' + names('fk'),
           sigName: 'SEMUA KOMBO KHAS!', sigDesc: 'Rawak: ' + names('sig'),
           powerName: 'Semua Kuasa', powerIkon: '👑', powerDesc: 'Setiap tekan ⚡ guna kuasa seterusnya: ' + POWER_IDS.map(id => POWERS[id].ikon).join(' '),
-          superName: 'Gerhana Penuh', superIkon: SUPERS.gerhana.ikon, superDesc: SUPERS.gerhana.desc
+          superName: SUP_NAMA[c.sup || 'gerhana'], superIkon: SUPERS[c.sup || 'gerhana'].ikon, superDesc: SUPERS[c.sup || 'gerhana'].desc
         });
       }
       const pw = POWERS[c.power], vh = VEHICLES[c.veh] || VEHICLES.car;

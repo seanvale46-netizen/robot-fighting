@@ -233,8 +233,9 @@
       });
       grid.appendChild(b);
     };
+    let buildCardDone = false;
     for (const c of Game.CHARS) {
-      if (c.unlockLevel) addBuildCard();
+      if (c.unlockLevel && !buildCardDone) { buildCardDone = true; addBuildCard(); }
       const own = Save.d.chars.includes(c.id);
       const b = document.createElement('button');
       b.className = 'char-card' + (c.id === viewChar ? ' view' : '') + (c.id === Save.d.char ? ' mine' : '') + (own ? '' : ' lock') + (c.unlockLevel ? ' boss' : '');
@@ -277,11 +278,26 @@
     buildSelect();
   }
 
+  // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
+  const APP_V = 14;
+  function checkVersion(auto) {
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
+      if (!j || !(j.v > APP_V)) return;
+      const go = () => location.replace(location.pathname + '?v=' + j.v);
+      // muat semula automatik sekali sahaja semasa buka game (elak gelung jika pelayan masih lama)
+      let tried = false; try { tried = sessionStorage.getItem('rp-upd') === String(j.v); sessionStorage.setItem('rp-upd', String(j.v)); } catch (e) { tried = true; }
+      if (auto && !tried) { go(); return; }
+      const b = $('btn-update'); b.classList.remove('hidden'); b.onclick = go;
+    }).catch(() => {});
+  }
+  checkVersion(true);
+  setInterval(() => { if (Game.scene !== 'fight') checkVersion(false); }, 180000);
+
   // ───────────── Bengkel Bina Robot ─────────────
   const B = Game.BUILD;
   let draft = null, bdTab = 'head';
   const clone = o => JSON.parse(JSON.stringify(o));
-  const powerOpen = pw => Save.d.chars.includes(Game.powerOwner(pw).id) || Save.d.chars.includes('gerhana');
+  const powerOpen = pw => Save.d.chars.includes(Game.powerOwner(pw).id) || Save.d.chars.includes('gerhana') || Save.d.chars.includes('superduper');
   const rpick = a => a[Math.floor(Math.random() * a.length)];
   const randName = () => rpick(B.nama1) + ' ' + rpick(B.nama2);
   function openBuild() {
