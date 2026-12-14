@@ -268,7 +268,8 @@
     Game.WORLDS.forEach((w, wi) => {
       const first = wi * 5 + 1, open = first <= max;
       const line = NODE_POS.map(([x, y]) => `${x},${y}`).join(' ');
-      h += `<div class="map-world${open ? '' : ' lock'}" style="--c:${w.col}"><h3>${w.ikon} Dunia ${wi + 1}<small>${w.nama}</small></h3><div class="map-path">` +
+      const th = Game.worldThumb(w.themes[4]);
+      h += `<div class="map-world thumb${open ? '' : ' lock'}" style="--c:${w.col};${th ? `background-image:linear-gradient(180deg, rgba(10,14,30,.05), rgba(10,14,30,.25) 45%, rgba(10,14,30,.85)), url(${th})` : ''}"><h3>${w.ikon} Dunia ${wi + 1}<small>${w.nama}</small></h3><div class="map-path">` +
         `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg>`;
       for (let i = 0; i < 5; i++) {
         const L = first + i, li = Game.levelInfo(L), lock = L > max, done = L < max, now = L === cur;
@@ -383,7 +384,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 24;
+  const APP_V = 25;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {

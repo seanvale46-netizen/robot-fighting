@@ -466,11 +466,11 @@ button:disabled { cursor: default; }
 .map-path svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: .1em; }
 .map-node b { width: 2.6em; height: 2.6em; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1em;
-  background: #2f7de1; border: .18em solid #fff; box-shadow: 0 .2em 0 rgba(0,0,0,.35); }
-.map-node.boss b { width: 3.4em; height: 3.4em; font-size: 1.25em; background: #c62828; border-color: #ffd23f; }
-.map-node.done b { background: #3fa34d; }
-.map-node.boss.done b { background: #8e2bd6; }
-.map-node.lock b { background: #4a5263; border-color: #8a93a3; }
+  background-color: #2f7de1; background-image: radial-gradient(circle at 35% 28%, rgba(255,255,255,.6), rgba(255,255,255,0) 52%), radial-gradient(circle at 50% 100%, rgba(0,0,0,.35), rgba(0,0,0,0) 60%); border: .18em solid #fff; box-shadow: 0 .2em 0 rgba(0,0,0,.35); }
+.map-node.boss b { width: 3.4em; height: 3.4em; font-size: 1.25em; background-color: #c62828; border-color: #ffd23f; }
+.map-node.done b { background-color: #3fa34d; }
+.map-node.boss.done b { background-color: #8e2bd6; }
+.map-node.lock b { background-color: #4a5263; border-color: #8a93a3; }
 .map-node.now b { animation: mapPulse 1s ease-in-out infinite; border-color: #ffd23f; }
 .map-node small { font-size: .5em; font-weight: 800; max-width: 8em; text-align: center; line-height: 1.05; text-shadow: 0 1px 2px #000; }
 .map-node .st { font-size: .55em; letter-spacing: -.1em; min-height: 1em; }
@@ -492,3 +492,6 @@ button:disabled { cursor: default; }
 .res-stars .off { filter: grayscale(1) brightness(.5); }
 .res-stars small { display: block; font-size: .35em; color: #ffe066; font-weight: 900; letter-spacing: 0; }
 .char-card.secret { --m: #2a2a3e !important; --a: #7c4dff !important; }
+.map-world.thumb { background-size: cover; background-position: center 75%; box-shadow: 0 .3em .8em rgba(0,0,0,.45), inset 0 0 0 .1em rgba(255,255,255,.08); }
+.map-world h3 { text-shadow: 0 2px 3px rgba(0,0,0,.8); }
+.map-node .st { text-shadow: 0 1px 2px #000; }

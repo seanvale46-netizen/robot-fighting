@@ -180,6 +180,7 @@ Tekan **Ibu Bapa** di menu dan jawab soalan sifir (untuk menghalang kanak-kanak 
 
 ## 🎮 Ciri-ciri game
 
+- ✨ **Grafik cantik**: robot berlorek 3D (tangan, kaki & dada bulat bercahaya), latar berkabus jauh (rasa dalam), sinar matahari, tingkap bercahaya waktu malam, warna suasana setiap dunia + vignet, cahaya bergerak di bawah laut, cahaya lahar berdenyut, bayang lembut di kaki, kilauan 💥 bila pukulan kena, bar nyawa berkilat berbingkai emas, jam pusingan dengan gelang masa, dan kad peta bergambar dunia sebenar.
 - 🗺️ **Peta Pengembaraan**: tekan ▶ MAIN untuk buka peta. 6 dunia × 5 peringkat = 30 peringkat, dan setiap dunia ada 👑 BOS di hujungnya:
   🏙️ Bandar Robot (bos Gergasi Batu) → 🌙 Kota Malam (bos Raja Gerhana) → 🏜️ Gurun Pasir (bos Maharaja Pasir) → 🌊 Dasar Laut (bos Raksasa Laut) → 🌋 Gunung Berapi (bos Naga Lahar) → 🚀 Angkasa Lepas (bos akhir Maharaja Omega).
   ⭐ **Bintang**: menang = ⭐, nyawa tinggal 40% = ⭐⭐, nyawa tinggal 70% = ⭐⭐⭐. Bintang terbaik setiap peringkat ditunjuk di peta.

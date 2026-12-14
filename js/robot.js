@@ -76,12 +76,26 @@ const Robot = (() => {
   }
 
   // Bar bulat (anggota)
+  // lorekan 3D (cahaya atas, bayang bawah) — gradien dicache supaya laju di telefon
+  let SHADE = true;
+  function shade(ctx, key, fill, x0, y0, x1, y1, lt, dk) {
+    if (!SHADE || typeof fill !== 'string' || fill[0] !== '#') return fill;
+    const gc = ctx.__gc || (ctx.__gc = new Map()), k = key + fill;
+    let g = gc.get(k);
+    if (!g) {
+      g = ctx.createLinearGradient(x0, y0, x1, y1);
+      g.addColorStop(0, mix(fill, '#ffffff', lt)); g.addColorStop(0.42, fill); g.addColorStop(1, mix(fill, '#000000', dk));
+      if (gc.size > 600) gc.clear();
+      gc.set(k, g);
+    }
+    return g;
+  }
   function bar(ctx, a, b, w, fill, out, hl) {
     const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy), an = Math.atan2(dy, dx);
     ctx.save();
     ctx.translate(a.x, a.y); ctx.rotate(an);
     rr(ctx, -w * 0.35, -w / 2, L + w * 0.7, w, w * 0.42);
-    ctx.fillStyle = fill; ctx.fill();
+    ctx.fillStyle = shade(ctx, 'b' + w, fill, 0, -w / 2, 0, w / 2, 0.24, 0.34); ctx.fill();
     ctx.lineWidth = 4; ctx.strokeStyle = out; ctx.stroke();
     if (hl) { rr(ctx, w * 0.05, -w / 2 + 4, L * 0.75, w * 0.22, w * 0.11); ctx.fillStyle = hl; ctx.fill(); }
     ctx.restore();
@@ -211,7 +225,7 @@ const Robot = (() => {
     ctx.lineTo(-44, -110);
     ctx.quadraticCurveTo(-52, -72, -34, -48);
     ctx.closePath();
-    ctx.fillStyle = P.main; ctx.fill();
+    ctx.fillStyle = shade(ctx, 'chest', P.main, -10, -112, 10, -46, 0.2, 0.3); ctx.fill();
     ctx.lineWidth = 4 / bulk; ctx.strokeStyle = P.out; ctx.stroke();
     // plat dada
     ctx.beginPath();
@@ -494,6 +508,7 @@ const Robot = (() => {
    */
   function draw(ctx, f, mode) {
     const d = f.d, PP = pal(d);
+    SHADE = !mode;
     const pf = mode ? PP[mode] : PP.front, pb = mode ? PP[mode] : PP.back;
     const J = solve(f.pose, d);
     ctx.save();
