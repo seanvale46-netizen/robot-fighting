@@ -140,9 +140,10 @@ skrin jadi gelap, kamera zum, robot bercahaya, kemudian keluar SUPER robot itu. 
 | 👑 Raja Gerhana | 🌑 Gerhana Penuh | Bulan tutup matahari, 10 bayang robot menyerang, kemudian sinar gerhana |
 | 🌟 Super Takkan 1000 Pendekar Kuasa Super Duper | 🌟 Serangan 1000 Pendekar | Pendekar mini pelangi menyerbu musuh sambil kiraan naik ke 1000, kemudian Tumbukan SUPER DUPER pelangi |
 | 🛠️ Robot ciptaan sahaja (Bengkel) | 🔥 1000 Kawal Api | SUPER khas: langit jadi merah, bola api jatuh sambil kiraan naik ke 1000, kemudian BOLA API GERGASI & tiang-tiang api |
-| 🛠️ Robot ciptaan sahaja (Bengkel) | ⚡ Pedang Halilintar | SUPER paling istimewa: petir masuk ke pedang, 5 tetakan kilat, pedang petir gergasi, kemudian tetakan HALILINTAR |
+| 🛠️ Robot ciptaan sahaja (Bengkel) | 👊 1000 Tumbukan Super Warna Gerhana | SUPER paling istimewa: gerhana di langit, 1000 tumbukan pelbagai warna (kiraan naik ke 1000), kemudian penumbuk gerhana gergasi |
+| 🛠️ Robot ciptaan sahaja (Bengkel) | ⚡ Pedang Halilintar | SUPER khas: petir masuk ke pedang, 5 tetakan kilat, pedang petir gergasi, kemudian tetakan HALILINTAR |
 
-Dua SUPER khas Bengkel (🔥 1000 Kawal Api & ⚡ Pedang Halilintar) ada di bawah sekali senarai ⭐ SUPER dalam tab ⚡ Kuasa, dan terbuka untuk semua tanpa perlu beli robot.
+SUPER khas Bengkel (🔥 1000 Kawal Api, 👊 1000 Tumbukan Super Warna Gerhana & ⚡ Pedang Halilintar) ada terus di bawah Serangan 1000 Pendekar, di hujung senarai ⭐ SUPER dalam tab ⚡ Kuasa, dan terbuka untuk semua tanpa perlu beli robot.
 
 Musuh biasa hilang lebih kurang separuh nyawa. Serangan ini tak boleh ditahan atau dielak.
 Bermula peringkat 3, musuh juga boleh guna Serangan SUPER mereka sendiri.
