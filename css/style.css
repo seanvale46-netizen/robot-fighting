@@ -422,6 +422,8 @@ button:disabled { cursor: default; }
 .bd-opt.wide { flex-direction: row; justify-content: flex-start; text-align: left; gap: .5em; padding: .4em .6em; }
 .bd-opt.wide > span { font-size: 1.5em; }
 .bd-opt.wide b { display: block; font-size: .82em; }
+.bd-opt.khas { background: linear-gradient(90deg, rgba(255,90,26,.28), rgba(159,224,255,.22)); border-color: #ff9a3c; }
+.bd-opt.khas.on { border-color: #ffd23f; box-shadow: 0 0 .6em rgba(255,210,63,.7); }
 .bd-opt.wide small { text-align: left; display: block; }
 .bd-h { font-size: .8em; font-weight: 900; color: #ffe066; }
 .bd-sw-row { display: flex; align-items: center; gap: .3em; flex-wrap: wrap; }

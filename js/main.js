@@ -296,7 +296,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 19;
+  const APP_V = 20;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -332,9 +332,14 @@
       seen.add(t); const i = Game.charInfo(c.id);
       out.push({ t, owner: c, nama: i.superName, ikon: i.superIkon });
     }
+    // SUPER khas Bengkel (di bawah sekali) — terbuka untuk semua
+    for (const [t, tag] of [['api1000', '🔥 SUPER KHAS'], ['pedangkilat', '👑 PALING ISTIMEWA']]) {
+      if (!Game.SUPERS[t] || seen.has(t)) continue;
+      seen.add(t); out.push({ t, owner: null, tag, nama: Game.SUPERS[t].nama, ikon: Game.SUPERS[t].ikon });
+    }
     return out;
   })();
-  const supOpen = t => { const o = SUP_LIST.find(x => x.t === t); return !!o && (owns(o.owner.id) || owns('superduper') || (owns('gerhana') && t !== 'duper')); };
+  const supOpen = t => { const o = SUP_LIST.find(x => x.t === t); return !!o && (!o.owner || owns(o.owner.id) || owns('superduper') || (owns('gerhana') && t !== 'duper')); };
   const rpick = a => a[Math.floor(Math.random() * a.length)];
   const randName = () => rpick(B.nama1) + ' ' + rpick(B.nama2);
   function openBuild(slot) {
@@ -393,7 +398,8 @@
         opt(!draft.sup, '⚡', `<b>Ikut kuasa ⚡</b>⭐ ${Game.POWERS[draft.power].sup}`, 'data-sup=""', 'wide') +
         SUP_LIST.map(o => {
           const open = supOpen(o.t);
-          return `<button class="bd-opt wide${draft.sup === o.t ? ' on' : ''}${open ? '' : ' lock'}" data-sup="${o.t}"><span>${open ? o.ikon : '🔒'}</span><small><b>${o.nama}</b>${open ? o.owner.ikon + ' ' + o.owner.nama : 'Beli ' + o.owner.ikon + ' ' + o.owner.nama + ' dulu'}</small></button>`;
+          const sub = !o.owner ? o.tag : open ? o.owner.ikon + ' ' + o.owner.nama : 'Beli ' + o.owner.ikon + ' ' + o.owner.nama + ' dulu';
+          return `<button class="bd-opt wide${draft.sup === o.t ? ' on' : ''}${open ? '' : ' lock'}${o.owner ? '' : ' khas'}" data-sup="${o.t}"><span>${open ? o.ikon : '🔒'}</span><small><b>${o.nama}</b>${sub}</small></button>`;
         }).join('') + '</div>';
     }
     box.innerHTML = h;
@@ -405,7 +411,7 @@
     else if (ds.body) draft.body = ds.body;
     else if (ds.sz) draft.sz = ds.sz;
     else if (ds.sup != null) {
-      if (ds.sup && !supOpen(ds.sup)) { Sfx.play('wrong'); const o = SUP_LIST.find(x => x.t === ds.sup); toast(`🔒 Beli ${o.owner.ikon} ${o.owner.nama} dulu untuk guna SUPER ini`); return; }
+      if (ds.sup && !supOpen(ds.sup)) { Sfx.play('wrong'); const o = SUP_LIST.find(x => x.t === ds.sup); if (!o || !o.owner) return; toast(`🔒 Beli ${o.owner.ikon} ${o.owner.nama} dulu untuk guna SUPER ini`); return; }
       if (ds.sup) draft.sup = ds.sup; else delete draft.sup;
     }
     else if (ds.gear) { draft.gear = draft.gear || {}; draft.gear[ds.gear] = !draft.gear[ds.gear]; }
