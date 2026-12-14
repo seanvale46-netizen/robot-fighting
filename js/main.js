@@ -294,11 +294,13 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 16;
+  const APP_V = 17;
+  $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
       if (!j || !(j.v > APP_V)) return;
-      const go = () => location.replace(location.pathname + '?v=' + j.v);
+      // alamat unik setiap kali, supaya telefon tak guna salinan lama halaman dari cache
+      const go = () => location.replace(location.pathname + '?v=' + j.v + '&t=' + Date.now());
       // muat semula automatik sekali sahaja semasa buka game (elak gelung jika pelayan masih lama)
       let tried = false; try { tried = sessionStorage.getItem('rp-upd') === String(j.v); sessionStorage.setItem('rp-upd', String(j.v)); } catch (e) { tried = true; }
       if (auto && !tried) { go(); return; }

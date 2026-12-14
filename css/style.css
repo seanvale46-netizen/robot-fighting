@@ -444,3 +444,5 @@ button:disabled { cursor: default; }
 .char-card b { font-size: .78em; }
 .char-card small { font-size: .62em; }
 .char-card .cc-sw { width: 1.8em; height: 1.8em; font-size: 1em; }
+
+.ver-tag { font-size: .7em; opacity: .6; font-weight: 700; }
