@@ -1513,11 +1513,12 @@ const Game = (() => {
     gerhana: { nama: 'GERHANA PENUH', ikon: '🌑', col: '#ff1744', desc: 'Gerhana di langit, 10 bayang robot menyerang, kemudian sinar gerhana' },
     api: { nama: 'TINJU BERAPI MAKSIMUM', ikon: '🔥', col: '#ff7a1a', desc: 'Penumbuk menyala, 10 tumbukan api, uppercut, kemudian HENTAKAN API gergasi dari langit!' },
     api1000: { nama: '1000 KAWAL API', ikon: '🔥', col: '#ff5a1a', desc: 'Langit jadi merah, 1000 bola api jatuh ke atas musuh, kemudian BOLA API GERGASI!' },
+    laser1000: { nama: 'HENTAKAN 1000 LASER', ikon: '💥', col: '#5ff6ff', desc: 'Hentak bumi, 1000 laser menembak musuh dari langit, kemudian HENTAKAN gergasi dengan tiang-tiang laser!' },
     gerhana1000: { nama: '1000 TUMBUKAN SUPER WARNA GERHANA', ikon: '👊', col: '#ff1744', desc: 'SUPER paling istimewa: gerhana di langit, 1000 tumbukan pelbagai warna, kemudian penumbuk gerhana gergasi!' },
     pedangkilat: { nama: 'PEDANG HALILINTAR', ikon: '⚡', col: '#9fe0ff', desc: 'SUPER khas: petir masuk ke pedang, 5 tetakan kilat, kemudian tetakan halilintar gergasi!' },
     duper: { nama: 'SERANGAN 1000 PENDEKAR', ikon: '🌟', col: '#ffe066', desc: '1000 pendekar mini pelangi menyerbu musuh, kemudian Tumbukan SUPER DUPER!' },
   };
-  const SUP_NAMA = { gerhana: 'Gerhana Penuh', duper: 'Serangan 1000 Pendekar', api1000: '1000 Kawal Api', gerhana1000: '1000 Tumbukan Super Warna Gerhana', pedangkilat: 'Pedang Halilintar' };
+  const SUP_NAMA = { gerhana: 'Gerhana Penuh', duper: 'Serangan 1000 Pendekar', api1000: '1000 Kawal Api', gerhana1000: '1000 Tumbukan Super Warna Gerhana', laser1000: 'Hentakan 1000 Laser', pedangkilat: 'Pedang Halilintar' };
   const RAINBOW = ['#ff3b3b', '#ff9f1c', '#ffe066', '#7dff6b', '#00d1ff', '#7c4dff', '#ff4df0'];
   Object.assign(POSE, {
     magnetUp: { lean: -0.12, head: -0.3, fs: 2.75, fe: 0.3, bs: 2.65, be: 0.3, fh: 0.45, fk: -0.6, bh: -0.5, bk: -0.15 },
@@ -2179,6 +2180,76 @@ const Game = (() => {
         }
       }
       S.fb = S.fb.filter(b => !b.dead);
+    },
+
+    // 💥 HENTAKAN 1000 LASER: hentak bumi, 1000 laser dari langit, hentakan gergasi + tiang laser
+    laser1000(S, tt, dt) {
+      const f = S.f, o = S.o;
+      if (!S.init) { S.init = 1; S.F = f.facing; S.beams = []; S.count = 0; }
+      const F = S.F, HITS = 10, LC = ['#5ff6ff', '#ff4df0', '#7dff6b', '#ffe066', '#ffffff'];
+      dark = 1.6;
+      for (const b of S.beams) b.life -= dt;
+      S.beams = S.beams.filter(b => b.life > 0);
+      const slam = (frac, big) => {
+        shake += big ? 26 : 16; flash = Math.max(flash, big ? 0.6 : 0.35); Sfx.play('explode');
+        ring(f.x, GROUND, 'rgba(95,246,255,', big ? 460 : 300); sparks(f.x, GROUND - 6, '#5ff6ff', big ? 30 : 18, 700);
+        parts.push({ t: 'crack', x: f.x, life: 2.6, max: 2.6, pts: [-1, 1].map(dir => { const a = [[f.x, GROUND + 4]]; let x = f.x; while (x > -20 && x < W + 20) { x += dir * rnd(30, 60); a.push([x, GROUND + 4 + rnd(-4, 26)]); } return a; }) });
+      };
+      if (tt < 0.45) {
+        S.pose = 'superUp'; f.thrust = 1;
+        if (S.stage === 0) { S.stage = 1; Sfx.play('charge'); floatText(clamp(f.x, 230, W - 230), GROUND - 340, 'HENTAKAN 1000 LASER!', '#5ff6ff', 44); }
+        f.z = Math.sin(Math.min(1, tt / 0.45) * Math.PI / 2) * 110;
+      } else if (tt < 0.7) {
+        S.pose = 'hammerA';
+        f.z = Math.max(0, 110 * (1 - (tt - 0.45) / 0.2));
+        if (f.z === 0 && S.stage === 1) {
+          S.stage = 2; slam(0.12, false);
+          superHit(S, 0.12, { push: 30, stun: 0.6, sfx: 'boom', shake: 10, stop: 0.05 });
+          if (!superSeq) return;
+          floatText(clamp(f.x, 160, W - 160), GROUND - 200, 'HENTAKAN!', '#ffffff', 40);
+        }
+      } else if (tt < 2.05) {
+        if (S.stage === 1) { S.stage = 2; superHit(S, 0.12, { push: 0, stun: 0.6, stop: 0, shake: 2 }); if (!superSeq) return; }
+        f.z = 0; S.pose = 'petirA';
+        S.count = Math.min(1000, Math.round(((tt - 0.7) / 1.3) * 1000));
+        const want = Math.min(45, Math.floor((tt - 0.7) / 0.03) + 1);
+        while (S.n2 < want) {
+          S.n2++;
+          const tx = o.x + rnd(-40, 40), ty = o.y - rnd(70, 260) * o.size, sx = clamp(o.x + rnd(-380, 380), -40, W + 40);
+          S.beams.push({ x0: sx, y0: -30, x1: tx, y1: ty, life: 0.14, max: 0.14, w: rnd(5, 10), c: pick(LC) });
+          if (S.n2 % 3 === 0) { const pt = Robot.points(f).handF; S.beams.push({ x0: pt.x, y0: pt.y, x1: tx, y1: ty, life: 0.12, max: 0.12, w: 7, c: pick(LC) }); }
+          sparks(tx, ty, '#ffffff', 2, 300);
+          if (S.n2 % 4 === 0) Sfx.play('zap');
+        }
+        const hw = Math.min(HITS, Math.floor((tt - 0.7) / 0.13) + 1);
+        while (S.n1 < hw) {
+          S.n1++;
+          superHit(S, 0.03, { push: 10, stun: 0.5, stop: 0.01, shake: 4, sfx: 'zap' });
+          if (!superSeq) return;
+        }
+      } else if (tt < 2.5) {
+        S.count = 1000;
+        if (S.stage === 2) {
+          S.stage = 3; Sfx.play('superCharge');
+          while (S.n1 < HITS) { S.n1++; superHit(S, 0.03, { push: 0, stun: 0.5, stop: 0, shake: 2 }); if (!superSeq) return; }
+          floatText(clamp(f.x, 200, W - 200), GROUND - 200, 'HENTAKAN GERGASI!', '#ffe066', 40);
+        }
+        S.pose = 'superUp'; f.thrust = 1;
+        f.z = Math.sin(Math.min(1, (tt - 2.05) / 0.35) * Math.PI / 2) * 100;
+        f.x += (clamp(o.x - F * 150 * o.size, LEFT + 30, RIGHT - 30) - f.x) * Math.min(1, dt * 6);
+        const pt = Robot.points(f).handF; sparks(pt.x, pt.y, pick(LC), 2, 300);
+      } else {
+        S.pose = 'hammerA';
+        f.z = Math.max(0, f.z - 1100 * dt);
+        if (f.z === 0 && S.stage === 3) {
+          S.stage = 4; slam(0.58, true);
+          for (let i = -3; i <= 3; i++) S.beams.push({ x0: clamp(o.x + i * 120, LEFT, RIGHT), y0: -40, x1: clamp(o.x + i * 120, LEFT, RIGHT), y1: GROUND, life: 0.8 + Math.abs(i) * 0.05, max: 0.9, w: i ? 26 : 46, c: LC[(i + 3) % LC.length], pillar: true });
+          superFinal(S, 0.58, { launch: 1000, push: 300 });
+          if (!superSeq) return;
+          floatText(clamp(f.x, 200, W - 200), GROUND - 250, '1000 LASER!', '#5ff6ff', 50);
+        }
+        if (tt > 3.4) superEnd();
+      }
     },
 
     // 👊 1000 TUMBUKAN SUPER WARNA GERHANA: gerhana, 1000 tumbukan berwarna, penumbuk gerhana gergasi
@@ -3568,6 +3639,20 @@ const Game = (() => {
       drawFireOrb(pts.handF.x, pts.handF.y, 30 * k * f.size);
       drawFireOrb(pts.handB.x, pts.handB.y, 22 * k * f.size);
       for (const c of S.cols || []) drawFlameCol(c.x, GROUND + 6, 52, 330 * clamp(Math.min(c.life / 0.25, (c.max - c.life) / 0.12 + 0.2), 0, 1), 1);
+    }
+    if (S.type === 'laser1000') {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      for (const b of S.beams || []) {
+        const a = clamp(b.life / Math.min(0.12, b.max), 0, 1);
+        ctx.globalAlpha = a * 0.55; ctx.strokeStyle = b.c; ctx.lineWidth = b.w * 2.6;
+        ctx.beginPath(); ctx.moveTo(b.x0, b.y0); ctx.lineTo(b.x1, b.y1); ctx.stroke();
+        ctx.globalAlpha = a; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = b.w * 0.8; ctx.stroke();
+      }
+      ctx.restore(); ctx.globalAlpha = 1;
+      if (tt >= 0.7 && S.stage < 4) {
+        const pulse = 1 + Math.sin(time * 18) * 0.04;
+        outlinedText(`${S.count} LASER!`, W / 2, banner ? 128 : 175, 44 * pulse, Math.floor(time * 10) % 2 ? '#5ff6ff' : '#ff4df0', 'center', '#12162a', 760);
+      }
     }
     if (S.type === 'gerhana1000') {
       const pts = Robot.points(f), k = S.fist || 0, big = S.big || 0, c = RAINBOW[Math.floor(time * 12) % RAINBOW.length];
