@@ -16,6 +16,7 @@ const Save = (() => {
       char: 'perkasa',
       chars: ['perkasa'],
       custom: null,      // robot ciptaan sendiri (Bengkel Bina Robot)
+      custom2: null,     // robot ciptaan kedua (Robot Pemain 2)
       cores: 0,
       glove: false,
       rehat: { elapsed: 0, pending: false },

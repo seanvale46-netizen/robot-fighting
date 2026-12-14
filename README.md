@@ -52,7 +52,7 @@ Setiap robot ada rupa, kekuatan, kuasa ⚡, SUPER ⭐ dan **jurus khas sendiri**
 
 ### 🛠️ Bengkel Bina Robot
 
-Cipta robot sendiri! Tekan **🛠️ Bina Robot** di menu utama, atau kad **🛠️ BINA ROBOT** di skrin Pilih Robot.
+Cipta robot sendiri! Ada **dua** robot ciptaan, masing-masing dengan butang sendiri di **atas kiri menu utama**: **🛠️ Robot Syahmi** dan **🔧 Robot Pemain 2**. Robot ciptaan juga ada kad sendiri di skrin Pilih Robot (tekan **🛠️ Ubah** untuk mengubahnya).
 
 | Tab | Pilihan |
 |---|---|

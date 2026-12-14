@@ -235,18 +235,20 @@
   function buildSelect() {
     const grid = $('char-grid');
     grid.innerHTML = '';
-    const built = !!(Save.d.custom && Save.d.custom.built);
     const addBuildCard = () => {
-      const b = document.createElement('button'), cc = built ? Game.charInfo('custom') : null;
-      b.className = 'char-card build' + (viewChar === 'custom' ? ' view' : '') + (Save.d.char === 'custom' ? ' mine' : '');
-      b.style.setProperty('--m', cc ? cc.d.main : '#4ea4ff'); b.style.setProperty('--a', cc ? cc.d.accent : '#ffd23f');
-      b.innerHTML = `<span class="cc-sw">🛠️</span><span><b>${cc ? cc.nama : 'BINA ROBOT'}</b><small>${!cc ? 'Cipta sendiri! ✨' : Save.d.char === 'custom' ? '✔ Dipilih' : 'Ciptaan kamu'}</small></span>`;
-      b.addEventListener('click', () => {
-        Sfx.play('click');
-        if (!built) { openBuild(); return; }
-        viewChar = 'custom'; Game.showGarage('custom'); buildSelect();
-      });
-      grid.appendChild(b);
+      for (const slot of SLOTS) {
+        const id = slot.id, built = !!(Save.d[id] && Save.d[id].built);
+        const b = document.createElement('button'), cc = built ? Game.charInfo(id) : null;
+        b.className = 'char-card build' + (viewChar === id ? ' view' : '') + (Save.d.char === id ? ' mine' : '');
+        b.style.setProperty('--m', cc ? cc.d.main : '#4ea4ff'); b.style.setProperty('--a', cc ? cc.d.accent : '#ffd23f');
+        b.innerHTML = `<span class="cc-sw">${slot.ikon}</span><span><b>${cc ? cc.nama : slot.label.toUpperCase()}</b><small>${!cc ? 'Cipta sendiri! ✨' : Save.d.char === id ? '✔ Dipilih' : slot.label}</small></span>`;
+        b.addEventListener('click', () => {
+          Sfx.play('click');
+          if (!built) { openBuild(id); return; }
+          viewChar = id; Game.showGarage(id); buildSelect();
+        });
+        grid.appendChild(b);
+      }
     };
     let buildCardDone = false;
     for (const c of Game.CHARS) {
@@ -275,7 +277,7 @@
         <span class="mk">🔄 Tukar</span><span><b>${ci.vehIkon} ${ci.vehName}</b> 👊 ${ci.vehGun}, 🦶 ${ci.vehWeapon}, ▶👊 rempuh</span>
       </div>`;
     const act = $('sel-action');
-    $('sel-build').classList.toggle('hidden', viewChar !== 'custom');
+    $('sel-build').classList.toggle('hidden', !SLOTS.some(x => x.id === viewChar));
     if (viewChar === Save.d.char) { act.textContent = '✔ Dipilih'; act.disabled = true; act.className = 'btn green'; }
     else if (own) { act.textContent = '✔ Pilih robot ini'; act.disabled = false; act.className = 'btn blue'; }
     else { act.innerHTML = `🔓 Beli 🪙 ${ci.harga}`; act.disabled = false; act.className = 'btn ' + (Save.d.coins >= ci.harga ? 'primary' : 'locked'); }
@@ -294,7 +296,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 17;
+  const APP_V = 18;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -312,7 +314,10 @@
 
   // ───────────── Bengkel Bina Robot ─────────────
   const B = Game.BUILD;
-  let draft = null, bdTab = 'head';
+  // dua robot ciptaan, setiap satu ada butang sendiri di atas menu
+  const SLOTS = [{ id: 'custom', label: 'Robot Syahmi', ikon: '🛠️' }, { id: 'custom2', label: 'Robot Pemain 2', ikon: '🔧' }];
+  let draft = null, bdTab = 'head', bdSlot = 'custom';
+  const previewDraft = (d, veh, fx) => Game.previewCustom(d, veh, fx, bdSlot);
   const clone = o => JSON.parse(JSON.stringify(o));
   const powerOpen = pw => Save.d.chars.includes(Game.powerOwner(pw).id) || Save.d.chars.includes('gerhana') || Save.d.chars.includes('superduper');
   const owns = id => Save.d.chars.includes(id);
@@ -330,19 +335,22 @@
   const supOpen = t => { const o = SUP_LIST.find(x => x.t === t); return !!o && (owns(o.owner.id) || owns('superduper') || (owns('gerhana') && t !== 'duper')); };
   const rpick = a => a[Math.floor(Math.random() * a.length)];
   const randName = () => rpick(B.nama1) + ' ' + rpick(B.nama2);
-  function openBuild() {
-    draft = Object.assign(clone(B.def), Save.d.custom ? clone(Save.d.custom) : {});
+  function openBuild(slot) {
+    bdSlot = SLOTS.some(x => x.id === slot) ? slot : 'custom';
+    const sl = SLOTS.find(x => x.id === bdSlot);
+    $('bd-title').textContent = `${sl.ikon} ${sl.label.toUpperCase()}`;
+    draft = Object.assign(clone(B.def), Save.d[bdSlot] ? clone(Save.d[bdSlot]) : {});
     if (!powerOpen(draft.power)) draft.power = 'laser';
     if (draft.sup && !supOpen(draft.sup)) delete draft.sup;
     bdTab = 'head';
     showName();
-    Game.previewCustom(draft, false);
+    previewDraft(draft, false);
     renderBuild();
     show('scr-build');
   }
   function bdChanged(fx) {
     Sfx.play('click');
-    Game.previewCustom(draft, bdTab === 'veh', fx !== false);
+    previewDraft(draft, bdTab === 'veh', fx !== false);
     renderBuild();
   }
   function renderBuild() {
@@ -414,12 +422,12 @@
     draft[key] = t.value;
     const l = t.parentNode; l.style.setProperty('--c', t.value); l.classList.add('on');
     l.parentNode.querySelectorAll('button.bd-sw').forEach(x => x.classList.remove('on'));
-    Game.previewCustom(draft, false, false);
+    previewDraft(draft, false, false);
   });
-  $('bd-opts').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.pick && draft) { Sfx.play('click'); Game.previewCustom(draft, false, true); } });
+  $('bd-opts').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.pick && draft) { Sfx.play('click'); previewDraft(draft, false, true); } });
   document.querySelectorAll('#bd-tabs .tab').forEach(t => t.addEventListener('click', () => {
     bdTab = t.dataset.tab; Sfx.play('click');
-    Game.previewCustom(draft, bdTab === 'veh', false);
+    previewDraft(draft, bdTab === 'veh', false);
     renderBuild();
   }));
   const cleanName = v => String(v || '').toUpperCase().replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, B.maxNama);
@@ -446,15 +454,15 @@
     if (Math.random() < 0.5 && sups.length) draft.sup = rpick(sups).t; else delete draft.sup;
     draft.nama = randName(); showName();
     Sfx.play('transform');
-    Game.previewCustom(draft, bdTab === 'veh', true);
+    previewDraft(draft, bdTab === 'veh', true);
     renderBuild();
   });
   $('bd-save').addEventListener('click', () => {
     draft.nama = cleanName(draft.nama) || 'ROBOT SAYA';
     draft.built = true;
-    Save.d.custom = clone(draft);
-    if (!Save.d.chars.includes('custom')) Save.d.chars.push('custom');
-    Save.d.char = 'custom'; Save.save();
+    Save.d[bdSlot] = clone(draft);
+    if (!Save.d.chars.includes(bdSlot)) Save.d.chars.push(bdSlot);
+    Save.d.char = bdSlot; Save.save();
     Game.endCustomPreview();
     Sfx.play('buy');
     toast(`🛠️ ${draft.nama} siap dibina!`);
@@ -552,8 +560,10 @@
     Sfx.Music.setEnabled(Save.d.settings.music); refreshInfo(); Sfx.play('click');
   });
   on('btn-garage', () => { Sfx.play('click'); goGarage(); });
-  on('btn-build', () => { Sfx.play('click'); openBuild(); });
-  on('sel-build', () => { Sfx.play('click'); openBuild(); });
+  on('btn-build', () => { Sfx.play('click'); openBuild('custom'); });
+  on('btn-build1', () => { Sfx.play('click'); openBuild('custom'); });
+  on('btn-build2', () => { Sfx.play('click'); openBuild('custom2'); });
+  on('sel-build', () => { Sfx.play('click'); openBuild(viewChar); });
   on('btn-learn', () => { Sfx.play('click'); Rehat.start(true); });
   on('btn-parent', () => { Sfx.play('click'); openGate(); });
   on('btn-combos', () => { Sfx.play('click'); openCombos('scr-menu'); });

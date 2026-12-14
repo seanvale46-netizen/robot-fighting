@@ -311,7 +311,9 @@ const Game = (() => {
       d: { main: '#ffc61a', metal: '#6a2cd6', accent: '#ff2fd2', glow: '#ffffff', head: 'pendekar', bulk: 1.25, sword: true, jet: true, spikes: true },
       stat: { hp: 1.4, dmg: 1.3, spd: 1.15, en: 1.3 }, fp: 'ANY', fk: 'ANY', sig: 'ANY' },
   ];
-  const charById = id => (id === 'custom' ? customChar() : (CHARS.find(c => c.id === id) || CHARS[0]));
+  // dua robot ciptaan: 'custom' (Robot Syahmi) dan 'custom2' (Robot Pemain 2)
+  const CUSTOM_IDS = ['custom', 'custom2'];
+  const charById = id => (CUSTOM_IDS.includes(id) ? customChar(id) : (CHARS.find(c => c.id === id) || CHARS[0]));
 
   // ───────────── Bengkel Bina Robot (robot ciptaan sendiri) ─────────────
   const BUILD = {
@@ -337,10 +339,10 @@ const Game = (() => {
     nama2: ['MERAH', 'BIRU', 'EMAS', 'HITAM', 'PERKASA', 'SAKTI', 'X', 'JAYA', 'MAKS', 'SUPER', '2000', 'HIJAU'],
     def: { nama: 'ROBOT SAYA', head: 'visor', body: 'seimbang', main: '#2f7de1', metal: '#c3ccd8', accent: '#ffd23f', glow: '#5ff6ff', gear: { jet: true }, veh: 'car', power: 'laser' },
   };
-  let customDraft = null;
-  function customData() { return Object.assign({}, BUILD.def, (Save.d && Save.d.custom) || {}, customDraft || {}); }
-  function customChar() {
-    const c = customData(), b = BUILD.bodies[c.body] || BUILD.bodies.seimbang;
+  let customDraft = null; // { id, data } semasa di bengkel
+  function customData(id) { return Object.assign({}, BUILD.def, (Save.d && Save.d[id]) || {}, customDraft && customDraft.id === id ? customDraft.data : {}); }
+  function customChar(id = 'custom') {
+    const c = customData(id), b = BUILD.bodies[c.body] || BUILD.bodies.seimbang;
     const pw = POWER_IDS.includes(c.power) ? c.power : 'laser';
     const src = CHARS.find(x => x.power === pw) || CHARS[0];
     const hx = (v, k) => (/^#[0-9a-f]{6}$/i.test(v) ? v : BUILD.def[k]);
@@ -348,7 +350,7 @@ const Game = (() => {
     const d = { main: hx(c.main, 'main'), metal: hx(c.metal, 'metal'), accent: hx(c.accent, 'accent'), glow: hx(c.glow, 'glow'), head: c.head, bulk: b.bulk };
     for (const [g] of BUILD.gear) if (c.gear && c.gear[g]) d[g] = true;
     return {
-      id: 'custom', custom: true, nama: String(c.nama || 'ROBOT SAYA').toUpperCase().slice(0, BUILD.maxNama), ikon: '🛠️', harga: 0,
+      id, custom: true, nama: String(c.nama || 'ROBOT SAYA').toUpperCase().slice(0, BUILD.maxNama), ikon: '🛠️', harga: 0,
       jenis: `Robot ciptaan kamu sendiri! Badan ${b.ikon} ${b.nama.toLowerCase()}, saiz ${sz.ikon} ${sz.nama.toLowerCase()}`,
       power: pw, sup: SUPERS[c.sup] ? c.sup : undefined, size: b.size * sz.k, veh: VEHICLES[c.veh] ? c.veh : 'car', d, stat: b.stat, fp: src.fp, fk: src.fk, sig: src.sig
     };
@@ -3323,9 +3325,9 @@ const Game = (() => {
     enemyInfo, SKINS, MUSUH, POWERS, POWER_IDS, COMBOS, CHARS, MOVES, CORES, VEHICLES, playerStats, cb, BUILD, SUPERS,
     powerOwner: pw => CHARS.find(c => c.power === pw) || CHARS[0],
     // pratonton robot ciptaan di bengkel (draf belum disimpan)
-    previewCustom(draft, vehMode, fx) {
-      customDraft = draft ? JSON.parse(JSON.stringify(draft)) : null;
-      showGarage('custom');
+    previewCustom(draft, vehMode, fx, id = 'custom') {
+      customDraft = draft ? { id, data: JSON.parse(JSON.stringify(draft)) } : null;
+      showGarage(id);
       P.vehicle = !!vehMode;
       if (fx) { sparks(250, GROUND - 170, P.d.glow, 16, 420); ring(250, GROUND - 170, 'rgba(255,255,255,', 120); }
     },
