@@ -45,6 +45,7 @@ Setiap robot ada rupa, kekuatan, kuasa ⚡, SUPER ⭐ dan **jurus khas sendiri**
 | 🌪️ PUSARAN | 1500 🪙 | Penguasa ribut | Cemeti Elektrik | Gasing Puting Beliung | Pusaran Angin | Puting Beliung / **Taufan Gergasi** |
 | 🧲 MAGNETRON | 1800 🪙 | Kuat, tarik musuh | Tarikan Magnet | Tukul Gergasi | Tumbukan Gerudi | Tarikan Magnet / **Medan Magnet** |
 | ⚙️ GERGAJI | 1800 🪙 | Pakar cakera gergaji | Cakera Gergaji (berpatah balik) | Pecutan Gergaji | Gergaji Berpusing | Ribut Cakera / **Gergaji Raksasa** |
+| 🔥 BARA | **Hadiah percuma** | Pengawal api, penumbuk menyala | Bola Api | Hentakan Api (gelombang api) | Tinju Berapi (7 tumbukan + uppercut) | Kawal Api (3 tiang api + bola api gergasi) / **Tinju Berapi Maksimum** |
 | 👑 RAJA GERHANA | 2500 🪙, atau percuma selepas kalahkan Peringkat 10 | Raja segala robot | Semua jurus ▶👊 (rawak) | Semua jurus ▶🦶 (rawak) | Semua kombo khas (rawak) | Semua kuasa ⚡ bergilir (Laser → Roket → Gempa → Pedang → Petir → Ais → …) / **Gerhana Penuh** |
 | 🌟 SUPER TAKKAN 1000 PENDEKAR KUASA SUPER DUPER | 4000 🪙, atau percuma selepas kalahkan Peringkat 15 | **Robot paling kuat** — nyawa, kuasa & laju paling tinggi, bar ⭐ penuh lebih cepat | Semua jurus ▶👊 (rawak) | Semua jurus ▶🦶 (rawak) | Semua kombo khas (rawak) | Semua kuasa ⚡ bergilir / **Serangan 1000 Pendekar** |
 
@@ -135,6 +136,7 @@ skrin jadi gelap, kamera zum, robot bercahaya, kemudian keluar SUPER robot itu. 
 | 🌪️ Pusaran | 🌪️ Taufan Gergasi | Taufan gergasi menyedut & memusingkan musuh di udara, kemudian tendangan hempas |
 | 🧲 Magnetron | 🧲 Medan Magnet | Magnet raksasa tarik besi buruk ke musuh, tarik musuh dekat, kemudian TOLAK! |
 | ⚙️ Gergaji | ⚙️ Gergaji Raksasa | Gergaji gergasi mengisar musuh, membesar & meletup jadi 10 cakera |
+| 🔥 Bara | 🔥 Tinju Berapi Maksimum | Penumbuk menyala, 10 tumbukan api, uppercut api, kemudian penumbuk api gergasi HENTAKAN API dengan tiang-tiang api |
 | 👑 Raja Gerhana | 🌑 Gerhana Penuh | Bulan tutup matahari, 10 bayang robot menyerang, kemudian sinar gerhana |
 | 🌟 Super Takkan 1000 Pendekar Kuasa Super Duper | 🌟 Serangan 1000 Pendekar | Pendekar mini pelangi menyerbu musuh sambil kiraan naik ke 1000, kemudian Tumbukan SUPER DUPER pelangi |
 

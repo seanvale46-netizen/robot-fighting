@@ -435,7 +435,9 @@ button:disabled { cursor: default; }
 .bd-moves b { color: #ffe066; }
 .char-card.build { border: .15em dashed rgba(125,249,255,.6); }
 /* butang bawah sentiasa kelihatan: kandungan panjang diskrol di dalam kotak */
-#scr-select .char-info { flex: 1 1 auto; min-height: 3em; overflow: auto; }
+#scr-select .char-grid { flex: 0 1 auto; min-height: 6em; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-x pan-y; }
+#scr-select .char-info { flex: 1 1 0; min-height: 3em; overflow: auto; }
+.char-card b { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 #scr-select .select-panel .row { flex: none; margin-top: 0; }
 .garage-panel .tab-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .char-card.build.view { border-style: solid; border-color: #7df9ff; }

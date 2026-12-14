@@ -63,6 +63,10 @@ const Game = (() => {
     drillpunch: { wind: 0.08, act: 0.6, rec: 0.3, range: 200, en: 12, fx: 'punch', name: 'TUMBUKAN GERUDI!', multi: { times: [0, 0.07, 0.14, 0.21, 0.28, 0.35], dmg: 2.2, push: 15, lastT: 0.48, last: { dmg: 9, launch: 760, push: 280 } } },
     disc: { wind: 0.18, act: 0.1, rec: 0.32, noMelee: true, proj: 'saw', en: 6, name: 'CAKERA GERGAJI!' },
     sawdash: { wind: 0.1, act: 0.4, rec: 0.28, range: 175, en: 9, fx: 'slash', dashV: 700, name: 'PECUTAN GERGAJI!', multi: { times: [0.04, 0.14, 0.24], dmg: 4, push: 60, lastT: 0.34, last: { dmg: 5, push: 420, launch: 320 } } },
+    // 🔥 BARA (kawal api)
+    bolaapi: { wind: 0.2, act: 0.1, rec: 0.32, noMelee: true, proj: 'fireball', en: 6, name: 'BOLA API!' },
+    hentakapi: { wind: 0.3, act: 0.1, rec: 0.36, noMelee: true, proj: 'firequake', en: 6, name: 'HENTAKAN API!' },
+    tinjuapi: { wind: 0.08, act: 0.62, rec: 0.3, range: 205, en: 12, fx: 'punch', name: 'TINJU BERAPI!', multi: { times: [0, 0.07, 0.14, 0.21, 0.28, 0.35, 0.42], dmg: 2, push: 15, lastT: 0.52, last: { dmg: 9, launch: 880, push: 240 } } },
     gergaji: { wind: 0.08, act: 0.6, rec: 0.3, range: 215, en: 12, fx: 'slash', name: 'GERGAJI BERPUSING!', multi: { times: [0, 0.1, 0.2, 0.3, 0.4], dmg: 2.6, push: 20, lastT: 0.52, last: { dmg: 8, launch: 780, push: 220 }, arc: 'big' } },
     // ── jurus dalam bentuk kenderaan ──
     ram: { wind: 0.06, act: 0.3, rec: 0.24, range: 165, dmg: 10, push: 520, launch: 300, en: 8, shake: 9, fx: 'punch', veh: true, dashV: 900, name: 'REMPUHAN!' },
@@ -92,6 +96,7 @@ const Game = (() => {
     tornado: { ikon: '🌪️', nama: 'Puting Beliung', desc: 'Puting beliung menerbangkan musuh ke udara', harga: 0, wind: 0.35, act: 0.25, rec: 0.35 },
     magnet: { ikon: '🧲', nama: 'Tarikan Magnet', desc: 'Tarik musuh dengan magnet gergasi, kemudian hempas', harga: 0, wind: 0.3, act: 0.9, rec: 0.35 },
     cakera: { ikon: '⚙️', nama: 'Ribut Cakera', desc: '5 cakera gergaji terbang & berpatah balik', harga: 0, wind: 0.3, act: 0.5, rec: 0.35 },
+    api: { ikon: '🔥', nama: 'Kawal Api', desc: '3 tiang api meletus di bawah musuh, kemudian bola api gergasi', harga: 0, wind: 0.35, act: 1.25, rec: 0.35 },
   };
   // kenderaan (rekaan asli) — setiap robot boleh bertukar bentuk
   const VEHICLES = {
@@ -113,7 +118,7 @@ const Game = (() => {
   const mountPos = (f, key) => { const m = (MOUNT[f.veh] || MOUNT.car)[key]; return { x: f.x + f.facing * m[0] * f.size, y: f.y + m[1] * f.size }; };
   const bodyTop = tg => tg.vehicle ? tg.y - (VEHICLES[tg.veh] || VEHICLES.car).h * tg.size : tg.y - 330 * tg.size;
   const POWER_IDS = Object.keys(POWERS);
-  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa' };
+  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa', api: 'Tinju Berapi Maksimum' };
   for (const id of POWER_IDS) POWERS[id].sup = SUPER_INFO[id];
   // Sarung Tangan Kosmik (rekaan asli): 6 Teras Kosmik — satu untuk setiap kuasa robot
   POWERS.kosmik = { ikon: '🧤', nama: 'Sarung Tangan Kosmik', desc: '6 Teras Kosmik menyerang satu demi satu, kemudian Tinju Kosmik gergasi', harga: 0, wind: 0.75, act: 1.25, rec: 0.4, sup: 'Nova Kosmik' };
@@ -229,6 +234,9 @@ const Game = (() => {
     gergajiW: POSE.pedangW, gergajiA: POSE.pedangA, gergajiB: POSE.pedangB, gergajiL: POSE.upperA,
     gatlingW: POSE.plasmaW, gatlingA: POSE.plasmaA, tornadoW: POSE.petirW, tornadoA: POSE.plasmaA,
     magnetW: POSE.plasmaW, magnetA: POSE.aisA, cakeraW: POSE.throwW, cakeraA: POSE.plasmaA,
+    bolaapiW: POSE.plasmaW, bolaapiA: POSE.plasmaA, hentakapiW: POSE.throwA, hentakapiA: POSE.hammerA,
+    tinjuapiW: POSE.jabW, tinjuapiA: POSE.jabA, tinjuapiB: POSE.crossA, tinjuapiL: POSE.upperA,
+    apiW: POSE.petirW, apiA: POSE.plasmaA,
   });
   Object.assign(POSE, {
     tinjuA: POSE.jabA, tinjuB: POSE.crossA, tinjuL: POSE.upperA,
@@ -303,6 +311,9 @@ const Game = (() => {
     { id: 'gergaji', nama: 'GERGAJI', ikon: '⚙️', jenis: 'Pakar cakera gergaji berpusing', harga: 1800, power: 'cakera', size: 1, veh: 'bike',
       d: { main: '#e07a1f', metal: '#3a3f4f', accent: '#f4f4f4', glow: '#ffd27a', head: 'gergaji', bulk: 1.0 },
       stat: { hp: 1.0, dmg: 1.06, spd: 1.1 }, fp: 'disc', fk: 'sawdash', sig: 'gergaji' },
+    { id: 'bara', nama: 'BARA', ikon: '🔥', jenis: 'Pengawal api: tinju berapi & hentakan api! (HADIAH percuma)', harga: 0, power: 'api', size: 1.04, veh: 'car',
+      d: { main: '#e8401c', metal: '#3a2626', accent: '#ffb000', glow: '#ffe066', head: 'kilat', bulk: 1.12, gauntlet: true, spikes: true },
+      stat: { hp: 1.05, dmg: 1.08, spd: 1.02 }, fp: 'bolaapi', fk: 'hentakapi', sig: 'tinjuapi' },
     { id: 'gerhana', nama: 'RAJA GERHANA', ikon: '👑', jenis: 'Raja segala robot — ada SEMUA kuasa & jurus robot lain!', harga: 2500, unlockLevel: 10, power: 'semua', size: 1.12,
       d: { main: '#2a2a3e', metal: '#4a4a66', accent: '#ff1744', glow: '#ff1744', head: 'mahkota', bulk: 1.2, spikes: true, claws: true, jet: true },
       stat: { hp: 1.15, dmg: 1.1, spd: 1.0 }, fp: 'ANY', fk: 'ANY', sig: 'ANY' },
@@ -367,6 +378,7 @@ const Game = (() => {
     grenade: 'Baling bom yang melantun & meletup', talon: 'Terbang tinggi & menjunam dengan cakar', sayap: '4 sabetan sayap + pelancar',
     whip: 'Cemeti elektrik jarak jauh — musuh terkaku', gasing: 'Berpusing macam gasing sambil meluru', pusaran: '5 tendangan pusar angin + pelancar',
     magpull: 'Tarik musuh dari jauh dengan magnet', hammer: 'Hentak tukul gergasi dari atas', drillpunch: '6 tumbukan gerudi laju + pelancar',
+    bolaapi: 'Baling bola api yang menyala ke arah musuh', hentakapi: 'Hentak tanah, gelombang api meluru ke musuh', tinjuapi: '7 tumbukan berapi + uppercut api',
     disc: 'Baling cakera gergaji yang berpatah balik', sawdash: 'Meluru dengan gergaji berpusing', gergaji: '5 tetakan gergaji + pelancar',
   };
   const charByPower = pw => CHARS.find(c => c.power === pw) || CHARS[0];
@@ -526,6 +538,33 @@ const Game = (() => {
     sparks(x, y, '#ffcf4a', 10 * s, 600);
     for (let i = 0; i < 5 * s; i++) parts.push({ t: 'debris', x, y, vx: rnd(-300, 300), vy: rnd(-500, -150), a: rnd(0, 6), va: rnd(-12, 12), s: rnd(5, 11), life: 1.6, max: 1.6, c: '#5a6272' });
     ring(x, y, 'rgba(255,230,160,', 120 * s);
+  }
+  // 🔥 nyalaan api yang naik ke atas
+  function flames(x, y, n, s, up) {
+    s = s || 1; up = up || 120;
+    for (let i = 0; i < n; i++) parts.push({ t: 'fire', x: x + rnd(-12, 12) * s, y: y + rnd(-10, 10) * s, vx: rnd(-60, 60) * s, vy: -rnd(up, up + 220) * s, r: rnd(8, 18) * s, life: rnd(0.25, 0.55), max: 0.55 });
+  }
+  // penumbuk menyala semasa jurus api
+  const FIRE_FISTS = { bolaapi: 1, hentakapi: 1, tinjuapi: 1 };
+  function fistFire(f, n) {
+    const pts = Robot.points(f);
+    flames(pts.handF.x, pts.handF.y, n, 0.7 * f.size, 60);
+    if (Math.random() < 0.6) flames(pts.handB.x, pts.handB.y, 1, 0.6 * f.size, 60);
+  }
+  function drawFlameCol(x, base, w, h, a) {
+    if (h <= 2) return;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a == null ? 1 : a;
+    const layer = (ww, hh, c0, c1, ph) => {
+      const top = base - hh, sway = Math.sin(time * 18 + ph) * ww * 0.25;
+      const g = ctx.createLinearGradient(0, base, 0, top); g.addColorStop(0, c0); g.addColorStop(1, c1);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - ww, base);
+      ctx.quadraticCurveTo(x - ww * 1.1, base - hh * 0.5, x + sway, top);
+      ctx.quadraticCurveTo(x + ww * 1.1, base - hh * 0.5, x + ww, base); ctx.closePath(); ctx.fill();
+    };
+    layer(w, h, 'rgba(255,90,20,0.85)', 'rgba(255,40,0,0)', 0);
+    layer(w * 0.62, h * 0.8, 'rgba(255,190,40,0.9)', 'rgba(255,120,0,0)', 1.7);
+    layer(w * 0.3, h * 0.55, 'rgba(255,255,210,0.95)', 'rgba(255,230,120,0)', 3.1);
+    ctx.restore();
   }
   function floatText(x, y, text, c, size) { floats.push({ x, y, text: String(text), c, size: size || 26, life: 1, max: 1 }); }
   function showBanner(text, f) { banner = { text, c: f.isP ? '#ffe14d' : '#ff8a8a', life: 1.3, max: 1.3 }; }
@@ -783,6 +822,7 @@ const Game = (() => {
     if (o && MOVE_TICK[f.state]) MOVE_TICK[f.state](f, o, m, t, dt, ph);
     if (m.dashV && ph === 'act' && (m.multi || !f.hitDone)) { f.vx = f.facing * m.dashV; f.thrust = 1; }
     if (m.armorMove) f.armor = ph === 'act';
+    if (FIRE_FISTS[f.state] && Math.random() < 0.8) fistFire(f, ph === 'wind' ? 1 : 2);
     if (f.state === 'jet' && ph === 'act') { f.thrust = 1; if (Math.random() < 0.6) smoke(f.x - f.facing * 60, f.y - 200 * f.size, 1, '200,200,210', 0.8); }
     if ((f.state === 'meteor' || m.hold || m.dive) && f.z > 0 && f.stateT > m.wind + m.act - 0.02) f.stateT = m.wind + m.act - 0.02; // tunggu mendarat
     if (f.stateT >= m.wind + m.act + m.rec) setState(f, f.z > 0 ? 'jump' : 'idle');
@@ -797,6 +837,7 @@ const Game = (() => {
       arc(f, M.arc || (m.fx === 'kick' ? 'kick' : m.fx === 'slash' ? 'down' : 'kick'));
       Sfx.play(m.fx === 'slash' ? 'slash' : 'whoosh', 0.5);
       if (f.state === 'kilat') sparks(f.x + f.facing * 120 * f.size, f.y - 170 * f.size, '#9fe0ff', 5, 300);
+      if (f.state === 'tinjuapi') flames(f.x + f.facing * 135 * f.size, f.y - 190 * f.size, 5, 0.9, 160);
       if (f.state === 'blizzard') ice(f.x + f.facing * 90 * f.size, f.y - 120 * f.size, 3);
       const dx = (o.x - f.x) * f.facing, dz = o.z - f.z;
       if (dx > -30 && dx < m.range * f.size + (o.size - 1) * 45 && dz > -160 && dz < 290) {
@@ -953,6 +994,13 @@ const Game = (() => {
       const mp = f.vehicle ? mountPos(f, 'pod') : { x: f.x + f.facing * 150 * f.size, y: f.y - 100 * f.size };
       projs.push(Object.assign(base, { t: 'shell', x: mp.x, y: mp.y, vx: f.facing * 950, dmg: 12, drill: !!m.drill }));
       Sfx.play('kick'); smoke(mp.x, mp.y, 5, '200,200,200', 0.8); f.vx -= f.facing * 160; shake += 4; f.muzzle = 0.08; f.muzzleKey = 'pod';
+    }
+    else if (m.proj === 'fireball') {
+      projs.push(Object.assign(base, { t: 'ball', fire: true, x: hx + f.facing * 20, y: hy, vx: f.facing * 680, r: 24 * f.size, c: '#ff7a1a', dmg: 9 }));
+      flames(hx, hy, 8, 0.9); Sfx.play('shoot');
+    } else if (m.proj === 'firequake') {
+      projs.push({ t: 'shock', fire: true, x: f.x + f.facing * 70 * f.size, dir: f.facing, owner: f, tgt: o, hit: false, life: 0.6, dmg: 10, launch: 560, small: true, name: m.name });
+      shake += 10; flames(f.x + f.facing * 90 * f.size, GROUND - 10, 16, 1.3, 220); Sfx.play('boom');
     }
     else if (m.proj === 'quake') {
       projs.push({ t: 'shock', x: f.x + f.facing * 70 * f.size, dir: f.facing, owner: f, tgt: o, hit: false, life: 0.55, dmg: 10, launch: 520, small: true, name: m.name });
@@ -1163,6 +1211,26 @@ const Game = (() => {
       } else f.magBeam = false;
       return;
     }
+    if (id === 'api') {
+      dark = Math.max(dark, 0.45);
+      if (f.phaseA === 'wind') { if (Math.random() < 0.9) fistFire(f, 2); return; }
+      if (f.phaseA === 'act') {
+        const want = Math.min(3, Math.floor(at / 0.3) + 1);
+        while (f.pwCount < want) {
+          f.pwCount++;
+          const last = f.pwCount === 3;
+          projs.push({ t: 'firecol', x: clamp(o.x + o.vx * 0.15, LEFT + 40, RIGHT - 40), delay: 0.3, owner: f, tgt: o, fired: false, life: 0.6, max: 0.6, dmg: last ? 10 : 6, launch: last ? 820 : 520, name: last ? 'TIANG API!' : null });
+          Sfx.play('whoosh');
+        }
+        if (at >= 1.0 && !f.hitDone) {
+          f.hitDone = true;
+          const pts = Robot.points(f);
+          projs.push({ t: 'ball', fire: true, x: pts.handF.x + f.facing * 20, y: pts.handF.y, vx: f.facing * 760, r: 36 * f.size, c: '#ff5a1a', dmg: 8, push: 380, stun: 0.5, owner: f, tgt: o, life: 1.6, name: 'BOLA API GERGASI!' });
+          flames(pts.handF.x, pts.handF.y, 16, 1.4); Sfx.play('boom');
+        } else if (!f.hitDone) fistFire(f, 2);
+      }
+      return;
+    }
     if (id === 'cakera') {
       if (f.phaseA === 'act' && f.pwCount === 0) {
         f.pwCount = 1;
@@ -1350,6 +1418,7 @@ const Game = (() => {
       } else if (p.t === 'ball' || p.t === 'wave' || p.t === 'shard') {
         p.x += p.vx * dt; p.life -= dt;
         if (Math.random() < 0.8) parts.push({ t: 'spark', x: p.x - Math.sign(p.vx) * 10, y: p.y + rnd(-6, 6), vx: -p.vx * 0.2, vy: rnd(-40, 40), life: 0.25, max: 0.3, c: p.c, w: 3 });
+        if (p.fire) flames(p.x - Math.sign(p.vx) * p.r * 0.5, p.y, 2, p.r / 22, 40);
         const tg = p.tgt;
         if (tg.state !== 'ko' && Math.abs(p.x - tg.x) < 50 * tg.size && p.y > bodyTop(tg) && p.y < tg.y + 5) {
           const r = applyHit(p.owner, tg, { dmg: p.dmg, push: p.push || 220, stun: p.stun || 0.45, blockMul: 0.2, freeze: p.freeze, shake: 6, x: p.x, y: p.y, sfx: p.t === 'shard' ? 'shatter' : 'boom', stop: 0.05, en: 4, name: p.name });
@@ -1366,6 +1435,21 @@ const Game = (() => {
           boom(ex, ey, 0.8); Sfx.play('boom', 0.8); shake += 6; p.life = 0;
           if (hitBody || (Math.abs(tg.x - ex) < 95 * tg.size && tg.z < 60)) applyHit(p.owner, tg, { dmg: p.dmg, push: 160, launch: 450, blockMul: 0.25, shake: 8, x: ex, y: ey, sfx: 'boom', stop: 0.06, en: 4, name: p.name });
         }
+      } else if (p.t === 'firecol') {
+        if (!p.fired) {
+          p.delay -= dt;
+          if (Math.random() < 0.6) flames(p.x + rnd(-40, 40), GROUND - 4, 1, 0.5, 40);
+          if (p.delay <= 0) {
+            p.fired = true; Sfx.play('boom', 0.8); shake += 7;
+            flames(p.x, GROUND - 20, 18, 1.4, 320);
+            const tg = p.tgt;
+            if (tg.state !== 'ko' && Math.abs(tg.x - p.x) < 85 * tg.size && tg.z < 160) applyHit(p.owner, tg, { dmg: p.dmg, push: 60, launch: p.launch || 700, blockMul: 0.4, shake: 9, x: tg.x, y: GROUND - 120, sfx: 'boom', stop: 0.07, en: 4, name: p.name });
+          }
+        } else {
+          p.life -= dt;
+          const u = Math.max(0, p.life / p.max);
+          for (let i = 0; i < 2; i++) flames(p.x + rnd(-26, 26), GROUND - rnd(0, 240) * u, 1, 1.1, 220);
+        }
       } else if (p.t === 'spike') {
         if (!p.fired) {
           p.delay -= dt;
@@ -1378,7 +1462,8 @@ const Game = (() => {
         } else p.life -= dt;
       } else if (p.t === 'shock') {
         p.x += p.dir * 820 * dt; p.life -= dt;
-        if (Math.random() < (p.small ? 0.5 : 0.9)) parts.push({ t: 'debris', x: p.x + rnd(-20, 20), y: GROUND - 4, vx: rnd(-80, 80) + p.dir * 120, vy: rnd(-650, -300), a: rnd(0, 6), va: rnd(-12, 12), s: rnd(6, 14), life: 1, max: 1, c: '#7a6a58' });
+        if (p.fire) flames(p.x + rnd(-20, 20), GROUND - 8, 3, 1.2, 260);
+        else if (Math.random() < (p.small ? 0.5 : 0.9)) parts.push({ t: 'debris', x: p.x + rnd(-20, 20), y: GROUND - 4, vx: rnd(-80, 80) + p.dir * 120, vy: rnd(-650, -300), a: rnd(0, 6), va: rnd(-12, 12), s: rnd(6, 14), life: 1, max: 1, c: '#7a6a58' });
         if (Math.random() < 0.7) dust(p.x, GROUND, 2, 0.8);
         shake = Math.max(shake, 5);
         const tg = p.tgt;
@@ -1426,6 +1511,7 @@ const Game = (() => {
     magnet: { nama: 'MEDAN MAGNET', ikon: '🧲', col: '#7fb8ff', desc: 'Magnet raksasa tarik besi buruk ke musuh, tarik musuh, kemudian TOLAK!' },
     cakera: { nama: 'GERGAJI RAKSASA', ikon: '⚙️', col: '#ffb347', desc: 'Gergaji gergasi mengisar musuh, membesar & meletup' },
     gerhana: { nama: 'GERHANA PENUH', ikon: '🌑', col: '#ff1744', desc: 'Gerhana di langit, 10 bayang robot menyerang, kemudian sinar gerhana' },
+    api: { nama: 'TINJU BERAPI MAKSIMUM', ikon: '🔥', col: '#ff7a1a', desc: 'Penumbuk menyala, 10 tumbukan api, uppercut, kemudian HENTAKAN API gergasi dari langit!' },
     duper: { nama: 'SERANGAN 1000 PENDEKAR', ikon: '🌟', col: '#ffe066', desc: '1000 pendekar mini pelangi menyerbu musuh, kemudian Tumbukan SUPER DUPER!' },
   };
   const SUP_NAMA = { gerhana: 'Gerhana Penuh', duper: 'Serangan 1000 Pendekar' };
@@ -1920,6 +2006,79 @@ const Game = (() => {
         }
         S.pose = 'tolakA';
         if (tt > 2.3) superEnd();
+      }
+    },
+
+    // 🔥 TINJU BERAPI MAKSIMUM: penumbuk menyala, 10 tumbukan api, uppercut api, kemudian hentakan api dari langit
+    api(S, tt, dt) {
+      const f = S.f, o = S.o;
+      if (!S.init) { S.init = 1; S.F = f.facing; S.cols = []; S.big = 0; }
+      const F = S.F;
+      dark = 1.2;
+      S.fist = Math.min(1, tt / 0.45);
+      for (const c of S.cols) { c.life -= dt; if (c.life > 0 && Math.random() < 0.8) flames(c.x + rnd(-30, 30), GROUND - rnd(0, 300) * Math.min(1, c.life / 0.6), 1, 1.2, 240); }
+      S.cols = S.cols.filter(c => c.life > 0);
+      if (tt < 0.5) {
+        S.pose = 'superW';
+        if (S.stage === 0) { S.stage = 1; Sfx.play('charge'); floatText(f.x, f.y - 290 * f.size, 'KAWAL API!', '#ff7a1a', 44); }
+        if (Math.random() < 0.9) flames(f.x + rnd(-110, 110) * f.size, GROUND - 6, 2, 1.1, 200);
+        fistFire(f, 3);
+      } else if (tt < 0.72) {
+        S.pose = 'jetA'; f.thrust = 1;
+        const tx = clamp(o.x - F * 165 * o.size, LEFT + 30, RIGHT - 30);
+        f.x += (tx - f.x) * Math.min(1, dt * 14);
+        flames(f.x - F * 60 * f.size, f.y - 150 * f.size, 2, 1, 80);
+      } else if (tt < 1.72) {
+        const want = Math.min(10, Math.floor((tt - 0.72) / 0.095) + 1);
+        while (S.n1 < want) {
+          S.n1++;
+          S.pose = S.n1 % 2 ? 'jabA' : 'crossA';
+          const hx = o.x - F * 30 * o.size, hy = o.y - rnd(150, 240) * o.size;
+          superHit(S, 0.035, { push: 20, stun: 0.5, sfx: S.n1 % 3 ? 'punch' : 'kick', shake: 6, x: hx, y: hy });
+          if (!superSeq) return;
+          flames(hx, hy, 9, 1.1, 160); sparks(hx, hy, '#ffcf4a', 6, 380);
+        }
+        const tx = clamp(o.x - F * 160 * o.size, LEFT + 30, RIGHT - 30);
+        f.x += (tx - f.x) * Math.min(1, dt * 10);
+        fistFire(f, 2);
+      } else if (tt < 1.95) {
+        if (S.stage === 1) {
+          S.stage = 2; S.pose = 'upperA';
+          superHit(S, 0.1, { push: 0, sfx: 'kick', shake: 12, stop: 0.06 });
+          if (!superSeq) return;
+          S.hold = true; S.hx = o.x; S.h0 = Math.max(20, o.z); S.hz = S.h0;
+          flames(o.x, o.y - 120 * o.size, 20, 1.5, 300); Sfx.play('whoosh');
+          floatText(o.x, o.y - 330 * o.size, 'UPPERCUT API!', '#ffb000', 34);
+        }
+        const u = (tt - 1.72) / 0.23;
+        S.hz = S.h0 + (165 - S.h0) * (1 - (1 - u) * (1 - u)); S.hrot = -F * u * 0.5;
+        f.z = Math.sin(u * Math.PI) * 50;
+      } else if (tt < 2.4) {
+        if (S.stage === 2) { S.stage = 3; Sfx.play('charge'); }
+        S.pose = 'crossW';
+        const u = (tt - 1.95) / 0.45, e = 1 - (1 - u) * (1 - u);
+        f.z = 70 * e;
+        f.x += (clamp(S.hx - F * 175 * f.size, LEFT + 30, RIGHT - 30) - f.x) * Math.min(1, dt * 8);
+        S.hz = 165 + Math.sin(u * Math.PI) * 18;
+        S.big = e;
+        fistFire(f, 3);
+      } else {
+        if (S.stage === 3) {
+          S.stage = 4; releaseFoe(S, o);
+          floatText(S.hx, GROUND - 330, 'HENTAKAN API!', '#ff5a1a', 50);
+          superFinal(S, 0.55, { slam: true, push: 120 });
+          if (!superSeq) return;
+          Sfx.play('superDive');
+        }
+        S.pose = 'hammerA';
+        f.z = Math.max(0, f.z - 900 * dt);
+        if (f.z === 0 && S.stage === 4) {
+          S.stage = 5; shake += 30; flash = Math.max(flash, 0.7); Sfx.play('explode');
+          for (let i = -3; i <= 3; i++) S.cols.push({ x: clamp(o.x + i * 120, LEFT, RIGHT), life: 0.9 + Math.abs(i) * 0.06, max: 1 });
+          ring(f.x, GROUND, 'rgba(255,140,40,', 420); flames(f.x, GROUND - 10, 30, 2, 300);
+        }
+        S.big = Math.max(0, S.big - dt * 1.6);
+        if (tt > 3.55) superEnd();
       }
     },
 
@@ -2685,6 +2844,17 @@ const Game = (() => {
           const x = p.x - p.dir * i * 34, hgt = (60 - i * 13) * (0.8 + Math.sin(time * 40 + i) * 0.2);
           ctx.beginPath(); ctx.moveTo(x - 14, GROUND); ctx.lineTo(x + p.dir * 4, GROUND - hgt); ctx.lineTo(x + 14, GROUND); ctx.closePath(); ctx.fill(); ctx.stroke();
         }
+      } else if (p.t === 'firecol') {
+        if (!p.fired) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(255,140,40,${0.5 + 0.5 * Math.sin(time * 40)})`; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.ellipse(p.x, GROUND + 2, 70, 13, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,100,20,.25)'; ctx.fill();
+          ctx.restore();
+        } else {
+          const u = clamp(p.life / p.max, 0, 1), grow = u > 0.8 ? (1 - u) / 0.2 : u < 0.3 ? u / 0.3 : 1;
+          drawFlameCol(p.x, GROUND + 6, 48, 300 * grow, 1);
+        }
       } else if (p.t === 'strike') {
         if (!p.fired) {
           const u = 1 - clamp(p.delay / 0.38, 0, 1);
@@ -3131,8 +3301,43 @@ const Game = (() => {
     ctx.restore();
   }
 
+  // bola api bercahaya (penumbuk menyala)
+  function drawFireOrb(x, y, r) {
+    if (!(r > 2)) return;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const R = r * (1 + Math.sin(time * 30) * 0.06);
+    const g = ctx.createRadialGradient(x, y, R * 0.1, x, y, R);
+    g.addColorStop(0, 'rgba(255,255,220,0.95)'); g.addColorStop(0.35, 'rgba(255,200,60,0.85)'); g.addColorStop(0.7, 'rgba(255,90,20,0.5)'); g.addColorStop(1, 'rgba(255,40,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,120,20,0.5)';
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + (i - 2) * 0.45 + Math.sin(time * 14 + i) * 0.15, L = R * (1.15 + 0.35 * Math.sin(time * 20 + i * 2));
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a - 0.35) * R * 0.6, y + Math.sin(a - 0.35) * R * 0.6);
+      ctx.quadraticCurveTo(x + Math.cos(a) * L * 1.25, y + Math.sin(a) * L * 1.25, x + Math.cos(a + 0.35) * R * 0.6, y + Math.sin(a + 0.35) * R * 0.6); ctx.fill();
+    }
+    ctx.restore();
+  }
   function drawSuperExtras(S, f, o) {
     const tt = S.t - 0.9;
+    if (S.type === 'api') {
+      const pts = Robot.points(f), k = S.fist || 0, big = S.big || 0;
+      if (big > 0.05) {
+        // penumbuk api gergasi
+        const R = 80 * big * f.size, h = pts.handF;
+        ctx.save(); ctx.translate(h.x, h.y + R * 0.25);
+        ctx.fillStyle = f.d.main; ctx.strokeStyle = '#141a2c'; ctx.lineWidth = 5;
+        const w = R * 1.4, hh = R * 1.15, r = R * 0.35, x0 = -w / 2, y0 = -hh / 2;
+        ctx.beginPath(); ctx.moveTo(x0 + r, y0); ctx.lineTo(x0 + w - r, y0); ctx.quadraticCurveTo(x0 + w, y0, x0 + w, y0 + r); ctx.lineTo(x0 + w, y0 + hh - r); ctx.quadraticCurveTo(x0 + w, y0 + hh, x0 + w - r, y0 + hh);
+        ctx.lineTo(x0 + r, y0 + hh); ctx.quadraticCurveTo(x0, y0 + hh, x0, y0 + hh - r); ctx.lineTo(x0, y0 + r); ctx.quadraticCurveTo(x0, y0, x0 + r, y0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.lineWidth = 4;
+        for (let i = 1; i < 4; i++) { const x = x0 + (w * i) / 4; ctx.beginPath(); ctx.moveTo(x, y0 + hh * 0.35); ctx.lineTo(x, y0 + hh); ctx.stroke(); }
+        ctx.restore();
+        drawFireOrb(h.x, h.y + R * 0.25, R * 1.45);
+      }
+      drawFireOrb(pts.handF.x, pts.handF.y, 30 * k * f.size);
+      drawFireOrb(pts.handB.x, pts.handB.y, 22 * k * f.size);
+      for (const c of S.cols || []) drawFlameCol(c.x, GROUND + 6, 52, 330 * clamp(Math.min(c.life / 0.25, (c.max - c.life) / 0.12 + 0.2), 0, 1), 1);
+    }
     if (S.type === 'tornado' && S.tw > 0) {
       for (const q of S.p) if (q.k === 'orb') {
         const fr = q.h / 520, r = tornadoW(fr) * q.rr * S.tw;
