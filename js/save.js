@@ -17,6 +17,8 @@ const Save = (() => {
       chars: ['perkasa'],
       custom: null,      // robot ciptaan sendiri (Bengkel Bina Robot)
       custom2: null,     // robot ciptaan kedua (Robot Pemain 2)
+      stars: {},         // bintang ⭐ terbaik setiap peringkat peta (1–30)
+      chests: {},        // peti harta dunia yang sudah dibuka
       cores: 0,
       glove: false,
       rehat: { elapsed: 0, pending: false },

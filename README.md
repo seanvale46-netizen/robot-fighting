@@ -182,6 +182,9 @@ Tekan **Ibu Bapa** di menu dan jawab soalan sifir (untuk menghalang kanak-kanak 
 
 - 🗺️ **Peta Pengembaraan**: tekan ▶ MAIN untuk buka peta. 6 dunia × 5 peringkat = 30 peringkat, dan setiap dunia ada 👑 BOS di hujungnya:
   🏙️ Bandar Robot (bos Gergasi Batu) → 🌙 Kota Malam (bos Raja Gerhana) → 🏜️ Gurun Pasir (bos Maharaja Pasir) → 🌊 Dasar Laut (bos Raksasa Laut) → 🌋 Gunung Berapi (bos Naga Lahar) → 🚀 Angkasa Lepas (bos akhir Maharaja Omega).
+  ⭐ **Bintang**: menang = ⭐, nyawa tinggal 40% = ⭐⭐, nyawa tinggal 70% = ⭐⭐⭐. Bintang terbaik setiap peringkat ditunjuk di peta.
+  🎁 **Peti harta**: selepas kalahkan bos dunia, tekan 🎁 BUKA! di peta untuk syiling (300 + 150 setiap dunia).
+  🤫 **Robot rahsia**: kumpul 30 ⭐ untuk buka 🌠 KESATRIA BINTANG (pedang petir, SUPER Pedang Halilintar).
   Setiap dunia ada latar belakang sendiri (piramid & kaktus, rumpai laut & ikan & buih, gunung berapi & lahar, planet & permukaan bulan). Tekan mana-mana peringkat yang sudah terbuka untuk lawan semula. Kalahkan bos untuk +150 🪙 dan buka dunia seterusnya.
 - 30 musuh asli (robot & raksasa), setiap satu dengan rupa, kelajuan, kekuatan dan kuasa khas berbeza. 12 musuh baharu untuk peringkat 19–30: Maharaja Pasir, Ketam Besi, Sotong Neon, Penyu Perisai, Raksasa Laut, Salamander Api, Badak Lahar, Naga Lahar, Angkasawan X, Batu Meteor, Makhluk Zorg dan Pengawal Bintang. Ramai musuh boleh bertukar jadi kenderaan. Selepas peringkat 30, pusingan baharu bermula dan musuh lebih kuat.
 - 6 kombo (uppercut, backflip, hentakan meteor dan lain-lain) dengan lambungan ke udara, perisai, elakan dengan kesan bayang, dan 6 kuasa khas.

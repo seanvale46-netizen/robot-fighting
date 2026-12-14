@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Robo Perkasa — Pertarungan Robot Gergasi</title>
-  <link rel="stylesheet" href="css/style.css?v=23">
+  <link rel="stylesheet" href="css/style.css?v=24">
 </head>
 <body>
   <div id="app">
@@ -67,9 +67,10 @@
       <div class="map-panel">
         <div class="garage-head">
           <h2>🗺️ PETA PENGEMBARAAN</h2>
-          <span class="map-head-r"><span class="pill coins">🪙 <b class="coin-val">0</b></span><button id="map-menu" class="btn gray small">🏠</button></span>
+          <span class="map-head-r"><span id="map-stars" class="pill">⭐ 0</span><span class="pill coins">🪙 <b class="coin-val">0</b></span><button id="map-menu" class="btn gray small">🏠</button></span>
         </div>
         <div id="map-worlds" class="map-worlds"></div>
+        <div id="chest-pop" class="chest-pop hidden"><div class="chest-in"><div id="chest-box" class="chest-box">🎁</div><div id="chest-msg" class="chest-msg"></div><button id="chest-ok" class="btn primary hidden">✔ Hebat!</button></div></div>
         <div class="row">
           <button id="map-go" class="btn primary">▶ LAWAN <small id="map-level">Peringkat 1</small></button>
         </div>
@@ -81,6 +82,7 @@
       <div class="card result-card">
         <h2 id="res-title">MENANG!</h2>
         <p id="res-msg"></p>
+        <div id="res-stars" class="res-stars"></div>
         <div id="res-coins" class="reward">+0 🪙</div>
         <div class="row">
           <button id="res-next" class="btn primary">▶ Seterusnya</button>
@@ -280,12 +282,12 @@
   </div>
 
 
-  <script src="js/audio.js?v=23"></script>
-  <script src="js/save.js?v=23"></script>
-  <script src="js/questions.js?v=23"></script>
-  <script src="js/robot.js?v=23"></script>
-  <script src="js/game.js?v=23"></script>
-  <script src="js/rehat.js?v=23"></script>
-  <script src="js/main.js?v=23"></script>
+  <script src="js/audio.js?v=24"></script>
+  <script src="js/save.js?v=24"></script>
+  <script src="js/questions.js?v=24"></script>
+  <script src="js/robot.js?v=24"></script>
+  <script src="js/game.js?v=24"></script>
+  <script src="js/rehat.js?v=24"></script>
+  <script src="js/main.js?v=24"></script>
 </body>
 </html>

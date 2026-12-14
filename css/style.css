@@ -475,3 +475,20 @@ button:disabled { cursor: default; }
 .map-node small { font-size: .5em; font-weight: 800; max-width: 8em; text-align: center; line-height: 1.05; text-shadow: 0 1px 2px #000; }
 .map-node .st { font-size: .55em; letter-spacing: -.1em; min-height: 1em; }
 @keyframes mapPulse { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,210,63,.8); } 50% { transform: scale(1.12); box-shadow: 0 0 0 .5em rgba(255,210,63,0); } }
+
+.map-world { position: relative; }
+.map-chest { position: absolute; top: .35em; right: .35em; font-size: .8em; font-weight: 900; padding: .25em .5em; border-radius: .8em; background: #ffd23f; color: #3a2a00;
+  box-shadow: 0 .2em 0 rgba(0,0,0,.35); animation: mapPulse 1s ease-in-out infinite; z-index: 2; }
+.map-chest.got { background: rgba(255,255,255,.18); color: #fff; animation: none; }
+.chest-pop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.6); z-index: 20; }
+.chest-in { background: #1a2140; border: .2em solid #ffd23f; border-radius: 1.2em; padding: 1em 2em; text-align: center; display: flex; flex-direction: column; gap: .5em; align-items: center; }
+.chest-box { font-size: 5em; line-height: 1.1; }
+.chest-box.shake { animation: chestShake .12s linear infinite; }
+.chest-box.pop { animation: chestPop .5s ease-out; }
+.chest-msg { font-size: 1.1em; font-weight: 900; color: #ffe066; min-height: 1.3em; }
+@keyframes chestShake { 0% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } 100% { transform: rotate(-8deg); } }
+@keyframes chestPop { 0% { transform: scale(.3); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.res-stars { font-size: 2.2em; letter-spacing: .05em; line-height: 1.1; }
+.res-stars .off { filter: grayscale(1) brightness(.5); }
+.res-stars small { display: block; font-size: .35em; color: #ffe066; font-weight: 900; letter-spacing: 0; }
+.char-card.secret { --m: #2a2a3e !important; --a: #7c4dff !important; }

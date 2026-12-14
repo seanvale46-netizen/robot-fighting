@@ -339,6 +339,11 @@ const Game = (() => {
       power: 'semua', sup: 'duper', size: 1.18, veh: 'tank', superMult: 1.4,
       d: { main: '#ffc61a', metal: '#6a2cd6', accent: '#ff2fd2', glow: '#ffffff', head: 'pendekar', bulk: 1.25, sword: true, jet: true, spikes: true },
       stat: { hp: 1.4, dmg: 1.3, spd: 1.15, en: 1.3 }, fp: 'ANY', fk: 'ANY', sig: 'ANY' },
+    // 🤫 ROBOT RAHSIA: terbuka bila kumpul cukup bintang ⭐ di Peta Pengembaraan
+    { id: 'bintang', nama: 'KESATRIA BINTANG', ikon: '🌠', jenis: 'ROBOT RAHSIA! Kesatria angkasa berpedang petir, laju & kuat', harga: 0, secret: 30,
+      power: 'petir', sup: 'pedangkilat', size: 1.1, veh: 'jet', superMult: 1.2,
+      d: { main: '#f5f7ff', metal: '#ffd23f', accent: '#7c4dff', glow: '#7df9ff', head: 'mahkota', bulk: 1.15, sword: true, jet: true },
+      stat: { hp: 1.15, dmg: 1.15, spd: 1.12 }, fp: 'teleport', fk: 'shadow', sig: 'kilat' },
   ];
   // dua robot ciptaan: 'custom' (Robot Syahmi) dan 'custom2' (Robot Pemain 2)
   const CUSTOM_IDS = ['custom', 'custom2'];
@@ -2466,7 +2471,7 @@ const Game = (() => {
         S.init = 1; S.F = f.facing;
         S.ex = clamp((f.x + o.x) / 2, 220, W - 220); S.ey = 140;
         const poses = ['jetA', 'flykickA', 'crossA'];
-        S.g = CHARS.filter(c => c.power !== 'semua').map((c, i) => ({
+        S.g = CHARS.filter(c => c.power !== 'semua' && !c.secret).map((c, i) => ({
           d: Object.assign({}, c.d), ikon: c.ikon, t0: 0.65 + i * 0.13, dir: i % 2 ? -1 : 1, hit: false, started: false,
           pose: Object.assign({}, BASE, POSE[poses[i % 3]]), lift: i % 3 === 1 ? 60 : 0
         }));
@@ -4039,7 +4044,7 @@ const Game = (() => {
     charInfo(id) {
       const c = charById(id);
       if (c.power === 'semua') {
-        const others = CHARS.filter(x => x.power !== 'semua'), names = slot => others.map(x => MOVES[x[slot]].name.replace(/!$/, '').toLowerCase()).join(', ');
+        const others = CHARS.filter(x => x.power !== 'semua' && !x.secret), names = slot => others.map(x => MOVES[x[slot]].name.replace(/!$/, '').toLowerCase()).join(', ');
         const vh = VEHICLES[c.veh] || VEHICLES.car;
         return Object.assign({}, c, {
           vehName: vh.nama, vehIkon: vh.ikon, vehGun: vh.n1, vehWeapon: vh.n2,

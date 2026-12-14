@@ -55,6 +55,15 @@
     refreshInfo();
   }
   let pickLevel = null; // peringkat dipilih dari peta
+  const starKey = L => ((L - 1) % 30) + 1;
+  const totalStars = () => Object.values(Save.d.stars || {}).reduce((a, b) => a + (b || 0), 0);
+  const SECRETS = () => Game.CHARS.filter(c => c.secret);
+  function checkSecret() {
+    for (const c of SECRETS()) if (totalStars() >= c.secret && !Save.d.chars.includes(c.id)) {
+      Save.d.chars.push(c.id); Save.save(); Sfx.play('buy');
+      setTimeout(() => toast(`🤫 ROBOT RAHSIA terbuka: ${c.ikon} ${c.nama}! Pilih dia di ▶ MAIN.`), 400);
+    }
+  }
   function refreshInfo() {
     document.querySelectorAll('.coin-val').forEach(e => e.textContent = Save.d.coins);
     const li = Game.levelInfo(Save.d.level);
@@ -93,13 +102,20 @@
       $('res-title').className = 'win';
       const li = Game.levelInfo(r.level), nx = Game.levelInfo(r.level + 1);
       if (li.boss) coins += 150;
+      const st = 1 + (r.hpPct >= 0.4 ? 1 : 0) + (r.hpPct >= 0.7 ? 1 : 0), key = starKey(r.level), prev = (Save.d.stars || {})[key] || 0;
+      Save.d.stars = Save.d.stars || {}; Save.d.stars[key] = Math.max(prev, st);
+      $('res-stars').innerHTML = [0, 1, 2].map(i => `<span class="${i < st ? '' : 'off'}">⭐</span>`).join('') +
+        `<small>${st > prev ? (prev ? 'Rekod bintang baharu! ' : '') : ''}${st < 3 ? 'Menang dengan nyawa lebih banyak untuk ⭐⭐⭐' : 'SEMPURNA! ⭐⭐⭐'}</small>`;
+      $('res-stars').classList.remove('hidden');
       $('res-msg').innerHTML = `Kamu kalahkan <b>${r.enemy}</b>!` + (perfect ? '<br>⭐ Bonus hebat: nyawa masih banyak! (+50)' : '') +
         (li.final ? '<br>🏆 TAHNIAH! Kamu tamatkan SEMUA 6 dunia! Pusingan seterusnya lebih kuat!' :
-          li.boss ? `<br>👑 BOS ${li.wd.ikon} ${li.wd.nama} kalah! (+150) Dunia baharu terbuka: <b>${nx.wd.ikon} ${nx.wd.nama}</b>!` : '');
+          li.boss ? `<br>👑 BOS ${li.wd.ikon} ${li.wd.nama} kalah! (+150) Dunia baharu terbuka: <b>${nx.wd.ikon} ${nx.wd.nama}</b>!` : '') +
+        (li.boss && !(Save.d.chests || {})[li.world] ? '<br>🎁 <b>Peti harta</b> menunggu di 🗺️ Peta!' : '');
       $('res-next').textContent = '▶ Peringkat ' + (r.level + 1);
     } else {
       coins = 25;
       Save.d.stats.losses++;
+      $('res-stars').classList.add('hidden');
       $('res-title').textContent = '💥 ALAMAK, KALAH!';
       $('res-title').className = 'lose';
       $('res-msg').innerHTML = `<b>${r.enemy}</b> terlalu kuat kali ini.<br>Jangan putus asa! Naik taraf robot di 🔧 Garaj, atau belajar 📚 untuk dapat lebih syiling.`;
@@ -107,6 +123,7 @@
     }
     Save.d.coins += coins;
     Save.save();
+    if (r.win) checkSecret();
     $('res-coins').textContent = `+${coins} 🪙`;
     show('scr-result');
     Sfx.play('coin');
@@ -223,7 +240,21 @@
 
   // ───────────── Peta Pengembaraan ─────────────
   const NODE_POS = [[22, 86], [74, 70], [26, 52], [74, 35], [48, 13]];
+  function openChest(wi) {
+    if ((Save.d.chests || {})[wi]) return;
+    const reward = 300 + wi * 150, w = Game.WORLDS[wi];
+    Save.d.chests = Save.d.chests || {}; Save.d.chests[wi] = true; Save.d.coins += reward; Save.save();
+    const box = $('chest-box'), msg = $('chest-msg'), ok = $('chest-ok');
+    box.textContent = '🎁'; box.className = 'chest-box shake'; msg.textContent = `Peti harta ${w.ikon} ${w.nama}...`; ok.classList.add('hidden');
+    $('chest-pop').classList.remove('hidden'); Sfx.play('charge');
+    setTimeout(() => {
+      box.textContent = '💰'; box.className = 'chest-box pop'; msg.textContent = `+${reward} 🪙 SYILING!`; ok.classList.remove('hidden');
+      Sfx.play('coin'); Sfx.play('buy'); refreshInfo();
+    }, 900);
+  }
   function openMap() {
+    checkSecret();
+    $('chest-pop').classList.add('hidden');
     Game.showMenu();
     buildMap();
     show('scr-map');
@@ -243,11 +274,16 @@
         const L = first + i, li = Game.levelInfo(L), lock = L > max, done = L < max, now = L === cur;
         const [x, y] = NODE_POS[i];
         h += `<button class="map-node${li.boss ? ' boss' : ''}${lock ? ' lock' : ''}${done ? ' done' : ''}${now && !lock ? ' now' : ''}" data-lv="${L}" style="left:${x}%;top:${y}%">` +
-          `<b>${lock ? '🔒' : li.boss ? '👑' : L}</b><small>${li.boss ? 'BOS ' : ''}${li.m.nama}</small></button>`;
+          `<b>${lock ? '🔒' : li.boss ? '👑' : L}</b><span class="st">${'⭐'.repeat((Save.d.stars || {})[L] || 0)}</span><small>${li.boss ? 'BOS ' : ''}${li.m.nama}</small></button>`;
       }
-      h += '</div></div>';
+      h += '</div>';
+      if (first + 4 < max) h += (Save.d.chests || {})[wi] ? '<span class="map-chest got">✔ 🎁</span>' : `<button class="map-chest" data-w="${wi}">🎁 BUKA!</button>`;
+      h += '</div>';
     });
     box.innerHTML = h;
+    box.querySelectorAll('button.map-chest').forEach(b => b.addEventListener('click', () => openChest(+b.dataset.w)));
+    const sec = SECRETS().find(c => !Save.d.chars.includes(c.id));
+    $('map-stars').textContent = `⭐ ${totalStars()}` + (sec ? ` • 🤫 ${Math.min(totalStars(), sec.secret)}/${sec.secret}` : '');
     box.querySelectorAll('.map-node').forEach(b => b.addEventListener('click', () => {
       const L = +b.dataset.lv;
       if (L > Math.max(Save.d.maxLevel, Save.d.level)) { Sfx.play('wrong'); toast('🔒 Kalahkan peringkat sebelumnya dulu!'); return; }
@@ -296,6 +332,14 @@
     for (const c of Game.CHARS) {
       if (c.unlockLevel && !buildCardDone) { buildCardDone = true; addBuildCard(); }
       const own = Save.d.chars.includes(c.id);
+      if (c.secret && !own) {
+        const b = document.createElement('button');
+        b.className = 'char-card lock secret';
+        b.innerHTML = `<span class="cc-sw">🤫</span><span><b>ROBOT RAHSIA ???</b><small>🔒 Kumpul ${c.secret} ⭐ (${Math.min(totalStars(), c.secret)}/${c.secret})</small></span>`;
+        b.addEventListener('click', () => { Sfx.play('wrong'); toast(`🤫 Robot rahsia! Kumpul ${c.secret} ⭐ di 🗺️ Peta untuk buka. Kamu ada ${totalStars()} ⭐`); });
+        grid.appendChild(b);
+        continue;
+      }
       const b = document.createElement('button');
       b.className = 'char-card' + (c.id === viewChar ? ' view' : '') + (c.id === Save.d.char ? ' mine' : '') + (own ? '' : ' lock') + (c.unlockLevel ? ' boss' : '');
       b.style.setProperty('--m', c.d.main); b.style.setProperty('--a', c.d.accent);
@@ -326,7 +370,8 @@
     refreshInfo();
   }
   function selectAction() {
-    const ci = Game.charInfo(viewChar);
+    const ci = Game.charInfo(viewChar), sc = Game.CHARS.find(c => c.id === viewChar);
+    if (sc && sc.secret && !Save.d.chars.includes(viewChar)) { Sfx.play('wrong'); return; }
     if (!Save.d.chars.includes(viewChar)) {
       if (Save.d.coins < ci.harga) { Sfx.play('wrong'); toast('Syiling tidak cukup! Main atau belajar 📚 untuk dapat lebih 🪙'); return; }
       Save.d.coins -= ci.harga; Save.d.chars.push(viewChar); Sfx.play('buy');
@@ -338,7 +383,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 23;
+  const APP_V = 24;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -369,6 +414,7 @@
   const SUP_LIST = (() => {
     const seen = new Set(), out = [];
     for (const c of Game.CHARS) {
+      if (c.secret) continue;
       const t = c.sup || (c.power === 'semua' ? 'gerhana' : c.power);
       if (seen.has(t) || !Game.SUPERS[t]) continue;
       seen.add(t); const i = Game.charInfo(c.id);
@@ -603,6 +649,7 @@
   on('btn-play', () => { Sfx.play('click'); openMap(); });
   on('map-go', () => { Sfx.play('click'); pickLevel = null; openSelect(); });
   on('map-menu', () => { Sfx.play('click'); goMenu(); });
+  on('chest-ok', () => { Sfx.play('click'); $('chest-pop').classList.add('hidden'); buildMap(); });
   on('res-map', () => { Sfx.play('click'); openMap(); });
   on('gar-char', () => { Sfx.play('click'); openSelect(); });
   on('sel-action', () => selectAction());
