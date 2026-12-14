@@ -1,6 +1,6 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body {
-  width: 100%; height: 100%; overflow: hidden;
+  width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none;
   background: #070a14;
   font-family: "Arial Rounded MT Bold", "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
   color: #fff;
@@ -12,10 +12,12 @@ body { display: flex; align-items: center; justify-content: center; }
 #app {
   position: relative; overflow: hidden;
   width: 960px; height: 540px; font-size: 16px;
-  touch-action: none;
+  touch-action: manipulation;
   box-shadow: 0 0 40px rgba(0,0,0,.6);
 }
-#cv { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#cv { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
+#touch, #touch * { touch-action: none; }
+.select-panel, .garage-panel, .bd-opts, .char-info, .card, .tab-body { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
 .hidden { display: none !important; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
@@ -399,14 +401,17 @@ body.portrait #rotate { display: flex; }
 /* Bengkel Bina Robot */
 #scr-build { justify-content: flex-end; }
 .build-panel { gap: .4em; }
+.bd-head h2 { font-size: 1.35em; white-space: nowrap; }
+.bd-acts { display: flex; gap: .4em; align-items: center; }
+.bd-acts .btn.green { font-size: 1.05em; padding: .45em 1em; }
 .bd-name { display: flex; gap: .4em; align-items: center; }
-.bd-name > span { font-size: 1.2em; }
-.bd-name input {
-  flex: 1; min-width: 0; font: inherit; font-weight: 900; font-size: 1.05em; letter-spacing: .04em; text-transform: uppercase;
-  padding: .3em .6em; border-radius: .6em; border: .12em solid rgba(255,255,255,.25); background: rgba(0,0,0,.35); color: #ffe066;
+.bd-namebox {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: .4em; text-align: left; overflow: hidden;
+  padding: .35em .6em; border-radius: .6em; border: .12em solid rgba(255,255,255,.25); background: rgba(0,0,0,.35);
 }
-.bd-name input:focus { outline: none; border-color: #ffd23f; }
-.bd-tabs .tab { font-size: .8em; padding: .5em .2em; }
+.bd-namebox b { color: #ffe066; font-size: 1.05em; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bd-namebox span { margin-left: auto; font-size: .72em; opacity: .8; white-space: nowrap; }
+.bd-tabs .tab { font-size: .85em; padding: .6em .2em; min-height: 2.5em; }
 .bd-opts { flex: 1; min-height: 0; overflow: auto; background: rgba(255,255,255,.05); border-radius: 0 0 .8em .8em; padding: .5em; display: flex; flex-direction: column; gap: .45em; }
 .bd-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .35em; }
 .bd-grid.c4 { grid-template-columns: repeat(4, 1fr); }
@@ -432,6 +437,10 @@ body.portrait #rotate { display: flex; }
 .bd-moves { font-size: .75em; opacity: .9; line-height: 1.4; }
 .bd-moves b { color: #ffe066; }
 .char-card.build { border: .15em dashed rgba(125,249,255,.6); }
+/* butang bawah sentiasa kelihatan: kandungan panjang diskrol di dalam kotak */
+#scr-select .char-info { flex: 1 1 auto; min-height: 3em; overflow: auto; }
+#scr-select .select-panel .row { flex: none; margin-top: 0; }
+.garage-panel .tab-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
 .char-card.build.view { border-style: solid; border-color: #7df9ff; }
 
 #touch .pad-left .tc.tf { width: 4.6em; height: 4.6em; left: .8em; bottom: 9.6em; background: rgba(255,170,40,.45); }

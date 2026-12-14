@@ -26,7 +26,7 @@ Tiada pemasangan diperlukan: game ini hanya HTML + JavaScript (tiada pelayan, ti
 | Serangan SUPER ⭐ (bila bar emas penuh) | `B` | ⭐ SUPER |
 | Jeda | `P` / `Esc` | ⏸ |
 
-Di telefon, pusingkan peranti ke kedudukan **melintang**.
+Di telefon, pusingkan peranti ke kedudukan **melintang**. Senarai yang panjang (contohnya maklumat robot) boleh ditatal dengan jari.
 Bunyi: game ada kesan bunyi dan muzik latar (butang 🔊 dan 🎵 di menu). Di iPhone, bunyi tetap keluar walaupun suis senyap dihidupkan; pastikan volum dikuatkan.
 
 ### 🤖 Pilih robot
@@ -62,7 +62,7 @@ Cipta robot sendiri! Tekan **🛠️ Bina Robot** di menu utama, atau kad **🛠
 | 🔄 Kenderaan | Kereta Sport, Jet, Kereta Kebal, Trak, Motosikal, Gerudi atau Helikopter (dengan senjatanya) |
 | ⚡ Kuasa | Kuasa ⚡ dan SUPER ⭐ mana-mana robot yang kamu sudah ada (beli robot lain untuk buka kuasanya; Raja Gerhana atau Super Takkan 1000 Pendekar buka semua). Jurus khas ikut kuasa yang dipilih. |
 
-Beri nama robot (atau tekan **🎲 Nama**), tekan **🎲 Rawak** untuk robot rawak, kemudian **✔ Simpan Robot**. Robot ciptaan terus dipilih untuk bertarung. Tekan **🛠️ Ubah** di skrin Pilih Robot untuk mengubahnya bila-bila masa. Cat dari Garaj tidak menukar warna robot ciptaan (warnanya dipilih di bengkel).
+Tekan kotak nama **✏️ Tukar nama** untuk menaip nama (atau tekan **🎲 Nama**), tekan **🎲 Rawak** untuk robot rawak, kemudian butang hijau **✔ SIMPAN** di bahagian atas kanan. Robot ciptaan terus dipilih untuk bertarung. Tekan **🛠️ Ubah** di skrin Pilih Robot untuk mengubahnya bila-bila masa. Cat dari Garaj tidak menukar warna robot ciptaan (warnanya dipilih di bengkel).
 
 ### 🔄 Tukar bentuk jadi kenderaan
 

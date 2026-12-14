@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Robo Perkasa — Pertarungan Robot Gergasi</title>
-  <link rel="stylesheet" href="css/style.css?v=14">
+  <link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body>
   <div id="app">
@@ -131,13 +131,16 @@
     <!-- BENGKEL BINA ROBOT -->
     <section id="scr-build" class="screen">
       <div class="select-panel build-panel">
-        <div class="garage-head">
-          <h2>🛠️ BENGKEL BINA ROBOT</h2>
-          <button id="bd-rand" class="btn purple small">🎲 Rawak</button>
+        <div class="garage-head bd-head">
+          <h2>🛠️ BINA ROBOT</h2>
+          <div class="bd-acts">
+            <button id="bd-rand" class="btn purple small">🎲 Rawak</button>
+            <button id="bd-save" class="btn green">✔ SIMPAN</button>
+            <button id="bd-back" class="btn gray small" aria-label="Kembali">◀</button>
+          </div>
         </div>
         <div class="bd-name">
-          <span>📛</span>
-          <input id="bd-nama" type="text" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Nama robot">
+          <button id="bd-nama" class="bd-namebox" aria-label="Tukar nama robot">📛 <b id="bd-nama-txt">ROBOT SAYA</b> <span>✏️ Tukar nama</span></button>
           <button id="bd-nama-r" class="btn gray small">🎲 Nama</button>
         </div>
         <div class="tabs bd-tabs" id="bd-tabs">
@@ -148,10 +151,6 @@
           <button class="tab" data-tab="power">⚡ Kuasa</button>
         </div>
         <div id="bd-opts" class="bd-opts"></div>
-        <div class="row">
-          <button id="bd-save" class="btn green">✔ Simpan Robot</button>
-          <button id="bd-back" class="btn gray">◀ Kembali</button>
-        </div>
       </div>
     </section>
 
@@ -266,12 +265,12 @@
     <p>Sila pusingkan telefon ke kedudukan melintang untuk bermain.</p>
   </div>
 
-  <script src="js/audio.js?v=14"></script>
-  <script src="js/save.js?v=14"></script>
-  <script src="js/questions.js?v=14"></script>
-  <script src="js/robot.js?v=14"></script>
-  <script src="js/game.js?v=14"></script>
-  <script src="js/rehat.js?v=14"></script>
-  <script src="js/main.js?v=14"></script>
+  <script src="js/audio.js?v=15"></script>
+  <script src="js/save.js?v=15"></script>
+  <script src="js/questions.js?v=15"></script>
+  <script src="js/robot.js?v=15"></script>
+  <script src="js/game.js?v=15"></script>
+  <script src="js/rehat.js?v=15"></script>
+  <script src="js/main.js?v=15"></script>
 </body>
 </html>

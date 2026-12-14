@@ -12,15 +12,26 @@
   Rehat.bind();
 
   // ───────────── Saiz skrin ─────────────
+  const safeProbe = document.createElement('div');
+  safeProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+    'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  document.body.appendChild(safeProbe);
+  function safeInsets() {
+    const cs = getComputedStyle(safeProbe), n = v => parseFloat(v) || 0;
+    return { t: n(cs.paddingTop), r: n(cs.paddingRight), b: n(cs.paddingBottom), l: n(cs.paddingLeft) };
+  }
   function layout() {
-    const vw = window.innerWidth, vh = window.innerHeight;
+    const si = safeInsets();
+    document.body.style.padding = `${si.t}px ${si.r}px ${si.b}px ${si.l}px`;
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    const vw = window.innerWidth - si.l - si.r, vh = window.innerHeight - si.t - si.b;
     let w = vw, h = vw * 9 / 16;
     if (h > vh) { h = vh; w = vh * 16 / 9; }
     w = Math.floor(w); h = Math.floor(h);
     app.style.width = w + 'px'; app.style.height = h + 'px';
     app.style.fontSize = (w / 960 * 16) + 'px';
     Game.resize(w, h, Math.min(2, window.devicePixelRatio || 1));
-    document.body.classList.toggle('portrait', vh > vw && isTouch());
+    document.body.classList.toggle('portrait', window.innerHeight > window.innerWidth && isTouch());
   }
   window.addEventListener('resize', layout);
   window.addEventListener('orientationchange', () => setTimeout(layout, 200));
@@ -279,7 +290,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 14;
+  const APP_V = 15;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
       if (!j || !(j.v > APP_V)) return;
@@ -304,7 +315,7 @@
     draft = Object.assign(clone(B.def), Save.d.custom ? clone(Save.d.custom) : {});
     if (!powerOpen(draft.power)) draft.power = 'laser';
     bdTab = 'head';
-    $('bd-nama').value = draft.nama;
+    showName();
     Game.previewCustom(draft, false);
     renderBuild();
     show('scr-build');
@@ -364,21 +375,28 @@
     Game.previewCustom(draft, bdTab === 'veh', false);
     renderBuild();
   }));
-  $('bd-nama').addEventListener('input', e => { draft.nama = e.target.value.toUpperCase().slice(0, 12); });
-  $('bd-nama-r').addEventListener('click', () => { draft.nama = randName(); $('bd-nama').value = draft.nama; Sfx.play('click'); });
+  const cleanName = v => String(v || '').toUpperCase().replace(/[<>&"]/g, '').trim().slice(0, 12);
+  function showName() { $('bd-nama-txt').textContent = draft.nama; }
+  $('bd-nama').addEventListener('click', () => {
+    Sfx.play('click');
+    const v = window.prompt('Nama robot kamu (maksimum 12 huruf):', draft.nama);
+    if (v != null && cleanName(v)) { draft.nama = cleanName(v); showName(); }
+    if (window.scrollY) window.scrollTo(0, 0);
+  });
+  $('bd-nama-r').addEventListener('click', () => { draft.nama = randName(); showName(); Sfx.play('click'); });
   $('bd-rand').addEventListener('click', () => {
     const open = Game.POWER_IDS.filter(powerOpen);
     draft.head = rpick(B.heads)[0]; draft.body = rpick(Object.keys(B.bodies));
     for (const k of ['main', 'metal', 'accent', 'glow']) draft[k] = rpick(B.colors[k]);
     draft.gear = {}; for (const [g] of B.gear) if (Math.random() < 0.3) draft.gear[g] = true;
     draft.veh = rpick(Object.keys(Game.VEHICLES)); draft.power = rpick(open);
-    draft.nama = randName(); $('bd-nama').value = draft.nama;
+    draft.nama = randName(); showName();
     Sfx.play('transform');
     Game.previewCustom(draft, bdTab === 'veh', true);
     renderBuild();
   });
   $('bd-save').addEventListener('click', () => {
-    draft.nama = ($('bd-nama').value || '').toUpperCase().replace(/[<>&"]/g, '').trim().slice(0, 12) || 'ROBOT SAYA';
+    draft.nama = cleanName(draft.nama) || 'ROBOT SAYA';
     draft.built = true;
     Save.d.custom = clone(draft);
     if (!Save.d.chars.includes('custom')) Save.d.chars.push('custom');
