@@ -17,7 +17,7 @@ body { display: flex; align-items: center; justify-content: center; }
 }
 #cv { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
 #touch, #touch * { touch-action: none; }
-.select-panel, .garage-panel, .bd-opts, .char-info, .card, .tab-body { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-x pan-y; }
+.select-panel, .garage-panel, .bd-opts, .char-info, .card, .tab-body, .map-worlds { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-x pan-y; }
 .hidden { display: none !important; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
@@ -452,3 +452,26 @@ button:disabled { cursor: default; }
 .char-card .cc-sw { width: 1.8em; height: 1.8em; font-size: 1em; }
 
 .ver-tag { font-size: .7em; opacity: .6; font-weight: 700; }
+
+/* ───────── Peta Pengembaraan ───────── */
+.map-panel { width: 100%; height: 100%; padding: .7em 1.2em; background: rgba(8,12,28,.9); display: flex; flex-direction: column; gap: .5em; }
+.map-head-r { display: flex; gap: .5em; align-items: center; }
+.map-worlds { flex: 1; min-height: 0; display: flex; gap: .7em; overflow-x: auto; overflow-y: hidden; padding-bottom: .3em; scroll-snap-type: x proximity; }
+.map-world { flex: 0 0 16em; min-height: 0; border-radius: 1em; padding: .5em .6em; display: flex; flex-direction: column; scroll-snap-align: start;
+  background: linear-gradient(180deg, var(--c), rgba(10,14,30,.85)); border: .15em solid rgba(255,255,255,.18); }
+.map-world.lock { filter: grayscale(.85) brightness(.6); }
+.map-world h3 { font-size: .95em; text-align: center; line-height: 1.15; }
+.map-world h3 small { display: block; font-size: .7em; opacity: .85; font-weight: 700; }
+.map-path { flex: 1; position: relative; min-height: 12em; }
+.map-path svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: .1em; }
+.map-node b { width: 2.6em; height: 2.6em; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1em;
+  background: #2f7de1; border: .18em solid #fff; box-shadow: 0 .2em 0 rgba(0,0,0,.35); }
+.map-node.boss b { width: 3.4em; height: 3.4em; font-size: 1.25em; background: #c62828; border-color: #ffd23f; }
+.map-node.done b { background: #3fa34d; }
+.map-node.boss.done b { background: #8e2bd6; }
+.map-node.lock b { background: #4a5263; border-color: #8a93a3; }
+.map-node.now b { animation: mapPulse 1s ease-in-out infinite; border-color: #ffd23f; }
+.map-node small { font-size: .5em; font-weight: 800; max-width: 8em; text-align: center; line-height: 1.05; text-shadow: 0 1px 2px #000; }
+.map-node .st { font-size: .55em; letter-spacing: -.1em; min-height: 1em; }
+@keyframes mapPulse { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,210,63,.8); } 50% { transform: scale(1.12); box-shadow: 0 0 0 .5em rgba(255,210,63,0); } }

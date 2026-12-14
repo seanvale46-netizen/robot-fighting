@@ -9,6 +9,11 @@ const Game = (() => {
     { sky: ['#ff6a5a', '#ffc27a'], far: '#c0708a', mid: '#6e3b6e', win: '#ffd98a', winOff: '#4e2a52', lit: 0.45, road: '#3a2f3d', curb: '#a37b7b', cloud: 'rgba(255,214,190,.75)', house: '#5b3557', roof: '#2e1a30', sun: { x: 760, y: 330, r: 70, c: '#ffe08a' } },
     { sky: ['#070b26', '#283070'], far: '#1d2457', mid: '#141a3d', win: '#ffe27a', winOff: '#1d2550', lit: 0.55, road: '#23263a', curb: '#4c5272', cloud: 'rgba(120,130,190,.3)', house: '#1b2148', roof: '#0e1230', stars: true, moon: { x: 790, y: 105, r: 34 } },
     { sky: ['#2c3340', '#6a7386'], far: '#4a5263', mid: '#30363f', win: '#cfe3ff', winOff: '#3a414c', lit: 0.3, road: '#2a2e36', curb: '#5b636f', cloud: 'rgba(60,66,80,.85)', house: '#3b424d', roof: '#22262d', rain: true },
+    // dunia pengembaraan
+    { kind: 'gurun', sky: ['#f59e4c', '#fde7b5'], far: '#e3ad6f', mid: '#c98b4f', road: '#d9a15b', curb: '#c48a4a', cloud: 'rgba(255,240,210,.6)', sun: { x: 780, y: 110, r: 52, c: '#fff3b0' } },
+    { kind: 'laut', sky: ['#36c2e0', '#08345c'], far: '#0e4f73', mid: '#13698f', road: '#c9b27a', curb: '#a8925e', cloud: 'rgba(0,0,0,0)', bubbles: true, noHeli: true },
+    { kind: 'gunung', sky: ['#1e0606', '#a8321b'], far: '#3a1a14', mid: '#24100c', road: '#2b211e', curb: '#4a2e24', cloud: 'rgba(60,30,25,.7)', embers: true, noHeli: true },
+    { kind: 'angkasa', sky: ['#04020d', '#1d1145'], far: '#2a2550', mid: '#3a3560', road: '#7d8194', curb: '#9da1b3', cloud: 'rgba(0,0,0,0)', stars: true, noHeli: true },
   ];
 
   const GRAV = 2600;
@@ -267,6 +272,19 @@ const Game = (() => {
     { nama: 'BAYANG HITAM', power: 'pedang', veh: 'bike', d: { main: '#1b1d29', metal: '#3c4152', accent: '#7c4dff', glow: '#b388ff', head: 'pendekar', bulk: 0.95, sword: true }, spd: 1.3, hp: 0.95 },
     { nama: 'DINO BESI', power: 'gempa', veh: 'tank', d: { main: '#5c8a2e', metal: '#3d4a2a', accent: '#ffcf33', glow: '#ff7b00', head: 'raksasa', spikes: true, tail: true, claws: true, horns: true, bulk: 1.25 }, spd: 0.95, size: 1.18, hp: 1.3 },
     { nama: 'KAPTEN KILAT', power: 'petir', veh: 'heli', d: { main: '#ffd400', metal: '#1f2a44', accent: '#00b4ff', glow: '#7fd4ff', head: 'kilat', bulk: 1.05, jet: true }, spd: 1.2, hp: 1.1 },
+    // ── musuh baharu pengembaraan (peringkat 19–30) ──
+    { nama: 'MAHARAJA PASIR', power: 'tornado', veh: 'truck', d: { main: '#d9a441', metal: '#7a5a2a', accent: '#2a7de1', glow: '#ffe066', head: 'mahkota', bulk: 1.25, spikes: true, claws: true }, spd: 1.0, size: 1.15, hp: 1.3 },
+    { nama: 'KETAM BESI', power: 'cakera', veh: 'drill', d: { main: '#e2532d', metal: '#7a2a1a', accent: '#ffd166', glow: '#ffef9f', head: 'raksasa', claws: true, spikes: true, bulk: 1.2 }, spd: 0.9, size: 1.05, hp: 1.15 },
+    { nama: 'SOTONG NEON', power: 'ais', veh: 'heli', d: { main: '#b14fd6', metal: '#3b1f52', accent: '#5ff6ff', glow: '#ff4df0', head: 'mono', tail: true, bulk: 0.95 }, spd: 1.25, hp: 1.0 },
+    { nama: 'PENYU PERISAI', power: 'gempa', veh: 'tank', d: { main: '#3f8f4f', metal: '#6b4f2a', accent: '#ffd23f', glow: '#7dff6b', head: 'kotak', bulk: 1.35, spikes: true }, spd: 0.8, size: 1.1, hp: 1.4 },
+    { nama: 'RAKSASA LAUT', power: 'tornado', veh: 'jet', d: { main: '#1f6f8b', metal: '#0d3b4f', accent: '#9fe0ff', glow: '#5ff6ff', head: 'jerung', spikes: true, tail: true, claws: true, horns: true, bulk: 1.3 }, spd: 1.05, size: 1.2, hp: 1.4 },
+    { nama: 'SALAMANDER API', power: 'api', veh: 'bike', d: { main: '#ff6a1a', metal: '#5a1e0e', accent: '#ffd000', glow: '#ffe066', head: 'raksasa', tail: true, claws: true, bulk: 1.0 }, spd: 1.25, hp: 1.05 },
+    { nama: 'BADAK LAHAR', power: 'gempa', veh: 'truck', d: { main: '#4a2a22', metal: '#2a1612', accent: '#ff5a1a', glow: '#ff9f1c', head: 'gorila', horns: true, spikes: true, bulk: 1.35, gauntlet: true }, spd: 0.9, size: 1.15, hp: 1.35 },
+    { nama: 'NAGA LAHAR', power: 'api', veh: 'jet', d: { main: '#8a1c0e', metal: '#2e0c06', accent: '#ffb000', glow: '#ff7a1a', head: 'raksasa', spikes: true, tail: true, claws: true, horns: true, jet: true, bulk: 1.25 }, spd: 1.1, size: 1.22, hp: 1.3 },
+    { nama: 'ANGKASAWAN X', power: 'laser', veh: 'jet', d: { main: '#f2f4f8', metal: '#9aa5b8', accent: '#ff7a1a', glow: '#5ff6ff', head: 'visor', jet: true, bulk: 1.0 }, spd: 1.2, hp: 1.1 },
+    { nama: 'BATU METEOR', power: 'roket', veh: 'drill', d: { main: '#5a4a6a', metal: '#2a2236', accent: '#ff5a36', glow: '#ffb35f', head: 'mono', spikes: true, bulk: 1.3 }, spd: 0.95, size: 1.12, hp: 1.35 },
+    { nama: 'MAKHLUK ZORG', power: 'magnet', veh: 'heli', d: { main: '#7dff6b', metal: '#2b5a2a', accent: '#b388ff', glow: '#d4ff3a', head: 'antena', claws: true, tail: true, bulk: 1.05 }, spd: 1.2, hp: 1.15 },
+    { nama: 'PENGAWAL BINTANG', power: 'pedang', veh: 'bike', d: { main: '#2a2f6a', metal: '#c9d6ff', accent: '#ffd700', glow: '#7df9ff', head: 'pendekar', sword: true, jet: true, bulk: 1.1 }, spd: 1.25, size: 1.08, hp: 1.25 },
     { nama: 'MAHARAJA OMEGA', power: 'rawak', veh: 'jet', d: { main: '#ececf2', metal: '#b8a24a', accent: '#ffd700', glow: '#ff2ad4', head: 'mahkota', bulk: 1.3, spikes: true, jet: true }, spd: 1.1, size: 1.25, hp: 1.45 },
   ];
 
@@ -386,6 +404,29 @@ const Game = (() => {
   CHARS.forEach(c => { if (!c.veh) c.veh = CHAR_VEH[c.id] || 'car'; });
   const MUSUH_VEH = { 'BESI BURUK': 'truck', 'TAUFAN': 'jet', 'GERGASI BATU': 'drill', 'LEBAH NEON': 'heli', 'KOMANDER ZIRKON': 'tank', 'RAJA GERHANA': 'jet' };
   MUSUH.forEach(m => { if (!m.veh && MUSUH_VEH[m.nama]) m.veh = MUSUH_VEH[m.nama]; });
+  // ── PENGEMBARAAN: 6 dunia × 5 peringkat, BOS di hujung setiap dunia ──
+  const WORLDS = [
+    { id: 'bandar', nama: 'Bandar Robot', ikon: '🏙️', col: '#3d8fe0', themes: [0, 0, 1, 1, 3] },
+    { id: 'malam', nama: 'Kota Malam', ikon: '🌙', col: '#3a3f8f', themes: [2, 2, 2, 2, 2] },
+    { id: 'gurun', nama: 'Gurun Pasir', ikon: '🏜️', col: '#d9913f', themes: [4, 4, 4, 4, 4] },
+    { id: 'laut', nama: 'Dasar Laut', ikon: '🌊', col: '#1789b0', themes: [5, 5, 5, 5, 5] },
+    { id: 'gunung', nama: 'Gunung Berapi', ikon: '🌋', col: '#c0392b', themes: [6, 6, 6, 6, 6] },
+    { id: 'angkasa', nama: 'Angkasa Lepas', ikon: '🚀', col: '#6a4dd6', themes: [7, 7, 7, 7, 7] },
+  ];
+  const LEVEL_MUSUH = [
+    'BESI BURUK', 'KALA HIJAU', 'TAUFAN', 'LEBAH NEON', 'GERGASI BATU',
+    'NAGA MERAH', 'RATU AIS', 'HANTU MALAM', 'KOMANDER ZIRKON', 'RAJA GERHANA',
+    'KALA JENGKING', 'GORILA BESI', 'HELANG MERAH', 'DINO BESI', 'MAHARAJA PASIR',
+    'JERUNG LAUT', 'KETAM BESI', 'SOTONG NEON', 'PENYU PERISAI', 'RAKSASA LAUT',
+    'SALAMANDER API', 'BAYANG HITAM', 'BADAK LAHAR', 'KAPTEN KILAT', 'NAGA LAHAR',
+    'ANGKASAWAN X', 'BATU METEOR', 'MAKHLUK ZORG', 'PENGAWAL BINTANG', 'MAHARAJA OMEGA',
+  ];
+  const LEVELS = LEVEL_MUSUH.length;
+  function levelInfo(L) {
+    const i = (Math.max(1, L) - 1) % LEVELS, w = Math.floor(i / 5), loop = Math.floor((Math.max(1, L) - 1) / LEVELS);
+    const m = MUSUH.find(x => x.nama === LEVEL_MUSUH[i]) || MUSUH[0];
+    return { world: w, wd: WORLDS[w], step: i % 5, boss: i % 5 === 4, loop, m, theme: WORLDS[w].themes[i % 5], final: i === LEVELS - 1 };
+  }
 
   let cv, ctx, k = 1, pw = W, ph = H;
   let scene = 'menu', phase = 'none', phaseT = 0;
@@ -435,16 +476,16 @@ const Game = (() => {
     return makeFighter({ name: c.nama, d: playerDesign(c.id), isP: true, x, facing: 1, size: c.size, hp: s.hp, dmg: s.dmg, def: s.def, spd: s.spd, en: s.en,
       power: gloveOn() ? 'kosmik' : c.power, fp: c.fp, fk: c.fk, sig: c.sig, char: c.id, veh: c.veh, supPower: c.sup || c.power, superMult: c.superMult });
   }
-  function enemyInfo(L) { return MUSUH[(L - 1) % MUSUH.length]; }
+  function enemyInfo(L) { return levelInfo(L).m; }
   function makeEnemy(L, x) {
-    const m = enemyInfo(L), loop = Math.floor((L - 1) / MUSUH.length);
-    const cm = m.power === 'rawak' ? pick(CHARS) : charByPower(m.power);
+    const li = levelInfo(L), m = li.m, loop = li.loop, boss = li.boss;
+    const cm = m.power === 'rawak' ? pick(CHARS.filter(c => !c.secret)) : charByPower(m.power);
     return makeFighter({
       fp: cm.fp, fk: cm.fk, sig: cm.sig, veh: m.veh,
-      name: m.nama, d: Object.assign({}, m.d), x, facing: -1, size: m.size || 1, power: m.power,
+      name: (boss ? '👑 ' : '') + m.nama, d: Object.assign({}, m.d), x, facing: -1, size: Math.min(1.38, (m.size || 1) * (boss ? 1.1 : 1)), power: m.power,
       superMult: L < 3 ? 0 : Math.min(0.9, 0.35 + L * 0.05),
-      hp: Math.round((100 + L * 18 + loop * 80) * (m.hp || 1)),
-      dmg: 0.6 + L * 0.06 + loop * 0.22, def: 1, spd: (m.spd || 1) * (0.85 + Math.min(L, 12) * 0.015), en: 1,
+      hp: Math.round(((li.loop ? 100 + 30 * 10 + 180 : L <= 18 ? 100 + L * 18 : 424 + (L - 18) * 10) + loop * 80) * (m.hp || 1) * (boss ? 1.25 : 1)),
+      dmg: (0.6 + Math.min(L, 30) * 0.05 + loop * 0.22) * (boss ? 1.08 : 1), def: 1, spd: (m.spd || 1) * (0.85 + Math.min(L, 12) * 0.015), en: 1,
       ai: {
         react: Math.max(0.28, 1.2 - L * 0.08 - loop * 0.1),
         aggr: Math.min(0.88, 0.36 + L * 0.045 + loop * 0.05),
@@ -469,12 +510,14 @@ const Game = (() => {
   // ───────────── Babak ─────────────
   function startLevel(L) {
     level = L; scene = 'fight'; phase = 'intro'; phaseT = 0; roundT = 90; beepIdx = -1;
-    theme = (L - 1) % THEMES.length;
+    theme = levelInfo(L).theme;
     tip = L === 1 ? TIPS[0] : L === 2 ? TIPS[1] : pick(TIPS);
     P = makePlayer(270); E = makeEnemy(L, 690);
     resetFx();
     resultSent = false; timeUp = false; winner = null; loser = null; resumeT = 0; paused = false;
     clearInput();
+    const li = levelInfo(L);
+    if (li.boss) tip = `${li.wd.ikon} BOS ${li.wd.nama.toUpperCase()}! Guna ⭐ SUPER bila bar emas penuh!`;
   }
   function showMenu() {
     scene = 'menu'; phase = 'none'; theme = 1;
@@ -492,7 +535,8 @@ const Game = (() => {
     for (let i = 0; i < 6; i++) clouds.push({ x: rnd(-100, W), y: rnd(50, 230), s: rnd(0.6, 1.4), v: rnd(5, 16) });
     drops = [];
     if (THEMES[theme].rain) for (let i = 0; i < 150; i++) drops.push({ x: rnd(0, W), y: rnd(0, H), v: rnd(700, 1000) });
-    heli = { x: rnd(-200, W), y: rnd(120, 210), v: rnd(28, 45) * (Math.random() < 0.5 ? 1 : -1) };
+    if (THEMES[theme].bubbles || THEMES[theme].embers) for (let i = 0; i < 45; i++) drops.push({ x: rnd(0, W), y: rnd(0, GROUND), v: rnd(30, 90), r: rnd(2, 6), ph: rnd(0, 6) });
+    heli = THEMES[theme].noHeli ? null : { x: rnd(-200, W), y: rnd(120, 210), v: rnd(28, 45) * (Math.random() < 0.5 ? 1 : -1) };
   }
 
   // ───────────── Input ─────────────
@@ -2732,7 +2776,9 @@ const Game = (() => {
   function updateAmbience(dt) {
     for (const c of clouds) { c.x += c.v * dt; if (c.x > W + 160) { c.x = -160; c.y = rnd(50, 230); } }
     if (heli) { heli.x += heli.v * dt; if (heli.x > W + 80 || heli.x < -80) { heli.v = -heli.v; heli.y = rnd(120, 210); } }
-    for (const d of drops) { d.y += d.v * dt; d.x -= d.v * 0.18 * dt; if (d.y > H) { d.y = rnd(-40, 0); d.x = rnd(0, W + 100); } }
+    if (THEMES[theme].bubbles || THEMES[theme].embers) {
+      for (const d of drops) { d.y -= d.v * dt; d.x += Math.sin(time * 2 + d.ph) * 12 * dt; if (d.y < -10) { d.y = GROUND + rnd(0, 20); d.x = rnd(0, W); } }
+    } else for (const d of drops) { d.y += d.v * dt; d.x -= d.v * 0.18 * dt; if (d.y > H) { d.y = rnd(-40, 0); d.x = rnd(0, W + 100); } }
     if (THEMES[theme].rain && scene !== 'garage') {
       nextBolt -= dt;
       if (nextBolt <= 0) { nextBolt = rnd(5, 10); bolt = 0.35; Sfx.play('thunder'); }
@@ -2783,6 +2829,7 @@ const Game = (() => {
       g.beginPath(); g.arc(T.moon.x, T.moon.y, T.moon.r, 0, Math.PI * 2); g.fillStyle = '#f3f1d8'; g.fill();
       for (const [dx, dy, rr2] of [[-10, -6, 6], [8, 10, 4], [10, -12, 3]]) { g.beginPath(); g.arc(T.moon.x + dx, T.moon.y + dy, rr2, 0, Math.PI * 2); g.fillStyle = '#dcd9bd'; g.fill(); }
     }
+    if (T.kind) { drawWorldBg(g, T, r); return c; }
     // latar jauh
     let x = -M;
     while (x < W + M) {
@@ -2827,6 +2874,93 @@ const Game = (() => {
     g.fillStyle = 'rgba(255,230,120,.6)';
     for (let lx = -M; lx < W + M; lx += 70) g.fillRect(lx, GROUND + 30, 36, 5);
     return c;
+  }
+  // latar dunia pengembaraan (gurun, laut, gunung berapi, angkasa)
+  function drawWorldBg(g, T, r) {
+    const hills = (col, base, amp, n, seed) => {
+      g.fillStyle = col; g.beginPath(); g.moveTo(-M, H + M);
+      for (let x = -M; x <= W + M; x += 12) g.lineTo(x, base - Math.abs(Math.sin(x / n + seed)) * amp - Math.sin(x / (n * 0.37) + seed * 2) * amp * 0.2);
+      g.lineTo(W + M, H + M); g.closePath(); g.fill();
+    };
+    const tri = (x, base, w, h, col, shade) => {
+      g.fillStyle = col; g.beginPath(); g.moveTo(x - w / 2, base); g.lineTo(x, base - h); g.lineTo(x + w / 2, base); g.closePath(); g.fill();
+      if (shade) { g.fillStyle = shade; g.beginPath(); g.moveTo(x, base - h); g.lineTo(x + w / 2, base); g.lineTo(x + w * 0.1, base); g.closePath(); g.fill(); }
+    };
+    if (T.kind === 'gurun') {
+      hills(T.far, GROUND - 90, 70, 140, 1.3);
+      for (const [px, w, h] of [[170, 230, 150], [330, 150, 95], [640, 260, 175], [800, 120, 75]]) tri(px + r() * 30, GROUND - 40, w, h, T.mid, 'rgba(0,0,0,.18)');
+      hills('#e9b97a', GROUND - 20, 26, 90, 0.4);
+      for (let i = 0; i < 7; i++) {
+        const x = r() * W, h = 26 + r() * 22, base = GROUND - 14;
+        g.fillStyle = '#3f8f4f'; g.fillRect(x - 4, base - h, 8, h);
+        g.fillRect(x - 13, base - h * 0.7, 9, 5); g.fillRect(x - 13, base - h * 0.7 - 10, 5, 12);
+        g.fillRect(x + 4, base - h * 0.5, 9, 5); g.fillRect(x + 8, base - h * 0.5 - 12, 5, 14);
+      }
+    } else if (T.kind === 'laut') {
+      g.save(); g.globalAlpha = 0.12; g.fillStyle = '#ffffff';
+      for (let i = 0; i < 6; i++) { const x = r() * W; g.beginPath(); g.moveTo(x, -M); g.lineTo(x + 40, -M); g.lineTo(x - 120, GROUND); g.lineTo(x - 190, GROUND); g.closePath(); g.fill(); }
+      g.restore();
+      hills(T.far, GROUND - 110, 90, 110, 2.1);
+      hills(T.mid, GROUND - 45, 45, 70, 0.7);
+      for (let i = 0; i < 16; i++) {
+        const x = r() * W, h = 40 + r() * 70, base = GROUND - 12;
+        g.strokeStyle = r() < 0.5 ? '#2fa35a' : '#1f7a45'; g.lineWidth = 5; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x, base); for (let y = 0; y <= h; y += 8) g.lineTo(x + Math.sin(y / 9 + i) * 6, base - y); g.stroke();
+      }
+      for (let i = 0; i < 6; i++) {
+        const x = r() * W, base = GROUND - 12, c = ['#ff6f91', '#ffb347', '#ff4df0'][i % 3];
+        g.strokeStyle = c; g.lineWidth = 4;
+        for (let b = -1; b <= 1; b++) { g.beginPath(); g.moveTo(x, base); g.quadraticCurveTo(x + b * 10, base - 18, x + b * 16, base - 30 - r() * 10); g.stroke(); }
+      }
+      for (let i = 0; i < 5; i++) {
+        const x = 60 + r() * (W - 120), y = 120 + r() * 200, s = 0.8 + r() * 0.6, c = ['#ffd23f', '#ff7a1a', '#5ff6ff'][i % 3], d = r() < 0.5 ? 1 : -1;
+        g.fillStyle = c; g.beginPath(); g.ellipse(x, y, 12 * s, 6 * s, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.moveTo(x - d * 10 * s, y); g.lineTo(x - d * 18 * s, y - 6 * s); g.lineTo(x - d * 18 * s, y + 6 * s); g.closePath(); g.fill();
+      }
+    } else if (T.kind === 'gunung') {
+      for (const [px, w, h] of [[230, 420, 260], [700, 380, 210]]) {
+        tri(px, GROUND - 30, w, h, T.far, 'rgba(0,0,0,.25)');
+        const top = GROUND - 30 - h;
+        const lg = g.createRadialGradient(px, top, 4, px, top, 90);
+        lg.addColorStop(0, 'rgba(255,200,60,.9)'); lg.addColorStop(1, 'rgba(255,80,20,0)');
+        g.fillStyle = lg; g.beginPath(); g.arc(px, top, 90, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#ff6a1a'; g.lineWidth = 5; g.lineCap = 'round';
+        for (const dir of [-1, 1]) { g.beginPath(); g.moveTo(px, top + 6); let x = px, y = top + 6; while (y < GROUND - 40) { x += dir * (6 + r() * 10); y += 14 + r() * 10; g.lineTo(x, y); } g.stroke(); }
+      }
+      hills(T.mid, GROUND - 30, 40, 60, 1.7);
+      for (let i = 0; i < 5; i++) {
+        const x = r() * W, w = 30 + r() * 40;
+        const lg = g.createRadialGradient(x, GROUND - 14, 2, x, GROUND - 14, w);
+        lg.addColorStop(0, 'rgba(255,170,40,.95)'); lg.addColorStop(1, 'rgba(255,60,0,0)');
+        g.fillStyle = lg; g.beginPath(); g.ellipse(x, GROUND - 14, w, 8, 0, 0, Math.PI * 2); g.fill();
+      }
+    } else if (T.kind === 'angkasa') {
+      for (const [x, y, rr, c] of [[220, 160, 120, 'rgba(124,77,255,.18)'], [700, 230, 150, 'rgba(255,77,240,.12)']]) {
+        const ng = g.createRadialGradient(x, y, 5, x, y, rr); ng.addColorStop(0, c); ng.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = ng; g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill();
+      }
+      const px = 760, py = 130, pr = 58;
+      const pg = g.createLinearGradient(px - pr, py - pr, px + pr, py + pr); pg.addColorStop(0, '#ffb35f'); pg.addColorStop(1, '#a0522d');
+      g.fillStyle = pg; g.beginPath(); g.arc(px, py, pr, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(255,230,180,.8)'; g.lineWidth = 6; g.beginPath(); g.ellipse(px, py, pr * 1.7, pr * 0.35, -0.3, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = '#5fa8ff'; g.beginPath(); g.arc(150, 90, 22, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#3fbf5f'; g.beginPath(); g.arc(144, 86, 9, 0, Math.PI * 2); g.arc(158, 98, 6, 0, Math.PI * 2); g.fill();
+      hills(T.far, GROUND - 40, 30, 120, 0.9);
+      for (let i = 0; i < 9; i++) { const x = r() * W, w = 10 + r() * 22; g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, GROUND - 22 + r() * 8, w, w * 0.3, 0, 0, Math.PI * 2); g.fill(); }
+    }
+    // tanah
+    g.fillStyle = T.curb; g.fillRect(-M, GROUND - 16, W + M * 2, 8);
+    g.fillStyle = T.road; g.fillRect(-M, GROUND - 8, W + M * 2, H - GROUND + 8 + M);
+    g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(-M, GROUND - 8, W + M * 2, 3);
+    if (T.kind === 'gunung') {
+      g.strokeStyle = 'rgba(255,110,30,.8)'; g.lineWidth = 3;
+      for (let i = 0; i < 8; i++) { let x = r() * W, y = GROUND + 6 + r() * 30; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += 10 + r() * 16; y += r() * 10 - 5; g.lineTo(x, y); } g.stroke(); }
+    } else if (T.kind === 'angkasa') {
+      for (let i = 0; i < 12; i++) { const x = r() * W, y = GROUND + 10 + r() * 40, w = 8 + r() * 18; g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(x, y, w, w * 0.3, 0, 0, Math.PI * 2); g.fill(); }
+    } else {
+      g.fillStyle = 'rgba(255,255,255,.12)';
+      for (let i = 0; i < 14; i++) { const x = r() * W, y = GROUND + 12 + r() * 40; g.fillRect(x, y, 26 + r() * 20, 2); }
+    }
   }
   function ensureBg() {
     const key = theme + ':' + pw;
@@ -3252,6 +3386,17 @@ const Game = (() => {
     }
     ctx.globalAlpha = 1;
   }
+  function drawFloaters() {
+    const T = THEMES[theme];
+    ctx.save();
+    if (T.embers) ctx.globalCompositeOperation = 'lighter';
+    for (const d of drops) {
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (T.embers ? 0.6 : 1), 0, Math.PI * 2);
+      if (T.bubbles) { ctx.strokeStyle = 'rgba(220,250,255,.55)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+      else { ctx.fillStyle = `rgba(255,${120 + Math.round(80 * Math.sin(time * 5 + d.ph))},30,${0.5 + 0.4 * Math.sin(time * 7 + d.ph)})`; ctx.fill(); }
+    }
+    ctx.restore();
+  }
   function drawRain() {
     ctx.strokeStyle = 'rgba(200,220,255,.35)'; ctx.lineWidth = 1.5;
     ctx.beginPath();
@@ -3347,7 +3492,7 @@ const Game = (() => {
     if (phase === 'intro' || (phase === 'fight' && phaseT < 4.1)) {
       if (phaseT < 1.5) {
         const u = Math.min(1, phaseT / 0.3);
-        outlinedText('PERINGKAT ' + level, W / 2 + (1 - u) * -400, 210, 64, '#ffd23f');
+        outlinedText((levelInfo(level).boss ? '👑 BOS • ' : '') + 'PERINGKAT ' + level, W / 2 + (1 - u) * -400, 210, 64, '#ffd23f', 'center', null, 900);
         outlinedText(P.name + '  VS  ' + E.name, W / 2 + (1 - u) * 400, 275, 30, '#ffffff', 'center', null, 900);
         if (tip) outlinedText('💡 Tip: ' + tip, W / 2, 330, 22, '#7df9ff');
       } else if (phaseT < 3.3) {
@@ -3860,6 +4005,7 @@ const Game = (() => {
     drawProjs();
     drawParts();
     if (THEMES[theme].rain) drawRain();
+    if (THEMES[theme].bubbles || THEMES[theme].embers) drawFloaters();
     drawFloats();
     ctx.restore();
     if (scene === 'fight' && P && E) { drawHUD(); drawBanner(); }
@@ -3880,7 +4026,7 @@ const Game = (() => {
 
   return {
     init, resize, update, render, startLevel, showMenu, showGarage, refreshLook, key, clearInput,
-    enemyInfo, SKINS, MUSUH, POWERS, POWER_IDS, COMBOS, CHARS, MOVES, CORES, VEHICLES, playerStats, cb, BUILD, SUPERS,
+    enemyInfo, levelInfo, WORLDS, LEVELS, SKINS, MUSUH, POWERS, POWER_IDS, COMBOS, CHARS, MOVES, CORES, VEHICLES, playerStats, cb, BUILD, SUPERS,
     powerOwner: pw => CHARS.find(c => c.power === pw) || CHARS[0],
     // pratonton robot ciptaan di bengkel (draf belum disimpan)
     previewCustom(draft, vehMode, fx, id = 'custom') {

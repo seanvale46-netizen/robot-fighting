@@ -180,7 +180,10 @@ Tekan **Ibu Bapa** di menu dan jawab soalan sifir (untuk menghalang kanak-kanak 
 
 ## 🎮 Ciri-ciri game
 
-- 18 musuh asli (robot & raksasa), setiap satu dengan rupa, kelajuan, kekuatan dan kuasa khas berbeza. Peringkat 11–18: Kala Jengking, Gorila Besi, Jerung Laut, Helang Merah, Bayang Hitam, Dino Besi, Kapten Kilat dan bos Maharaja Omega. Ramai musuh boleh bertukar jadi kenderaan. Selepas peringkat 18 musuh terus menjadi lebih kuat.
+- 🗺️ **Peta Pengembaraan**: tekan ▶ MAIN untuk buka peta. 6 dunia × 5 peringkat = 30 peringkat, dan setiap dunia ada 👑 BOS di hujungnya:
+  🏙️ Bandar Robot (bos Gergasi Batu) → 🌙 Kota Malam (bos Raja Gerhana) → 🏜️ Gurun Pasir (bos Maharaja Pasir) → 🌊 Dasar Laut (bos Raksasa Laut) → 🌋 Gunung Berapi (bos Naga Lahar) → 🚀 Angkasa Lepas (bos akhir Maharaja Omega).
+  Setiap dunia ada latar belakang sendiri (piramid & kaktus, rumpai laut & ikan & buih, gunung berapi & lahar, planet & permukaan bulan). Tekan mana-mana peringkat yang sudah terbuka untuk lawan semula. Kalahkan bos untuk +150 🪙 dan buka dunia seterusnya.
+- 30 musuh asli (robot & raksasa), setiap satu dengan rupa, kelajuan, kekuatan dan kuasa khas berbeza. 12 musuh baharu untuk peringkat 19–30: Maharaja Pasir, Ketam Besi, Sotong Neon, Penyu Perisai, Raksasa Laut, Salamander Api, Badak Lahar, Naga Lahar, Angkasawan X, Batu Meteor, Makhluk Zorg dan Pengawal Bintang. Ramai musuh boleh bertukar jadi kenderaan. Selepas peringkat 30, pusingan baharu bermula dan musuh lebih kuat.
 - 6 kombo (uppercut, backflip, hentakan meteor dan lain-lain) dengan lambungan ke udara, perisai, elakan dengan kesan bayang, dan 6 kuasa khas.
 - Latar bandar siang, petang, malam dan ribut.
 - 11 robot boleh dipilih, setiap satu dengan jurus dan bentuk kenderaan sendiri; garaj untuk naik taraf (Kuasa Tumbukan, Perisai Besi, Enjin Pendorong, Teras Tenaga) dan 6 warna cat.

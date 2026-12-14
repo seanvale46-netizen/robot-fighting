@@ -42,7 +42,7 @@
   layout();
 
   // ───────────── Skrin ─────────────
-  const SCREENS = ['scr-menu', 'scr-result', 'scr-garage', 'scr-pause', 'scr-gate', 'scr-settings', 'scr-combos', 'scr-select', 'scr-build'];
+  const SCREENS = ['scr-menu', 'scr-result', 'scr-garage', 'scr-pause', 'scr-gate', 'scr-settings', 'scr-combos', 'scr-select', 'scr-build', 'scr-map'];
   let current = 'scr-menu';
   function show(id) {
     current = id;
@@ -54,20 +54,22 @@
     if (!Rehat.active) Sfx.Music.play(Game.scene === 'fight' && (id === null || id === 'scr-pause' || id === 'scr-combos') ? 'fight' : 'menu');
     refreshInfo();
   }
+  let pickLevel = null; // peringkat dipilih dari peta
   function refreshInfo() {
     document.querySelectorAll('.coin-val').forEach(e => e.textContent = Save.d.coins);
-    $('play-level').textContent = 'Peringkat ' + Save.d.level;
+    const li = Game.levelInfo(Save.d.level);
+    $('play-level').textContent = li.wd.ikon + ' Peringkat ' + Save.d.level;
     $('gar-level').textContent = 'Peringkat ' + Save.d.level;
     $('btn-sound').textContent = Save.d.settings.sound ? '🔊' : '🔇';
     $('btn-music').textContent = Save.d.settings.music !== false ? '🎵' : '🎵✖';
-    $('sel-level').textContent = 'Peringkat ' + Save.d.level;
+    $('sel-level').textContent = 'Peringkat ' + (pickLevel || Save.d.level);
   }
   function fmt(s) { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 
   function goMenu() { Game.setPaused(false); Game.showMenu(); show('scr-menu'); }
   function goGarage() { Game.setPaused(false); Game.showGarage(); buildGarage(); show('scr-garage'); }
   function fight(level) {
-    Sfx.unlock();
+    Sfx.unlock(); pickLevel = null;
     Game.startLevel(level || Save.d.level);
     $('tc-special-ico').textContent = gloveOn() ? '🧤' : Game.charInfo(Save.d.char).powerIkon;
     $('tc-tf-ico').textContent = Game.charInfo(Save.d.char).vehIkon || '🔄';
@@ -89,8 +91,11 @@
       Save.d.maxLevel = Math.max(Save.d.maxLevel, Save.d.level);
       $('res-title').textContent = '🏆 MENANG!';
       $('res-title').className = 'win';
+      const li = Game.levelInfo(r.level), nx = Game.levelInfo(r.level + 1);
+      if (li.boss) coins += 150;
       $('res-msg').innerHTML = `Kamu kalahkan <b>${r.enemy}</b>!` + (perfect ? '<br>⭐ Bonus hebat: nyawa masih banyak! (+50)' : '') +
-        (r.level === Game.MUSUH.length ? '<br>👑 Tahniah! Kamu kalahkan Raja Gerhana! Musuh seterusnya lebih kuat!' : '');
+        (li.final ? '<br>🏆 TAHNIAH! Kamu tamatkan SEMUA 6 dunia! Pusingan seterusnya lebih kuat!' :
+          li.boss ? `<br>👑 BOS ${li.wd.ikon} ${li.wd.nama} kalah! (+150) Dunia baharu terbuka: <b>${nx.wd.ikon} ${nx.wd.nama}</b>!` : '');
       $('res-next').textContent = '▶ Peringkat ' + (r.level + 1);
     } else {
       coins = 25;
@@ -216,6 +221,42 @@
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
+  // ───────────── Peta Pengembaraan ─────────────
+  const NODE_POS = [[22, 86], [74, 70], [26, 52], [74, 35], [48, 13]];
+  function openMap() {
+    Game.showMenu();
+    buildMap();
+    show('scr-map');
+    const now = document.querySelector('#map-worlds .map-node.now');
+    const card = now ? now.closest('.map-world') : null;
+    if (card) $('map-worlds').scrollLeft = card.offsetLeft - $('map-worlds').offsetLeft - 8;
+  }
+  function buildMap() {
+    const box = $('map-worlds'), max = Math.max(Save.d.maxLevel, Save.d.level), cur = Save.d.level;
+    let h = '';
+    Game.WORLDS.forEach((w, wi) => {
+      const first = wi * 5 + 1, open = first <= max;
+      const line = NODE_POS.map(([x, y]) => `${x},${y}`).join(' ');
+      h += `<div class="map-world${open ? '' : ' lock'}" style="--c:${w.col}"><h3>${w.ikon} Dunia ${wi + 1}<small>${w.nama}</small></h3><div class="map-path">` +
+        `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg>`;
+      for (let i = 0; i < 5; i++) {
+        const L = first + i, li = Game.levelInfo(L), lock = L > max, done = L < max, now = L === cur;
+        const [x, y] = NODE_POS[i];
+        h += `<button class="map-node${li.boss ? ' boss' : ''}${lock ? ' lock' : ''}${done ? ' done' : ''}${now && !lock ? ' now' : ''}" data-lv="${L}" style="left:${x}%;top:${y}%">` +
+          `<b>${lock ? '🔒' : li.boss ? '👑' : L}</b><small>${li.boss ? 'BOS ' : ''}${li.m.nama}</small></button>`;
+      }
+      h += '</div></div>';
+    });
+    box.innerHTML = h;
+    box.querySelectorAll('.map-node').forEach(b => b.addEventListener('click', () => {
+      const L = +b.dataset.lv;
+      if (L > Math.max(Save.d.maxLevel, Save.d.level)) { Sfx.play('wrong'); toast('🔒 Kalahkan peringkat sebelumnya dulu!'); return; }
+      Sfx.play('click'); pickLevel = L; openSelect();
+    }));
+    const li = Game.levelInfo(cur);
+    $('map-level').textContent = `${li.wd.ikon} Peringkat ${cur}` + (cur > Game.LEVELS ? ` (Pusingan ${li.loop + 1})` : '');
+  }
+
   // ───────────── Pilih robot ─────────────
   let viewChar = Save.d.char;
   const pct = (v, lo, hi) => Math.round(Math.max(0.08, Math.min(1, (v - lo) / (hi - lo))) * 100);
@@ -230,6 +271,7 @@
     viewChar = Save.d.char;
     Game.showGarage(viewChar);
     buildSelect();
+    refreshInfo();
     show('scr-select');
   }
   function buildSelect() {
@@ -296,7 +338,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 22;
+  const APP_V = 23;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -558,10 +600,13 @@
 
   // ───────────── Butang ─────────────
   const on = (id, fn) => $(id).addEventListener('click', e => { Sfx.unlock(); fn(e); });
-  on('btn-play', () => { Sfx.play('click'); openSelect(); });
+  on('btn-play', () => { Sfx.play('click'); openMap(); });
+  on('map-go', () => { Sfx.play('click'); pickLevel = null; openSelect(); });
+  on('map-menu', () => { Sfx.play('click'); goMenu(); });
+  on('res-map', () => { Sfx.play('click'); openMap(); });
   on('gar-char', () => { Sfx.play('click'); openSelect(); });
   on('sel-action', () => selectAction());
-  on('sel-fight', () => { Sfx.play('click'); fight(Save.d.level); });
+  on('sel-fight', () => { Sfx.play('click'); fight(pickLevel || Save.d.level); });
   on('sel-menu', () => { Sfx.play('click'); goMenu(); });
   on('btn-music', () => {
     Save.d.settings.music = Save.d.settings.music === false; Save.save();

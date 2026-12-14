@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Robo Perkasa — Pertarungan Robot Gergasi</title>
-  <link rel="stylesheet" href="css/style.css?v=22">
+  <link rel="stylesheet" href="css/style.css?v=23">
 </head>
 <body>
   <div id="app">
@@ -62,6 +62,20 @@
       </div>
     </section>
 
+    <!-- PETA PENGEMBARAAN -->
+    <section id="scr-map" class="screen">
+      <div class="map-panel">
+        <div class="garage-head">
+          <h2>🗺️ PETA PENGEMBARAAN</h2>
+          <span class="map-head-r"><span class="pill coins">🪙 <b class="coin-val">0</b></span><button id="map-menu" class="btn gray small">🏠</button></span>
+        </div>
+        <div id="map-worlds" class="map-worlds"></div>
+        <div class="row">
+          <button id="map-go" class="btn primary">▶ LAWAN <small id="map-level">Peringkat 1</small></button>
+        </div>
+      </div>
+    </section>
+
     <!-- KEPUTUSAN -->
     <section id="scr-result" class="screen dim">
       <div class="card result-card">
@@ -71,6 +85,7 @@
         <div class="row">
           <button id="res-next" class="btn primary">▶ Seterusnya</button>
           <button id="res-garage" class="btn blue">🔧 Garaj</button>
+          <button id="res-map" class="btn blue">🗺️ Peta</button>
           <button id="res-menu" class="btn gray">🏠 Menu</button>
         </div>
         <p class="rehat-info">⏰ Masa rehat dalam <b class="rehat-left">10:00</b></p>
@@ -265,12 +280,12 @@
   </div>
 
 
-  <script src="js/audio.js?v=22"></script>
-  <script src="js/save.js?v=22"></script>
-  <script src="js/questions.js?v=22"></script>
-  <script src="js/robot.js?v=22"></script>
-  <script src="js/game.js?v=22"></script>
-  <script src="js/rehat.js?v=22"></script>
-  <script src="js/main.js?v=22"></script>
+  <script src="js/audio.js?v=23"></script>
+  <script src="js/save.js?v=23"></script>
+  <script src="js/questions.js?v=23"></script>
+  <script src="js/robot.js?v=23"></script>
+  <script src="js/game.js?v=23"></script>
+  <script src="js/rehat.js?v=23"></script>
+  <script src="js/main.js?v=23"></script>
 </body>
 </html>
