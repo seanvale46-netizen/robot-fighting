@@ -323,7 +323,10 @@ const Game = (() => {
       seimbang: { nama: 'Seimbang', ikon: '⚖️', desc: 'Sederhana semua', bulk: 1.05, size: 1, stat: { hp: 1, dmg: 1, spd: 1 } },
       kebal: { nama: 'Kebal', ikon: '🛡️', desc: 'Besar & kuat, tapi perlahan', bulk: 1.3, size: 1.1, stat: { hp: 1.25, dmg: 1.1, spd: 0.82 } },
     },
-    gear: [['jet', '🚀', 'Jet'], ['pods', '🎯', 'Pod Roket'], ['sword', '🗡️', 'Pedang'], ['spikes', '🦔', 'Duri'], ['claws', '🦀', 'Cakar'], ['tail', '🦎', 'Ekor']],
+    gear: [['jet', '🚀', 'Jet'], ['pods', '🎯', 'Pod Roket'], ['sword', '🗡️', 'Pedang'], ['spikes', '🦔', 'Duri'], ['claws', '🦀', 'Cakar'], ['tail', '🦎', 'Ekor'], ['gauntlet', '🥊', 'Sarung Tinju']],
+    // saiz hanya ubah rupa & besar badan (bukan kekuatan)
+    sizes: { kecil: { nama: 'Kecil', ikon: '🐭', k: 0.85 }, biasa: { nama: 'Biasa', ikon: '🙂', k: 1 }, besar: { nama: 'Besar', ikon: '🐘', k: 1.1 }, gergasi: { nama: 'Gergasi', ikon: '🦖', k: 1.18 } },
+    maxNama: 50,
     colors: {
       main: ['#2f7de1', '#e63946', '#3fa34d', '#8e2bd6', '#ff7a1a', '#f5c400', '#ff4fa3', '#14b8a6', '#6d7f8f', '#2a2a3e', '#f2f4f8', '#7a4b2a'],
       metal: ['#c3ccd8', '#d9b44a', '#4a4a66', '#2b2b2b', '#eef2f6', '#b87333'],
@@ -340,12 +343,14 @@ const Game = (() => {
     const c = customData(), b = BUILD.bodies[c.body] || BUILD.bodies.seimbang;
     const pw = POWER_IDS.includes(c.power) ? c.power : 'laser';
     const src = CHARS.find(x => x.power === pw) || CHARS[0];
-    const d = { main: c.main, metal: c.metal, accent: c.accent, glow: c.glow, head: c.head, bulk: b.bulk };
+    const hx = (v, k) => (/^#[0-9a-f]{6}$/i.test(v) ? v : BUILD.def[k]);
+    const sz = BUILD.sizes[c.sz] || BUILD.sizes.biasa;
+    const d = { main: hx(c.main, 'main'), metal: hx(c.metal, 'metal'), accent: hx(c.accent, 'accent'), glow: hx(c.glow, 'glow'), head: c.head, bulk: b.bulk };
     for (const [g] of BUILD.gear) if (c.gear && c.gear[g]) d[g] = true;
     return {
-      id: 'custom', custom: true, nama: String(c.nama || 'ROBOT SAYA').toUpperCase().slice(0, 12), ikon: '🛠️', harga: 0,
-      jenis: `Robot ciptaan kamu sendiri! Badan ${b.ikon} ${b.nama.toLowerCase()}`,
-      power: pw, size: b.size, veh: VEHICLES[c.veh] ? c.veh : 'car', d, stat: b.stat, fp: src.fp, fk: src.fk, sig: src.sig
+      id: 'custom', custom: true, nama: String(c.nama || 'ROBOT SAYA').toUpperCase().slice(0, BUILD.maxNama), ikon: '🛠️', harga: 0,
+      jenis: `Robot ciptaan kamu sendiri! Badan ${b.ikon} ${b.nama.toLowerCase()}, saiz ${sz.ikon} ${sz.nama.toLowerCase()}`,
+      power: pw, sup: SUPERS[c.sup] ? c.sup : undefined, size: b.size * sz.k, veh: VEHICLES[c.veh] ? c.veh : 'car', d, stat: b.stat, fp: src.fp, fk: src.fk, sig: src.sig
     };
   }
   // 'ANY' = boleh guna jurus mana-mana robot (dipilih secara rawak setiap kali)
@@ -3339,7 +3344,9 @@ const Game = (() => {
         });
       }
       const pw = POWERS[c.power], vh = VEHICLES[c.veh] || VEHICLES.car;
-      return Object.assign({}, c, { vehName: vh.nama, vehIkon: vh.ikon, vehGun: vh.n1, vehWeapon: vh.n2, fpName: MOVES[c.fp].name, fkName: MOVES[c.fk].name, sigName: MOVES[c.sig].name, fpDesc: MOVE_DESC[c.fp], fkDesc: MOVE_DESC[c.fk], sigDesc: MOVE_DESC[c.sig], powerName: pw.nama, powerIkon: pw.ikon, powerDesc: pw.desc, superName: pw.sup, superIkon: (SUPERS[c.power] || SUPERS.nova).ikon, superDesc: (SUPERS[c.power] || SUPERS.nova).desc });
+      const st = c.sup && SUPERS[c.sup] ? c.sup : c.power, sp = SUPERS[st] || SUPERS.nova;
+      const supName = st === c.power ? pw.sup : ((POWERS[st] && POWERS[st].sup) || SUP_NAMA[st] || sp.nama);
+      return Object.assign({}, c, { vehName: vh.nama, vehIkon: vh.ikon, vehGun: vh.n1, vehWeapon: vh.n2, fpName: MOVES[c.fp].name, fkName: MOVES[c.fk].name, sigName: MOVES[c.sig].name, fpDesc: MOVE_DESC[c.fp], fkDesc: MOVE_DESC[c.fk], sigDesc: MOVE_DESC[c.sig], powerName: pw.nama, powerIkon: pw.ikon, powerDesc: pw.desc, superName: supName, superIkon: sp.ikon, superDesc: sp.desc });
     },
     setPaused(v) { paused = !!v; if (v) clearInput(); },
     setFrozen(v) { const was = frozen; frozen = !!v; if (v) clearInput(); if (was && !v && scene === 'fight' && phase === 'fight') resumeT = 1.6; },

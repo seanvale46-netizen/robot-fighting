@@ -26,7 +26,7 @@ Tiada pemasangan diperlukan: game ini hanya HTML + JavaScript (tiada pelayan, ti
 | Serangan SUPER ⭐ (bila bar emas penuh) | `B` | ⭐ SUPER |
 | Jeda | `P` / `Esc` | ⏸ |
 
-Di telefon, pusingkan peranti ke kedudukan **melintang**. Senarai yang panjang (contohnya maklumat robot) boleh ditatal dengan jari.
+Di telefon, main secara **melintang**. Kalau telefon dipegang tegak (atau kunci putaran hidup), game dipaparkan melintang: pusingkan telefon ke kiri dan main seperti biasa. Senarai yang panjang (contohnya maklumat robot) boleh ditatal dengan jari.
 Bunyi: game ada kesan bunyi dan muzik latar (butang 🔊 dan 🎵 di menu). Di iPhone, bunyi tetap keluar walaupun suis senyap dihidupkan; pastikan volum dikuatkan.
 
 ### 🤖 Pilih robot
@@ -57,12 +57,12 @@ Cipta robot sendiri! Tekan **🛠️ Bina Robot** di menu utama, atau kad **🛠
 | Tab | Pilihan |
 |---|---|
 | 🤖 Kepala | 15 jenis kepala (Visor, Antena, Mahkota, Mata Satu, Kotak, Raksasa, Badak, Kilat, Pendekar, Kristal, Helang, Jerung, Gorila, Magnet, Gergaji) |
-| 💪 Badan | 💨 Laju (pantas, nyawa kurang), ⚖️ Seimbang, 🛡️ Kebal (besar & kuat, tapi perlahan) + aksesori: Jet, Pod Roket, Pedang, Duri, Cakar, Ekor |
-| 🎨 Warna | Warna badan, besi, hiasan dan cahaya mata |
+| 💪 Badan | 💨 Laju (pantas, nyawa kurang), ⚖️ Seimbang, 🛡️ Kebal (besar & kuat, tapi perlahan); saiz 🐭 Kecil, 🙂 Biasa, 🐘 Besar atau 🦖 Gergasi (rupa sahaja); aksesori (boleh pasang semua): Jet, Pod Roket, Pedang, Duri, Cakar, Ekor, Sarung Tinju |
+| 🎨 Warna | Warna badan, besi, hiasan dan cahaya mata. Tekan 🌈 untuk pilih apa-apa warna sendiri |
 | 🔄 Kenderaan | Kereta Sport, Jet, Kereta Kebal, Trak, Motosikal, Gerudi atau Helikopter (dengan senjatanya) |
-| ⚡ Kuasa | Kuasa ⚡ dan SUPER ⭐ mana-mana robot yang kamu sudah ada (beli robot lain untuk buka kuasanya; Raja Gerhana atau Super Takkan 1000 Pendekar buka semua). Jurus khas ikut kuasa yang dipilih. |
+| ⚡ Kuasa | Kuasa ⚡ dan SUPER ⭐ mana-mana robot yang kamu sudah ada (beli robot lain untuk buka kuasanya; Raja Gerhana atau Super Takkan 1000 Pendekar buka semua). Jurus khas ikut kuasa yang dipilih. SUPER ⭐ boleh dicampur: pilih SUPER mana-mana robot yang kamu ada (Serangan 1000 Pendekar perlu Super Takkan 1000 Pendekar). |
 
-Tekan kotak nama **✏️ Tukar nama** untuk menaip nama (atau tekan **🎲 Nama**), tekan **🎲 Rawak** untuk robot rawak, kemudian butang hijau **✔ SIMPAN** di bahagian atas kanan. Robot ciptaan terus dipilih untuk bertarung. Tekan **🛠️ Ubah** di skrin Pilih Robot untuk mengubahnya bila-bila masa. Cat dari Garaj tidak menukar warna robot ciptaan (warnanya dipilih di bengkel).
+Tekan kotak nama **✏️ Tukar nama** untuk menaip nama, boleh panjang sampai 50 huruf (atau tekan **🎲 Nama**), tekan **🎲 Rawak** untuk robot rawak, kemudian butang hijau **✔ SIMPAN** di bahagian atas kanan. Robot ciptaan terus dipilih untuk bertarung. Tekan **🛠️ Ubah** di skrin Pilih Robot untuk mengubahnya bila-bila masa. Cat dari Garaj tidak menukar warna robot ciptaan (warnanya dipilih di bengkel).
 
 ### 🔄 Tukar bentuk jadi kenderaan
 

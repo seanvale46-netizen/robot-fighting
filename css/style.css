@@ -10,14 +10,14 @@ html, body {
 }
 body { display: flex; align-items: center; justify-content: center; }
 #app {
-  position: relative; overflow: hidden;
+  position: relative; overflow: hidden; flex: none;
   width: 960px; height: 540px; font-size: 16px;
   touch-action: manipulation;
   box-shadow: 0 0 40px rgba(0,0,0,.6);
 }
 #cv { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
 #touch, #touch * { touch-action: none; }
-.select-panel, .garage-panel, .bd-opts, .char-info, .card, .tab-body { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
+.select-panel, .garage-panel, .bd-opts, .char-info, .card, .tab-body { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-x pan-y; }
 .hidden { display: none !important; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
@@ -310,14 +310,6 @@ button:disabled { cursor: default; }
 .toast.show { transform: translate(-50%, 0); }
 
 /* Telefon menegak */
-#rotate {
-  display: none; position: fixed; inset: 0; z-index: 100;
-  background: #0e1424; color: #fff; text-align: center;
-  flex-direction: column; align-items: center; justify-content: center; gap: 1em; padding: 2em;
-  font-size: 1.2em; font-weight: 900;
-}
-#rotate div { font-size: 3em; animation: wobble 1.4s infinite; }
-body.portrait #rotate { display: flex; }
 
 /* Tab garaj */
 .tabs { display: flex; gap: .35em; }
@@ -434,6 +426,9 @@ body.portrait #rotate { display: flex; }
 .bd-sw-row > b { width: 4.4em; font-size: .75em; }
 .bd-sw { width: 1.85em; height: 1.85em; border-radius: 50%; background: var(--c); border: .15em solid #141a2c; box-shadow: 0 0 0 .12em rgba(255,255,255,.35); }
 .bd-sw.on { box-shadow: 0 0 0 .22em #ffd23f, 0 0 .6em #ffd23f; transform: scale(1.1); }
+.bd-sw.pick { position: relative; overflow: hidden; background: conic-gradient(#ff3b3b, #ffd23f, #7dff6b, #00d1ff, #2f7de1, #ff2fd2, #ff3b3b); }
+.bd-sw.pick.on { background: radial-gradient(circle, var(--c) 52%, transparent 56%), conic-gradient(#ff3b3b, #ffd23f, #7dff6b, #00d1ff, #2f7de1, #ff2fd2, #ff3b3b); }
+.bd-sw.pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; cursor: pointer; }
 .bd-moves { font-size: .75em; opacity: .9; line-height: 1.4; }
 .bd-moves b { color: #ffe066; }
 .char-card.build { border: .15em dashed rgba(125,249,255,.6); }
