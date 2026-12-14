@@ -307,7 +307,43 @@ const Game = (() => {
       d: { main: '#2a2a3e', metal: '#4a4a66', accent: '#ff1744', glow: '#ff1744', head: 'mahkota', bulk: 1.2, spikes: true, claws: true, jet: true },
       stat: { hp: 1.15, dmg: 1.1, spd: 1.0 }, fp: 'ANY', fk: 'ANY', sig: 'ANY' },
   ];
-  const charById = id => CHARS.find(c => c.id === id) || CHARS[0];
+  const charById = id => (id === 'custom' ? customChar() : (CHARS.find(c => c.id === id) || CHARS[0]));
+
+  // ───────────── Bengkel Bina Robot (robot ciptaan sendiri) ─────────────
+  const BUILD = {
+    heads: [['visor', '🤖', 'Visor'], ['antena', '📡', 'Antena'], ['mahkota', '👑', 'Mahkota'], ['mono', '👁️', 'Mata Satu'], ['kotak', '📦', 'Kotak'],
+      ['raksasa', '👹', 'Raksasa'], ['badak', '🦏', 'Badak'], ['kilat', '⚡', 'Kilat'], ['pendekar', '🥷', 'Pendekar'], ['kristal', '💎', 'Kristal'],
+      ['helang', '🦅', 'Helang'], ['jerung', '🦈', 'Jerung'], ['gorila', '🦍', 'Gorila'], ['magnet', '🧲', 'Magnet'], ['gergaji', '⚙️', 'Gergaji']],
+    bodies: {
+      laju: { nama: 'Laju', ikon: '💨', desc: 'Ringan & pantas', bulk: 0.9, size: 0.96, stat: { hp: 0.9, dmg: 0.95, spd: 1.2 } },
+      seimbang: { nama: 'Seimbang', ikon: '⚖️', desc: 'Sederhana semua', bulk: 1.05, size: 1, stat: { hp: 1, dmg: 1, spd: 1 } },
+      kebal: { nama: 'Kebal', ikon: '🛡️', desc: 'Besar & kuat, tapi perlahan', bulk: 1.3, size: 1.1, stat: { hp: 1.25, dmg: 1.1, spd: 0.82 } },
+    },
+    gear: [['jet', '🚀', 'Jet'], ['pods', '🎯', 'Pod Roket'], ['sword', '🗡️', 'Pedang'], ['spikes', '🦔', 'Duri'], ['claws', '🦀', 'Cakar'], ['tail', '🦎', 'Ekor']],
+    colors: {
+      main: ['#2f7de1', '#e63946', '#3fa34d', '#8e2bd6', '#ff7a1a', '#f5c400', '#ff4fa3', '#14b8a6', '#6d7f8f', '#2a2a3e', '#f2f4f8', '#7a4b2a'],
+      metal: ['#c3ccd8', '#d9b44a', '#4a4a66', '#2b2b2b', '#eef2f6', '#b87333'],
+      accent: ['#ffd23f', '#ff5a36', '#00d1ff', '#7dff6b', '#ff2fd2', '#ffffff', '#141a2c', '#ff1744'],
+      glow: ['#5ff6ff', '#ffe066', '#ff4df0', '#7dff6b', '#ff3b3b', '#ffffff', '#b388ff', '#ff9f1c'],
+    },
+    nama1: ['KILAT', 'BESI', 'GURUH', 'NAGA', 'HELANG', 'HARIMAU', 'RIBUT', 'BINTANG', 'API', 'TITAN', 'BAYU', 'KOMET', 'SINGA', 'PETIR'],
+    nama2: ['MERAH', 'BIRU', 'EMAS', 'HITAM', 'PERKASA', 'SAKTI', 'X', 'JAYA', 'MAKS', 'SUPER', '2000', 'HIJAU'],
+    def: { nama: 'ROBOT SAYA', head: 'visor', body: 'seimbang', main: '#2f7de1', metal: '#c3ccd8', accent: '#ffd23f', glow: '#5ff6ff', gear: { jet: true }, veh: 'car', power: 'laser' },
+  };
+  let customDraft = null;
+  function customData() { return Object.assign({}, BUILD.def, (Save.d && Save.d.custom) || {}, customDraft || {}); }
+  function customChar() {
+    const c = customData(), b = BUILD.bodies[c.body] || BUILD.bodies.seimbang;
+    const pw = POWER_IDS.includes(c.power) ? c.power : 'laser';
+    const src = CHARS.find(x => x.power === pw) || CHARS[0];
+    const d = { main: c.main, metal: c.metal, accent: c.accent, glow: c.glow, head: c.head, bulk: b.bulk };
+    for (const [g] of BUILD.gear) if (c.gear && c.gear[g]) d[g] = true;
+    return {
+      id: 'custom', custom: true, nama: String(c.nama || 'ROBOT SAYA').toUpperCase().slice(0, 12), ikon: '🛠️', harga: 0,
+      jenis: `Robot ciptaan kamu sendiri! Badan ${b.ikon} ${b.nama.toLowerCase()}`,
+      power: pw, size: b.size, veh: VEHICLES[c.veh] ? c.veh : 'car', d, stat: b.stat, fp: src.fp, fk: src.fk, sig: src.sig
+    };
+  }
   // 'ANY' = boleh guna jurus mana-mana robot (dipilih secara rawak setiap kali)
   const anyMove = (m, slot) => m === 'ANY' ? pick(CHARS.filter(c => c[slot] !== 'ANY').map(c => c[slot])) : m;
   const MOVE_DESC = {
@@ -363,7 +399,7 @@ const Game = (() => {
   function playerDesign(cid) {
     const c = charById(cid || Save.d.char), d = Object.assign({}, c.d);
     const s = SKINS[Save.d.skin];
-    if (Save.d.skin > 0 && s) { d.main = s.main; d.accent = s.accent; d.glow = s.glow; }
+    if (Save.d.skin > 0 && s && !c.custom) { d.main = s.main; d.accent = s.accent; d.glow = s.glow; }
     if (gloveOn()) d.gauntlet = true;
     return d;
   }
@@ -2823,7 +2859,7 @@ const Game = (() => {
     ctx.fillStyle = '#3a4560'; ctx.beginPath(); ctx.ellipse(250, GROUND + 6, 160, 26, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = P ? P.d.glow : '#5ff6ff'; ctx.lineWidth = 3; ctx.globalAlpha = 0.6 + Math.sin(time * 3) * 0.3;
     ctx.beginPath(); ctx.ellipse(250, GROUND + 6, 150, 22, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
-    if (P) { drawShadow(P); Robot.draw(ctx, P); }
+    if (P) { drawShadow(P); if (P.vehicle) Robot.drawVehicle(ctx, P); else Robot.draw(ctx, P); }
     drawParts();
   }
 
@@ -3194,7 +3230,16 @@ const Game = (() => {
 
   return {
     init, resize, update, render, startLevel, showMenu, showGarage, refreshLook, key, clearInput,
-    enemyInfo, SKINS, MUSUH, POWERS, POWER_IDS, COMBOS, CHARS, MOVES, CORES, VEHICLES, playerStats, cb,
+    enemyInfo, SKINS, MUSUH, POWERS, POWER_IDS, COMBOS, CHARS, MOVES, CORES, VEHICLES, playerStats, cb, BUILD, SUPERS,
+    powerOwner: pw => CHARS.find(c => c.power === pw) || CHARS[0],
+    // pratonton robot ciptaan di bengkel (draf belum disimpan)
+    previewCustom(draft, vehMode, fx) {
+      customDraft = draft ? JSON.parse(JSON.stringify(draft)) : null;
+      showGarage('custom');
+      P.vehicle = !!vehMode;
+      if (fx) { sparks(250, GROUND - 170, P.d.glow, 16, 420); ring(250, GROUND - 170, 'rgba(255,255,255,', 120); }
+    },
+    endCustomPreview() { customDraft = null; },
     charInfo(id) {
       const c = charById(id);
       if (c.power === 'semua') {

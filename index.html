@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Robo Perkasa — Pertarungan Robot Gergasi</title>
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
   <div id="app">
@@ -49,6 +49,7 @@
         <button id="btn-garage" class="btn blue">🔧 GARAJ ROBOT</button>
         <button id="btn-learn" class="btn green">📚 BELAJAR &amp; DAPAT 🪙</button>
         <div class="menu-row">
+          <button id="btn-build" class="btn purple small">🛠️ Bina Robot</button>
           <button id="btn-combos" class="btn purple small">📜 Kombo &amp; Kuasa</button>
           <button id="btn-parent" class="btn gray small">👨‍👩‍👧 Ibu Bapa</button>
         </div>
@@ -119,8 +120,36 @@
         <div id="char-info" class="char-info"></div>
         <div class="row">
           <button id="sel-action" class="btn blue">✔ Pilih</button>
+          <button id="sel-build" class="btn purple hidden">🛠️ Ubah</button>
           <button id="sel-fight" class="btn primary">▶ LAWAN <small id="sel-level">Peringkat 1</small></button>
           <button id="sel-menu" class="btn gray">🏠</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BENGKEL BINA ROBOT -->
+    <section id="scr-build" class="screen">
+      <div class="select-panel build-panel">
+        <div class="garage-head">
+          <h2>🛠️ BENGKEL BINA ROBOT</h2>
+          <button id="bd-rand" class="btn purple small">🎲 Rawak</button>
+        </div>
+        <div class="bd-name">
+          <span>📛</span>
+          <input id="bd-nama" type="text" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Nama robot">
+          <button id="bd-nama-r" class="btn gray small">🎲 Nama</button>
+        </div>
+        <div class="tabs bd-tabs" id="bd-tabs">
+          <button class="tab on" data-tab="head">🤖 Kepala</button>
+          <button class="tab" data-tab="body">💪 Badan</button>
+          <button class="tab" data-tab="color">🎨 Warna</button>
+          <button class="tab" data-tab="veh">🔄 Kenderaan</button>
+          <button class="tab" data-tab="power">⚡ Kuasa</button>
+        </div>
+        <div id="bd-opts" class="bd-opts"></div>
+        <div class="row">
+          <button id="bd-save" class="btn green">✔ Simpan Robot</button>
+          <button id="bd-back" class="btn gray">◀ Kembali</button>
         </div>
       </div>
     </section>
@@ -236,12 +265,12 @@
     <p>Sila pusingkan telefon ke kedudukan melintang untuk bermain.</p>
   </div>
 
-  <script src="js/audio.js?v=12"></script>
-  <script src="js/save.js?v=12"></script>
-  <script src="js/questions.js?v=12"></script>
-  <script src="js/robot.js?v=12"></script>
-  <script src="js/game.js?v=12"></script>
-  <script src="js/rehat.js?v=12"></script>
-  <script src="js/main.js?v=12"></script>
+  <script src="js/audio.js?v=13"></script>
+  <script src="js/save.js?v=13"></script>
+  <script src="js/questions.js?v=13"></script>
+  <script src="js/robot.js?v=13"></script>
+  <script src="js/game.js?v=13"></script>
+  <script src="js/rehat.js?v=13"></script>
+  <script src="js/main.js?v=13"></script>
 </body>
 </html>

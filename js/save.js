@@ -15,6 +15,7 @@ const Save = (() => {
       powers: ['laser'],
       char: 'perkasa',
       chars: ['perkasa'],
+      custom: null,      // robot ciptaan sendiri (Bengkel Bina Robot)
       cores: 0,
       glove: false,
       rehat: { elapsed: 0, pending: false },

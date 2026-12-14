@@ -49,6 +49,20 @@ Setiap robot ada rupa, kekuatan, kuasa ⚡, SUPER ⭐ dan **jurus khas sendiri**
 
 **▶ + 👊** bermaksud tekan arah ke musuh **serentak** dengan butang. Kalau berjalan lama dulu baru tekan, robot cuma menumbuk biasa.
 
+### 🛠️ Bengkel Bina Robot
+
+Cipta robot sendiri! Tekan **🛠️ Bina Robot** di menu utama, atau kad **🛠️ BINA ROBOT** di skrin Pilih Robot.
+
+| Tab | Pilihan |
+|---|---|
+| 🤖 Kepala | 15 jenis kepala (Visor, Antena, Mahkota, Mata Satu, Kotak, Raksasa, Badak, Kilat, Pendekar, Kristal, Helang, Jerung, Gorila, Magnet, Gergaji) |
+| 💪 Badan | 💨 Laju (pantas, nyawa kurang), ⚖️ Seimbang, 🛡️ Kebal (besar & kuat, tapi perlahan) + aksesori: Jet, Pod Roket, Pedang, Duri, Cakar, Ekor |
+| 🎨 Warna | Warna badan, besi, hiasan dan cahaya mata |
+| 🔄 Kenderaan | Kereta Sport, Jet, Kereta Kebal, Trak, Motosikal, Gerudi atau Helikopter (dengan senjatanya) |
+| ⚡ Kuasa | Kuasa ⚡ dan SUPER ⭐ mana-mana robot yang kamu sudah ada (beli robot lain untuk buka kuasanya; Raja Gerhana buka semua). Jurus khas ikut kuasa yang dipilih. |
+
+Beri nama robot (atau tekan **🎲 Nama**), tekan **🎲 Rawak** untuk robot rawak, kemudian **✔ Simpan Robot**. Robot ciptaan terus dipilih untuk bertarung. Tekan **🛠️ Ubah** di skrin Pilih Robot untuk mengubahnya bila-bila masa. Cat dari Garaj tidak menukar warna robot ciptaan (warnanya dipilih di bengkel).
+
 ### 🔄 Tukar bentuk jadi kenderaan
 
 Setiap robot boleh **bertukar bentuk** jadi kenderaan (rekaan asli) yang **bersenjata**. Tekan **🔄 Tukar** sekali lagi untuk kembali jadi robot.
