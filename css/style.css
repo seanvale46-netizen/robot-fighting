@@ -149,6 +149,7 @@ button:disabled { cursor: default; }
 #touch .pad-right .tc.zone::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(rgba(8,16,36,.72) calc(var(--cd, 0) * 360deg), transparent 0); }
 #touch .pad-right .tc.zone small { font-size: .62em; position: relative; z-index: 1; }
 #touch .pad-right .tc.zone span { position: relative; z-index: 1; }
+#touch .pad-right .tc.ice.lock, #touch .pad-right .tc.zone.lock { opacity: .55; filter: grayscale(.5); box-shadow: none; }
 #touch .pad-right .tc.zone.ready { box-shadow: 0 0 .9em rgba(255,215,90,.95); }
 #touch .pad-right .tc.zone.active { background: rgba(255,225,120,.8); animation: zonePulse .5s ease-in-out infinite alternate; }
 @keyframes zonePulse { from { box-shadow: 0 0 .4em #ffe27a; } to { box-shadow: 0 0 1.5em #ffe27a; } }
@@ -337,7 +338,8 @@ button:disabled { cursor: default; }
 }
 .tab.on { background: rgba(255,210,63,.18); color: #fff; border-bottom-color: #ffd23f; }
 .tab-body { display: flex; flex-direction: column; gap: .45em; }
-#upg-list, #pow-list { display: flex; flex-direction: column; gap: .45em; }
+#upg-list, #pow-list, #shield-list { display: flex; flex-direction: column; gap: .45em; }
+.shield-own { display: block; margin-top: .2em; color: #7dff9b; font-weight: 900; font-size: .85em; }
 .upg.equipped { box-shadow: inset 0 0 0 .15em #ffd23f; background: rgba(255,210,63,.12); }
 
 /* Senarai kombo */

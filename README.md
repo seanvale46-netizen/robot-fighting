@@ -22,8 +22,8 @@ Tiada pemasangan diperlukan: game ini hanya HTML + JavaScript (tiada pelayan, ti
 | Tendang | `X` (atau `K`) | 🦶 |
 | Perisai (tahan) | `C` (atau `L` / `↓`) | 🛡️ |
 | Elak (undur laju) | `V` (atau `Shift`) | 💨 |
-| ❄️ Pelindung Ais | `G` (atau `F`) | ❄️ Pelindung |
-| 🌐 Pelindung Kawasan Besar | `H` (atau `Y`) | 🌐 Kawasan |
+| ❄️ Pelindung Ais (beli 🪙 1200) | `G` (atau `F`) | ❄️ Pelindung |
+| 🌐 Pelindung Kawasan Besar (beli 🪙 1050) | `H` (atau `Y`) | 🌐 Kawasan |
 | Kuasa khas ⚡ (bila tenaga penuh) | `Spasi` | ⚡ |
 | Serangan SUPER ⭐ (bila bar emas penuh) | `B` | ⭐ SUPER |
 | Jeda | `P` / `Esc` | ⏸ |
@@ -33,7 +33,7 @@ Bunyi: game ada kesan bunyi dan muzik latar (butang 🔊 dan 🎵 di menu). Di i
 
 ### ❄️ Pelindung Ais
 
-Tekan butang **❄️ Pelindung** (atau `G`) untuk membina kubah ais di sekeliling robot. Semua robot boleh guna.
+Beli dulu di **🔧 Garaj → 🛡️ Pelindung** dengan harga **🪙 1200**. Lepas itu, semua robot kamu boleh guna. Masa berlawan, tekan butang **❄️ Pelindung** (atau `G`) untuk membina kubah ais di sekeliling robot. Sebelum dibeli, butang itu berkunci 🔒.
 - Kubah ais menahan semua pukulan, tendangan, peluru dan kuasa ⚡ musuh. Nyawa robot tidak berkurang.
 - Kubah makin retak bila dipukul. Bar ❄️ kecil di bawah bar nyawa menunjukkan kekuatannya.
 - Kalau musuh memecahkannya, serpihan ais **membekukan musuh** yang dekat. Masa itulah peluang untuk membalas.
@@ -44,7 +44,7 @@ Tekan butang **❄️ Pelindung** (atau `G`) untuk membina kubah ais di sekelili
 
 ### 🌐 Pelindung Kawasan Besar
 
-Tekan butang **🌐 Kawasan** (atau `H`) untuk membina kubah tenaga emas yang sangat besar di atas tanah tempat robot berdiri. Semua robot boleh guna.
+Beli dulu di **🔧 Garaj → 🛡️ Pelindung** dengan harga **🪙 1050**. Lepas itu, semua robot kamu boleh guna. Masa berlawan, tekan butang **🌐 Kawasan** (atau `H`) untuk membina kubah tenaga emas yang sangat besar di atas tanah tempat robot berdiri.
 - Kubah itu tidak bergerak dan meliputi kawasan yang luas.
 - Selagi robot kamu berada di dalamnya, serangan musuh dari luar tidak kena.
 - Musuh yang cuba masuk kena renjatan ⚡ dan terpelanting keluar.
@@ -215,7 +215,7 @@ Tekan **Ibu Bapa** di menu dan jawab soalan sifir (untuk menghalang kanak-kanak 
 - 30 musuh asli (robot & raksasa), setiap satu dengan rupa, kelajuan, kekuatan dan kuasa khas berbeza. 12 musuh baharu untuk peringkat 19–30: Maharaja Pasir, Ketam Besi, Sotong Neon, Penyu Perisai, Raksasa Laut, Salamander Api, Badak Lahar, Naga Lahar, Angkasawan X, Batu Meteor, Makhluk Zorg dan Pengawal Bintang. Ramai musuh boleh bertukar jadi kenderaan. Selepas peringkat 30, pusingan baharu bermula dan musuh lebih kuat.
 - 6 kombo (uppercut, backflip, hentakan meteor dan lain-lain) dengan lambungan ke udara, perisai, elakan dengan kesan bayang, dan 6 kuasa khas.
 - Latar bandar siang, petang, malam dan ribut.
-- 11 robot boleh dipilih, setiap satu dengan jurus dan bentuk kenderaan sendiri; garaj untuk naik taraf (Kuasa Tumbukan, Perisai Besi, Enjin Pendorong, Teras Tenaga) dan 6 warna cat.
+- 11 robot boleh dipilih, setiap satu dengan jurus dan bentuk kenderaan sendiri; garaj untuk naik taraf (Kuasa Tumbukan, Perisai Besi, Enjin Pendorong, Teras Tenaga), 6 warna cat, dan 🛡️ Pelindung untuk dibeli (❄️ Pelindung Ais 🪙 1200, 🌐 Pelindung Kawasan Besar 🪙 1050).
 - Kesan bunyi dan muzik latar yang dijana sendiri (tiada fail audio).
 - Kemajuan disimpan secara automatik dalam pelayar (`localStorage`).
 

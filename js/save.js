@@ -9,6 +9,7 @@ const Save = (() => {
       level: 1,          // peringkat seterusnya untuk dilawan
       maxLevel: 1,       // peringkat tertinggi yang dibuka
       upg: { kuasa: 0, perisai: 0, laju: 0, tenaga: 0 }, iceTip: false, zoneTip: false,
+      shields: { ais: false, kawasan: false },  // pelindung yang sudah dibeli di Garaj
       skin: 0,
       skins: [0],
       power: 'laser',

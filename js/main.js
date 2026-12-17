@@ -143,14 +143,15 @@
   function setTab(t) {
     garTab = t;
     document.querySelectorAll('#gar-tabs .tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
-    for (const id of ['upg', 'skin', 'glove']) $('tab-' + id).classList.toggle('hidden', id !== t);
+    for (const id of ['upg', 'skin', 'glove', 'shield']) $('tab-' + id).classList.toggle('hidden', id !== t);
   }
   document.querySelectorAll('#gar-tabs .tab').forEach(b => b.addEventListener('click', () => { Sfx.play('click'); setTab(b.dataset.tab); }));
 
   function buildGarage() {
-    if (garTab !== 'upg' && garTab !== 'skin' && garTab !== 'glove') garTab = 'upg';
+    if (!['upg', 'skin', 'glove', 'shield'].includes(garTab)) garTab = 'upg';
     setTab(garTab);
     buildGlove();
+    buildShields();
     const ul = $('upg-list');
     ul.innerHTML = '';
     for (const u of UPG) {
@@ -196,6 +197,45 @@
       });
       sl.appendChild(b);
     });
+  }
+
+  // ───────────── 🛡️ Pelindung (beli di Garaj) ─────────────
+  const SHIELDS = [
+    { id: 'ais', ikon: '❄️', nama: 'Pelindung Ais', desc: 'Kubah ais tahan semua pukulan musuh 6 saat. Bila pecah, musuh jadi BEKU!', btn: '❄️' },
+    { id: 'kawasan', ikon: '🌐', nama: 'Pelindung Kawasan Besar', desc: 'Kubah emas gergasi 7 saat. Musuh terpelanting keluar, peluru musuh hancur!', btn: '🌐' },
+  ];
+  const ownShield = id => !!(Save.d.shields && Save.d.shields[id]);
+  function buildShields() {
+    const ul = $('shield-list');
+    ul.innerHTML = '';
+    for (const s of SHIELDS) {
+      const own = ownShield(s.id), price = Game.SHIELD_PRICE[s.id];
+      const row = document.createElement('div');
+      row.className = 'upg';
+      row.innerHTML = `<div class="upg-ico">${s.ikon}</div>
+        <div class="upg-info"><b>${s.nama}</b><span>${s.desc}</span>
+        <span class="shield-own">${own ? `✔ Milik kamu — tekan butang ${s.btn} masa berlawan` : 'Untuk semua robot kamu'}</span></div>`;
+      const b = document.createElement('button');
+      b.className = 'btn buy ' + (own ? 'gray' : Save.d.coins >= price ? 'primary' : 'locked');
+      b.innerHTML = own ? '✔ ADA' : `🔓 🪙 ${price}`;
+      b.disabled = own;
+      b.addEventListener('click', () => {
+        if (Save.d.coins < price) { Sfx.play('wrong'); toast(`Syiling tidak cukup! Perlu 🪙 ${price}. Main atau belajar 📚 untuk dapat lebih 🪙`); return; }
+        Save.d.coins -= price; Save.d.shields = Object.assign({ ais: false, kawasan: false }, Save.d.shields, { [s.id]: true }); Save.save();
+        Sfx.play('buy'); toast(`${s.ikon} ${s.nama} milik kamu! Tekan butang ${s.btn} masa berlawan.`);
+        buildGarage(); refreshInfo();
+      });
+      row.appendChild(b);
+      ul.appendChild(row);
+    }
+  }
+  // butang pelindung yang belum dibeli: beritahu cara dapat
+  function shieldLocked(k) {
+    const id = k === 'iceshield' ? 'ais' : k === 'zone' ? 'kawasan' : null;
+    if (!id || ownShield(id)) return false;
+    const s = SHIELDS.find(x => x.id === id);
+    Sfx.play('wrong'); toast(`🔒 ${s.ikon} ${s.nama}: beli di 🔧 Garaj → 🛡️ Pelindung (🪙 ${Game.SHIELD_PRICE[id]})`);
+    return true;
   }
 
   // ───────────── Sarung Tangan Kosmik ─────────────
@@ -384,7 +424,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 28;
+  const APP_V = 29;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -739,7 +779,7 @@
     const k = KEYMAP[e.code];
     if (k && Game.scene === 'fight' && !Game.paused) {
       e.preventDefault();
-      if (!e.repeat) Game.key(k, true);
+      if (!e.repeat && !shieldLocked(k)) Game.key(k, true);
     }
   });
   window.addEventListener('keyup', e => {
@@ -751,7 +791,7 @@
   // ───────────── Kawalan sentuh ─────────────
   document.querySelectorAll('#touch .tc').forEach(b => {
     const k = b.dataset.k;
-    const down = e => { e.preventDefault(); Sfx.unlock(); b.classList.add('on'); Game.key(k, true); if (b.setPointerCapture && e.pointerId != null) try { b.setPointerCapture(e.pointerId); } catch (_) { } };
+    const down = e => { e.preventDefault(); Sfx.unlock(); if (shieldLocked(k)) return; b.classList.add('on'); Game.key(k, true); if (b.setPointerCapture && e.pointerId != null) try { b.setPointerCapture(e.pointerId); } catch (_) { } };
     const up = e => { e.preventDefault(); b.classList.remove('on'); Game.key(k, false); };
     b.addEventListener('pointerdown', down);
     b.addEventListener('pointerup', up);
@@ -785,22 +825,22 @@
     const ih = Game.iceHud();
     if (ih) {
       iceBtn.style.setProperty('--cd', ih.on ? '0' : (ih.cd / ih.max).toFixed(3));
-      const ik = ih.on ? 'on' : ih.cd > 0 ? 'cd' + Math.ceil(ih.cd) : 'ready';
+      const ik = !ownShield('ais') ? 'lock' : ih.on ? 'on' : ih.cd > 0 ? 'cd' + Math.ceil(ih.cd) : 'ready';
       if (ik !== iceKey) {
         iceKey = ik;
-        iceBtn.classList.toggle('ready', ik === 'ready'); iceBtn.classList.toggle('active', ih.on);
-        iceLbl.textContent = ih.on ? 'Aktif!' : ih.cd > 0 ? Math.ceil(ih.cd) + ' saat' : 'Pelindung';
+        iceBtn.classList.toggle('ready', ik === 'ready'); iceBtn.classList.toggle('active', ih.on); iceBtn.classList.toggle('lock', ik === 'lock');
+        iceLbl.textContent = ik === 'lock' ? '🔒 1200' : ih.on ? 'Aktif!' : ih.cd > 0 ? Math.ceil(ih.cd) + ' saat' : 'Pelindung';
       }
     }
     // 🌐 butang pelindung kawasan besar
     const zh = Game.zoneHud();
     if (zh) {
       zoneBtn.style.setProperty('--cd', zh.on ? '0' : (zh.cd / zh.max).toFixed(3));
-      const zk = zh.on ? 'on' : zh.cd > 0 ? 'cd' + Math.ceil(zh.cd) : 'ready';
+      const zk = !ownShield('kawasan') ? 'lock' : zh.on ? 'on' : zh.cd > 0 ? 'cd' + Math.ceil(zh.cd) : 'ready';
       if (zk !== zoneKey) {
         zoneKey = zk;
-        zoneBtn.classList.toggle('ready', zk === 'ready'); zoneBtn.classList.toggle('active', zh.on);
-        zoneLbl.textContent = zh.on ? 'Aktif!' : zh.cd > 0 ? Math.ceil(zh.cd) + ' saat' : 'Kawasan';
+        zoneBtn.classList.toggle('ready', zk === 'ready'); zoneBtn.classList.toggle('active', zh.on); zoneBtn.classList.toggle('lock', zk === 'lock');
+        zoneLbl.textContent = zk === 'lock' ? '🔒 1050' : zh.on ? 'Aktif!' : zh.cd > 0 ? Math.ceil(zh.cd) + ' saat' : 'Kawasan';
       }
     }
     // label butang bertukar bila robot jadi kenderaan

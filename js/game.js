@@ -142,13 +142,13 @@ const Game = (() => {
     { keys: '💨 👊', nama: 'Tumbukan Jet', desc: 'Elak, kemudian meluru dengan roket' },
     { keys: '◀ + 👊', nama: 'Hempas Gergasi', desc: 'Dekat musuh: tangkap & hempas (tembus perisai!)' },
     { keys: '◀ + 🦶', nama: 'Sapuan Kaki', desc: 'Sapu kaki musuh sampai jatuh' },
-    { keys: '❄️', nama: 'Pelindung Ais', desc: 'Kubah ais tahan pukulan musuh! Bila pecah, musuh dekat jadi beku' },
-    { keys: '🌐', nama: 'Pelindung Kawasan Besar', desc: 'Kubah tenaga gergasi! Musuh terpelanting keluar & peluru musuh hancur' },
+    { keys: '❄️', nama: 'Pelindung Ais', desc: 'Kubah ais tahan pukulan musuh! Bila pecah, musuh dekat jadi beku (beli di 🔧 Garaj: 🪙 1200)' },
+    { keys: '🌐', nama: 'Pelindung Kawasan Besar', desc: 'Kubah tenaga gergasi! Musuh terpelanting keluar & peluru musuh hancur (beli di 🔧 Garaj: 🪙 1050)' },
     { keys: '🔄', nama: 'Tukar Bentuk', desc: 'Jadi kenderaan! 👊 tembak, 🦶 senjata berat, ▶👊 rempuh' },
     { keys: '⬆ ➜ 👊 / 🦶', nama: 'Serangan Udara', desc: 'Lompat, kemudian tumbuk atau tendang menjunam' },
     { keys: '🌀 + 👊', nama: 'Kombo Udara', desc: 'Musuh terapung? Terus pukul sebelum dia jatuh!' },
   ];
-  const TIPS = ['👊 👊 👊 = UPPERCUT GERGASI!', '🦶 🦶 = BACKFLIP KICK!', '👊 👊 🦶 = TENDANG PUTING BELIUNG!', '👊 👊 👊 🦶 = HENTAKAN METEOR!', '💨 lepas itu 👊 = TUMBUKAN JET!', 'Pukul musuh di udara untuk KOMBO UDARA!', 'Beli kuasa ⚡ baharu di 🔧 Garaj!', 'Bar emas ⭐ penuh? Tekan ⭐ SUPER!', '▶ + 👊 serentak = jurus khas robot kamu!', '🦶 👊 = kombo khas robot kamu!', '◀ + 👊 dekat musuh = HEMPAS GERGASI!', '⬆ lompat, kemudian 🦶 = Tendangan Junam!', '🦶 🦶 🦶 = TENDANGAN HELIKOPTER!', '🔄 = TUKAR BENTUK jadi kenderaan!', 'Dalam bentuk kenderaan, peluru tinggi terlepas atas kepala!', '❄️ = PELINDUNG AIS! Kubah ais tahan pukulan musuh!', '🌐 = PELINDUNG KAWASAN BESAR! Musuh terpelanting keluar!'];
+  const TIPS = ['👊 👊 👊 = UPPERCUT GERGASI!', '🦶 🦶 = BACKFLIP KICK!', '👊 👊 🦶 = TENDANG PUTING BELIUNG!', '👊 👊 👊 🦶 = HENTAKAN METEOR!', '💨 lepas itu 👊 = TUMBUKAN JET!', 'Pukul musuh di udara untuk KOMBO UDARA!', 'Beli kuasa ⚡ baharu di 🔧 Garaj!', 'Bar emas ⭐ penuh? Tekan ⭐ SUPER!', '▶ + 👊 serentak = jurus khas robot kamu!', '🦶 👊 = kombo khas robot kamu!', '◀ + 👊 dekat musuh = HEMPAS GERGASI!', '⬆ lompat, kemudian 🦶 = Tendangan Junam!', '🦶 🦶 🦶 = TENDANGAN HELIKOPTER!', '🔄 = TUKAR BENTUK jadi kenderaan!', 'Dalam bentuk kenderaan, peluru tinggi terlepas atas kepala!', '❄️ PELINDUNG AIS (🔧 Garaj, 🪙 1200): kubah ais tahan pukulan musuh!', '🌐 PELINDUNG KAWASAN BESAR (🔧 Garaj, 🪙 1050): musuh terpelanting keluar!'];
 
   const BASE = { lean: 0.04, head: 0, fs: 0.45, fe: 2.1, bs: 0.15, be: 2.25, fh: 0.3, fk: -0.5, bh: -0.3, bk: -0.2, dx: 0 };
   const CROUCH = { lean: 0.3, fs: 0.0, fe: 2.7, bs: 0.4, be: 2.0, fh: 0.75, fk: -1.35, bh: -0.45, bk: -0.9, dx: 4 };
@@ -465,7 +465,7 @@ const Game = (() => {
       ctrl: { move: 0, block: false, action: null, dir: 0 }, ai: o.ai || null, aiT: 0.6, aiPlan: 'wait', aiBlockT: 0, aiSaw: false, aiChain: false,
       trail: [], trailT: 0, koA: 0, koLanded: false, thrust: 0, hint: 0, hintS: 0,
       superE: 0, superMult: o.superMult != null ? o.superMult : 1,
-      iceOn: false, iceSh: 0, iceMax: 0, iceT: 0, iceCd: 0, iceCdMax: 1, iceIn: 0, iceHit: 0, iceCr: [], iceAI: !!o.iceAI,
+      iceOn: false, iceSh: 0, iceMax: 0, iceT: 0, iceCd: 0, iceCdMax: 1, iceIn: 0, iceHit: 0, iceCr: [], iceAI: !!o.iceAI, canIce: o.isP ? !!o.canIce : true, canZone: o.isP ? !!o.canZone : true,
       zone: null, zoneCd: 0, zoneCdMax: 1
     };
   }
@@ -483,7 +483,8 @@ const Game = (() => {
   function makePlayer(x, cid) {
     const c = charById(cid || Save.d.char), s = playerStats(c.id);
     return makeFighter({ name: c.nama, d: playerDesign(c.id), isP: true, x, facing: 1, size: c.size, hp: s.hp, dmg: s.dmg, def: s.def, spd: s.spd, en: s.en,
-      power: gloveOn() ? 'kosmik' : c.power, fp: c.fp, fk: c.fk, sig: c.sig, char: c.id, veh: c.veh, supPower: c.sup || c.power, superMult: c.superMult });
+      power: gloveOn() ? 'kosmik' : c.power, fp: c.fp, fk: c.fk, sig: c.sig, char: c.id, veh: c.veh, supPower: c.sup || c.power, superMult: c.superMult,
+      canIce: !!(Save.d.shields && Save.d.shields.ais), canZone: !!(Save.d.shields && Save.d.shields.kawasan) });
   }
   function enemyInfo(L) { return levelInfo(L).m; }
   function makeEnemy(L, x) {
@@ -527,8 +528,8 @@ const Game = (() => {
     clearInput();
     const li = levelInfo(L);
     if (li.boss) tip = `${li.wd.ikon} BOS ${li.wd.nama.toUpperCase()}! Guna ⭐ SUPER bila bar emas penuh!`;
-    else if (!Save.d.iceTip) { tip = '❄️ BARU! Tekan ❄️ untuk PELINDUNG AIS!'; Save.d.iceTip = true; Save.save(); }
-    else if (!Save.d.zoneTip) { tip = '🌐 BARU! Tekan 🌐 untuk PELINDUNG KAWASAN BESAR!'; Save.d.zoneTip = true; Save.save(); }
+    else if (!Save.d.iceTip) { tip = P.canIce ? '❄️ Tekan ❄️ untuk PELINDUNG AIS!' : '❄️ BARU! Beli PELINDUNG AIS di 🔧 Garaj (🪙 1200)!'; Save.d.iceTip = true; Save.save(); }
+    else if (!Save.d.zoneTip) { tip = P.canZone ? '🌐 Tekan 🌐 untuk PELINDUNG KAWASAN BESAR!' : '🌐 BARU! Beli PELINDUNG KAWASAN BESAR di 🔧 Garaj (🪙 1050)!'; Save.d.zoneTip = true; Save.save(); }
   }
   function showMenu() {
     scene = 'menu'; phase = 'none'; theme = 1;
@@ -633,7 +634,7 @@ const Game = (() => {
   }
   function castIce(f) {
     if (f.state === 'ko' || f.state === 'frozen' || f.state === 'held' || f.state === 'super' || f.state === 'down') return false;
-    if (f.iceSh > 0 || f.iceCd > 0) return true;
+    if (!f.canIce || f.iceSh > 0 || f.iceCd > 0) return true;
     raiseIce(f, false);
     return true;
   }
@@ -657,11 +658,12 @@ const Game = (() => {
   // ───────────── 🌐 Pelindung Kawasan Besar ─────────────
   // kubah tenaga gergasi yang tidak bergerak: musuh terpelanting keluar, peluru musuh hancur
   const ZONE_T = 7, ZONE_CD = 22;
+  const SHIELD_PRICE = { ais: 1200, kawasan: 1050 };
   const zoneH = (z, x) => { const u = (x - z.x) / z.rx; return Math.abs(u) >= 1 ? 0 : z.ry * Math.sqrt(1 - u * u); };
   const inZone = (f, z) => !!z && Math.abs(f.x - z.x) < z.r;
   function castZone(f) {
     if (f.state === 'ko' || f.state === 'frozen' || f.state === 'held' || f.state === 'super' || f.state === 'down') return false;
-    if (f.zone || f.zoneCd > 0) return true;
+    if (!f.canZone || f.zone || f.zoneCd > 0) return true;
     const o = f === P ? E : P;
     const s = o && o.x !== f.x ? Math.sign(o.x - f.x) : f.facing;
     const room = s > 0 ? RIGHT - 30 - f.x : f.x - (LEFT + 30);
@@ -4565,6 +4567,7 @@ const Game = (() => {
     debug: () => ({ P, E, projs, sup: superSeq }),
     superReady: () => !!(P && scene === 'fight' && P.superE >= 100),
     iceHud: () => (P && scene === 'fight' ? { on: P.iceSh > 0, cd: P.iceCd, max: P.iceCdMax } : null),
+    SHIELD_PRICE,
     zoneHud: () => (P && scene === 'fight' ? { on: !!P.zone, cd: P.zoneCd, max: P.zoneCdMax } : null),
     vehHud: () => (P && scene === 'fight' && P.vehicle ? VEHICLES[P.veh] : null)
   };
