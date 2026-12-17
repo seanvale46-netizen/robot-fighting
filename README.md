@@ -23,6 +23,7 @@ Tiada pemasangan diperlukan: game ini hanya HTML + JavaScript (tiada pelayan, ti
 | Perisai (tahan) | `C` (atau `L` / `↓`) | 🛡️ |
 | Elak (undur laju) | `V` (atau `Shift`) | 💨 |
 | ❄️ Pelindung Ais | `G` (atau `F`) | ❄️ Pelindung |
+| 🌐 Pelindung Kawasan Besar | `H` (atau `Y`) | 🌐 Kawasan |
 | Kuasa khas ⚡ (bila tenaga penuh) | `Spasi` | ⚡ |
 | Serangan SUPER ⭐ (bila bar emas penuh) | `B` | ⭐ SUPER |
 | Jeda | `P` / `Esc` | ⏸ |
@@ -40,6 +41,17 @@ Tekan butang **❄️ Pelindung** (atau `G`) untuk membina kubah ais di sekelili
 - Robot ais seperti ❄️ KRISTAL dapat kubah yang lebih kuat dan lebih lama (8 saat).
 - Serangan ⭐ SUPER memecahkan kubah terus.
 - Musuh ais (Ratu Ais, Sotong Neon) dan Penyu Perisai juga pandai guna pelindung ais. Pecahkan kubah mereka!
+
+### 🌐 Pelindung Kawasan Besar
+
+Tekan butang **🌐 Kawasan** (atau `H`) untuk membina kubah tenaga emas yang sangat besar di atas tanah tempat robot berdiri. Semua robot boleh guna.
+- Kubah itu tidak bergerak dan meliputi kawasan yang luas.
+- Selagi robot kamu berada di dalamnya, serangan musuh dari luar tidak kena.
+- Musuh yang cuba masuk kena renjatan ⚡ dan terpelanting keluar.
+- Peluru dan kuasa ⚡ musuh hancur bila sampai di dinding kubah.
+- Kamu boleh keluar dari kubah bila-bila masa, tapi di luar kamu tidak dilindungi.
+- Kubah bertahan 7 saat. Bar emas nipis di atas bar nyawa menunjukkan baki masa. Lepas itu butang perlu menunggu 22 saat (dikira dari mula tekan).
+- Serangan ⭐ SUPER memecahkan kubah terus.
 
 ### 🤖 Pilih robot
 

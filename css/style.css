@@ -144,6 +144,14 @@ button:disabled { cursor: default; }
 #touch .pad-right .tc.ice.ready { box-shadow: 0 0 .9em rgba(170,240,255,.95); }
 #touch .pad-right .tc.ice.active { background: rgba(200,248,255,.8); animation: icePulse .5s ease-in-out infinite alternate; }
 @keyframes icePulse { from { box-shadow: 0 0 .4em #bdf3ff; } to { box-shadow: 0 0 1.5em #bdf3ff; } }
+/* 🌐 Pelindung Kawasan Besar */
+#touch .pad-right .tc.zone { right: 1.6em; bottom: 13em; width: 4.4em; height: 4.4em; background: rgba(255,190,40,.45); border-color: #ffe9a6; overflow: hidden; }
+#touch .pad-right .tc.zone::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(rgba(8,16,36,.72) calc(var(--cd, 0) * 360deg), transparent 0); }
+#touch .pad-right .tc.zone small { font-size: .62em; position: relative; z-index: 1; }
+#touch .pad-right .tc.zone span { position: relative; z-index: 1; }
+#touch .pad-right .tc.zone.ready { box-shadow: 0 0 .9em rgba(255,215,90,.95); }
+#touch .pad-right .tc.zone.active { background: rgba(255,225,120,.8); animation: zonePulse .5s ease-in-out infinite alternate; }
+@keyframes zonePulse { from { box-shadow: 0 0 .4em #ffe27a; } to { box-shadow: 0 0 1.5em #ffe27a; } }
 #keys-hint {
   position: absolute; z-index: 4; left: 50%; bottom: .8em; transform: translateX(-50%);
   background: rgba(10,14,30,.75); padding: .45em 1em; border-radius: 2em;

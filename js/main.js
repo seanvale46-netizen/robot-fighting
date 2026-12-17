@@ -384,7 +384,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 27;
+  const APP_V = 28;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -729,7 +729,7 @@
     Space: 'special', KeyU: 'special', ArrowUp: 'jump', KeyW: 'jump',
     KeyB: 'super', KeyQ: 'super', Enter: 'super',
     KeyT: 'transform', KeyE: 'transform', KeyR: 'transform',
-    KeyG: 'iceshield', KeyF: 'iceshield'
+    KeyG: 'iceshield', KeyF: 'iceshield', KeyH: 'zone', KeyY: 'zone'
   };
   window.addEventListener('keydown', e => {
     Sfx.unlock();
@@ -770,8 +770,8 @@
 
   // ───────────── Gelung utama ─────────────
   let last = performance.now(), infoT = 0;
-  const superBtn = $('tc-super'), iceBtn = $('tc-ice'), iceLbl = $('tc-ice-lbl');
-  let iceKey = '';
+  const superBtn = $('tc-super'), iceBtn = $('tc-ice'), iceLbl = $('tc-ice-lbl'), zoneBtn = $('tc-zone'), zoneLbl = $('tc-zone-lbl');
+  let iceKey = '', zoneKey = '';
   let lastVehKey = '';
   function frame(now) {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
@@ -790,6 +790,17 @@
         iceKey = ik;
         iceBtn.classList.toggle('ready', ik === 'ready'); iceBtn.classList.toggle('active', ih.on);
         iceLbl.textContent = ih.on ? 'Aktif!' : ih.cd > 0 ? Math.ceil(ih.cd) + ' saat' : 'Pelindung';
+      }
+    }
+    // 🌐 butang pelindung kawasan besar
+    const zh = Game.zoneHud();
+    if (zh) {
+      zoneBtn.style.setProperty('--cd', zh.on ? '0' : (zh.cd / zh.max).toFixed(3));
+      const zk = zh.on ? 'on' : zh.cd > 0 ? 'cd' + Math.ceil(zh.cd) : 'ready';
+      if (zk !== zoneKey) {
+        zoneKey = zk;
+        zoneBtn.classList.toggle('ready', zk === 'ready'); zoneBtn.classList.toggle('active', zh.on);
+        zoneLbl.textContent = zh.on ? 'Aktif!' : zh.cd > 0 ? Math.ceil(zh.cd) + ' saat' : 'Kawasan';
       }
     }
     // label butang bertukar bila robot jadi kenderaan
