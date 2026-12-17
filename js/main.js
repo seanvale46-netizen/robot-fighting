@@ -384,7 +384,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 26;
+  const APP_V = 27;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -422,7 +422,7 @@
       out.push({ t, owner: c, nama: i.superName, ikon: i.superIkon });
     }
     // SUPER khas Bengkel (di bawah sekali) — terbuka untuk semua
-    for (const [t, tag] of [['api1000', '🔥 SUPER KHAS'], ['laser1000', '💥 SUPER KHAS'], ['gerhana1000', '👑 PALING ISTIMEWA'], ['pedangkilat', '⚡ SUPER KHAS']]) {
+    for (const [t, tag] of [['api1000', '🔥 SUPER KHAS'], ['ais1200', '❄️ SUPER KHAS'], ['laser1000', '💥 SUPER KHAS'], ['gerhana1000', '👑 PALING ISTIMEWA'], ['pedangkilat', '⚡ SUPER KHAS']]) {
       if (!Game.SUPERS[t] || seen.has(t)) continue;
       seen.add(t); out.push({ t, owner: null, tag, nama: Game.SUPERS[t].nama, ikon: Game.SUPERS[t].ikon });
     }

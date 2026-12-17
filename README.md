@@ -152,11 +152,12 @@ skrin jadi gelap, kamera zum, robot bercahaya, kemudian keluar SUPER robot itu. 
 | 👑 Raja Gerhana | 🌑 Gerhana Penuh | Bulan tutup matahari, 10 bayang robot menyerang, kemudian sinar gerhana |
 | 🌟 Super Takkan 1000 Pendekar Kuasa Super Duper | 🌟 Serangan 1000 Pendekar | Pendekar mini pelangi menyerbu musuh sambil kiraan naik ke 1000, kemudian Tumbukan SUPER DUPER pelangi |
 | 🛠️ Robot ciptaan sahaja (Bengkel) | 🔥 1000 Kawal Api | SUPER khas: langit jadi merah, bola api jatuh sambil kiraan naik ke 1000, kemudian BOLA API GERGASI & tiang-tiang api |
+| 🛠️ Robot ciptaan sahaja (Bengkel) | ❄️ 1200 Pelindung Ais | SUPER khas: kubah ais gergasi, perisai ais terbang ke musuh sambil kiraan naik ke 1200, musuh beku, kemudian PERISAI AIS GERGASI dibaling. Lepas itu robot dapat ❄️ Pelindung Ais percuma |
 | 🛠️ Robot ciptaan sahaja (Bengkel) | 💥 Hentakan 1000 Laser | SUPER khas: hentak bumi, laser menembak musuh dari langit sambil kiraan naik ke 1000, kemudian HENTAKAN gergasi dengan tiang-tiang laser |
 | 🛠️ Robot ciptaan sahaja (Bengkel) | 👊 1000 Tumbukan Super Warna Gerhana | SUPER paling istimewa: gerhana di langit, 1000 tumbukan pelbagai warna (kiraan naik ke 1000), kemudian penumbuk gerhana gergasi |
 | 🛠️ Robot ciptaan sahaja (Bengkel) | ⚡ Pedang Halilintar | SUPER khas: petir masuk ke pedang, 5 tetakan kilat, pedang petir gergasi, kemudian tetakan HALILINTAR |
 
-SUPER khas Bengkel (🔥 1000 Kawal Api, 💥 Hentakan 1000 Laser, 👊 1000 Tumbukan Super Warna Gerhana & ⚡ Pedang Halilintar) ada terus di bawah Serangan 1000 Pendekar, di hujung senarai ⭐ SUPER dalam tab ⚡ Kuasa, dan terbuka untuk semua tanpa perlu beli robot.
+SUPER khas Bengkel (🔥 1000 Kawal Api, ❄️ 1200 Pelindung Ais, 💥 Hentakan 1000 Laser, 👊 1000 Tumbukan Super Warna Gerhana & ⚡ Pedang Halilintar) ada terus di bawah Serangan 1000 Pendekar, di hujung senarai ⭐ SUPER dalam tab ⚡ Kuasa, dan terbuka untuk semua tanpa perlu beli robot.
 
 Musuh biasa hilang lebih kurang separuh nyawa. Serangan ini tak boleh ditahan atau dielak.
 Bermula peringkat 3, musuh juga boleh guna Serangan SUPER mereka sendiri.

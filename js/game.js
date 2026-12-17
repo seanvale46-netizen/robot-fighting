@@ -631,8 +631,14 @@ const Game = (() => {
   function castIce(f) {
     if (f.state === 'ko' || f.state === 'frozen' || f.state === 'held' || f.state === 'super' || f.state === 'down') return false;
     if (f.iceSh > 0 || f.iceCd > 0) return true;
+    raiseIce(f, false);
+    return true;
+  }
+  // bina kubah ais (bonus = hadiah SUPER 1200 Pelindung Ais, tanpa masa menunggu)
+  function raiseIce(f, bonus) {
     const s = iceStats(f);
-    f.iceOn = true; f.iceSh = f.iceMax = s.hp; f.iceT = s.t; f.iceCd = f.iceCdMax = s.cd; f.iceIn = 0; f.iceHit = 0;
+    f.iceOn = true; f.iceSh = f.iceMax = s.hp; f.iceT = s.t; f.iceIn = 0; f.iceHit = 0;
+    if (!bonus) { f.iceCd = f.iceCdMax = s.cd; }
     f.iceCr = [];
     for (let i = 0; i < 6; i++) {
       const a = rnd(0, Math.PI * 2), r0 = rnd(0.15, 0.5), pts = [[Math.cos(a) * r0, Math.sin(a) * r0]];
@@ -643,8 +649,7 @@ const Game = (() => {
     const cy = f.y - 160 * f.size;
     ice(f.x, cy, 10); ring(f.x, cy, 'rgba(190,245,255,', 170); sparks(f.x, cy, '#dff8ff', 14, 420);
     Sfx.play('freeze');
-    showBanner('❄️ PELINDUNG AIS! ❄️', f);
-    return true;
+    showBanner(bonus ? '❄️ PELINDUNG AIS PERCUMA! ❄️' : '❄️ PELINDUNG AIS! ❄️', f);
   }
   // pecahkan kubah ais. Jika pecah kerana dipukul (a), serpihan ais bekukan penyerang yang dekat
   function iceBreak(f, a) {
@@ -1622,12 +1627,13 @@ const Game = (() => {
     gerhana: { nama: 'GERHANA PENUH', ikon: '🌑', col: '#ff1744', desc: 'Gerhana di langit, 10 bayang robot menyerang, kemudian sinar gerhana' },
     api: { nama: 'TINJU BERAPI MAKSIMUM', ikon: '🔥', col: '#ff7a1a', desc: 'Penumbuk menyala, 10 tumbukan api, uppercut, kemudian HENTAKAN API gergasi dari langit!' },
     api1000: { nama: '1000 KAWAL API', ikon: '🔥', col: '#ff5a1a', desc: 'Langit jadi merah, 1000 bola api jatuh ke atas musuh, kemudian BOLA API GERGASI!' },
+    ais1200: { nama: '1200 PELINDUNG AIS', ikon: '❄️', col: '#bff6ff', desc: 'Kubah ais gergasi, 1200 perisai ais terbang ke musuh, musuh beku, kemudian PERISAI AIS GERGASI! Dapat Pelindung Ais percuma selepas itu!' },
     laser1000: { nama: 'HENTAKAN 1000 LASER', ikon: '💥', col: '#5ff6ff', desc: 'Hentak bumi, 1000 laser menembak musuh dari langit, kemudian HENTAKAN gergasi dengan tiang-tiang laser!' },
     gerhana1000: { nama: '1000 TUMBUKAN SUPER WARNA GERHANA', ikon: '👊', col: '#ff1744', desc: 'SUPER paling istimewa: gerhana di langit, 1000 tumbukan pelbagai warna, kemudian penumbuk gerhana gergasi!' },
     pedangkilat: { nama: 'PEDANG HALILINTAR', ikon: '⚡', col: '#9fe0ff', desc: 'SUPER khas: petir masuk ke pedang, 5 tetakan kilat, kemudian tetakan halilintar gergasi!' },
     duper: { nama: 'SERANGAN 1000 PENDEKAR', ikon: '🌟', col: '#ffe066', desc: '1000 pendekar mini pelangi menyerbu musuh, kemudian Tumbukan SUPER DUPER!' },
   };
-  const SUP_NAMA = { gerhana: 'Gerhana Penuh', duper: 'Serangan 1000 Pendekar', api1000: '1000 Kawal Api', gerhana1000: '1000 Tumbukan Super Warna Gerhana', laser1000: 'Hentakan 1000 Laser', pedangkilat: 'Pedang Halilintar' };
+  const SUP_NAMA = { gerhana: 'Gerhana Penuh', duper: 'Serangan 1000 Pendekar', api1000: '1000 Kawal Api', ais1200: '1200 Pelindung Ais', gerhana1000: '1000 Tumbukan Super Warna Gerhana', laser1000: 'Hentakan 1000 Laser', pedangkilat: 'Pedang Halilintar' };
   const RAINBOW = ['#ff3b3b', '#ff9f1c', '#ffe066', '#7dff6b', '#00d1ff', '#7c4dff', '#ff4df0'];
   Object.assign(POSE, {
     magnetUp: { lean: -0.12, head: -0.3, fs: 2.75, fe: 0.3, bs: 2.65, be: 0.3, fh: 0.45, fk: -0.6, bh: -0.5, bk: -0.15 },
@@ -2290,6 +2296,88 @@ const Game = (() => {
         }
       }
       S.fb = S.fb.filter(b => !b.dead);
+    },
+
+    // ❄️ 1200 PELINDUNG AIS: kubah ais, 1200 perisai ais terbang, musuh beku, perisai ais gergasi
+    ais1200(S, tt, dt) {
+      const f = S.f, o = S.o;
+      if (!S.init) { S.init = 1; S.F = f.facing; S.sh = []; S.count = 0; S.dome = 0; S.snow = 0; S.big = 0; S.cage = 0; }
+      const F = S.F, HITS = 14;
+      dark = 1.1; S.snow = Math.min(1, S.snow + dt * 2);
+      const hitOne = (x, y) => {
+        S.n1++;
+        superHit(S, 0.03, S.n1 >= HITS ? { freeze: 1.6, push: 0, sfx: 'shatter', stop: 0.03, shake: 7, x, y } : { push: 12, stun: 0.5, sfx: S.n1 % 2 ? 'shatter' : 'punch', stop: 0.01, shake: 4, x, y });
+        return !!superSeq;
+      };
+      if (tt < 0.5) {
+        S.pose = 'superUp';
+        if (S.stage === 0) { S.stage = 1; Sfx.play('freeze'); }
+        S.dome = Math.min(1, tt / 0.35);
+        if (Math.random() < 0.6) ice(f.x + rnd(-120, 120) * f.size, GROUND - rnd(20, 300) * f.size, 1);
+      } else if (tt < 2.1) {
+        S.pose = Math.floor(tt * 7) % 2 ? 'aisA' : 'aisW';
+        S.dome = 1;
+        const want = Math.min(48, Math.floor((tt - 0.5) / 0.033) + 1);
+        while (S.n2 < want) {
+          const i = S.n2++, hit = i % 3 === 1 && S.sh.filter(b => b.hit).length + S.n1 < HITS;
+          const a = rnd(-1.3, 1.3), sx = f.x + F * Math.cos(a) * 120 * f.size, sy = f.y - 170 * f.size + Math.sin(a) * 170 * f.size;
+          const tx = hit ? o.x + rnd(-30, 30) : clamp(o.x + rnd(-260, 260), LEFT, RIGHT);
+          const ty = hit ? o.y - rnd(90, 260) * o.size : GROUND - rnd(150, 420);
+          S.sh.push({ sx, sy, tx, ty, t: 0, dur: rnd(0.3, 0.45), r: rnd(12, 22), a: rnd(0, 6), va: rnd(-14, 14), lift: rnd(60, 160), hit });
+          if (i % 4 === 0) Sfx.play('whoosh', 0.6);
+        }
+        S.count = Math.min(1200, Math.round(((tt - 0.5) / 1.5) * 1200));
+      } else if (tt < 2.65) {
+        S.count = 1200;
+        if (S.stage < 3) {
+          S.stage = 3; Sfx.play('superCharge');
+          while (S.n1 < HITS) { if (!hitOne(o.x, o.y - 190 * o.size)) return; }
+        }
+        S.pose = 'aisA';
+        S.dome = Math.max(0, 1 - (tt - 2.1) / 0.3);
+        S.cage = Math.min(1, (tt - 2.1) / 0.35);
+        S.big = Math.min(1, (tt - 2.1) / 0.45);
+        S.bx = f.x + F * 135 * f.size; S.by = f.y - 205 * f.size; S.ba = (S.ba || 0) + dt * 3;
+        if (Math.random() < 0.5) sparks(S.bx + rnd(-90, 90) * S.big, S.by + rnd(-90, 90) * S.big, '#dff8ff', 1, 200);
+      } else if (tt < 2.95) {
+        if (S.stage === 3) { S.stage = 4; Sfx.play('swoosh'); S.bx0 = S.bx; S.by0 = S.by; }
+        S.pose = 'throwA';
+        const u = (tt - 2.65) / 0.3, e = u * u;
+        S.bx = S.bx0 + (o.x - S.bx0) * e; S.by = S.by0 + (o.y - 170 * o.size - S.by0) * e; S.ba += dt * 18;
+        S.big = 1 + u * 0.2;
+      } else {
+        if (S.stage === 4) {
+          S.stage = 5; S.big = 0; S.cage = 0;
+          while (S.n1 < HITS) { if (!hitOne(o.x, o.y - 190 * o.size)) return; }
+          superFinal(S, 0.58, { launch: 950, push: 300, sfx: 'shatter' });
+          if (!superSeq) return;
+          Sfx.play('explode'); Sfx.play('freeze');
+          ice(o.x, o.y - 160 * o.size, 40); ice(o.x, GROUND - 60, 16);
+          ring(o.x, o.y - 160 * o.size, 'rgba(200,245,255,', 480); sparks(o.x, o.y - 160 * o.size, '#ffffff', 30, 700);
+          flash = Math.max(flash, 0.35);
+          floatText(clamp(f.x, 160, W - 160), GROUND - 260, '1200 AIS!', '#bff6ff', 50);
+        }
+        S.pose = 'win';
+        if (tt > 3.6) {
+          superEnd();
+          if (f.state !== 'ko') raiseIce(f, true);
+          return;
+        }
+      }
+      // perisai ais kecil terbang
+      for (const b of S.sh) {
+        b.t += dt; const u = Math.min(1, b.t / b.dur);
+        b.x = b.sx + (b.tx - b.sx) * u; b.y = b.sy + (b.ty - b.sy) * u - Math.sin(u * Math.PI) * b.lift; b.a += b.va * dt;
+        if (u >= 1) {
+          b.dead = true;
+          ice(b.x, b.y, 2);
+          if (b.hit && S.n1 < HITS) {
+            if (!hitOne(b.x, b.y)) return;
+            sparks(b.x, b.y, '#dff8ff', 6, 380);
+          } else if (Math.random() < 0.25) Sfx.play('shatter', 0.3);
+        }
+      }
+      S.sh = S.sh.filter(b => !b.dead);
     },
 
     // 💥 HENTAKAN 1000 LASER: hentak bumi, 1000 laser dari langit, hentakan gergasi + tiang laser
@@ -3220,7 +3308,7 @@ const Game = (() => {
     ctx.beginPath(); ctx.moveTo(x + w * 0.2, y + 20); ctx.lineTo(x + w * 0.35, y + h * 0.45); ctx.moveTo(x + w * 0.7, y + 30); ctx.lineTo(x + w * 0.55, y + h * 0.3);
     ctx.moveTo(x + w * 0.8, y + h * 0.6); ctx.lineTo(x + w * 0.65, y + h * 0.85); ctx.stroke();
     ctx.restore();
-    outlinedText('❄️ BEKU!', f.x, y - 18, 22, '#bdf3ff');
+    if (!(superSeq && superSeq.type === 'ais1200')) outlinedText('❄️ BEKU!', f.x, y - 18, 22, '#bdf3ff');
   }
   // ❄️ kubah pelindung ais
   function drawIceShield(f) {
@@ -3806,7 +3894,7 @@ const Game = (() => {
       g.addColorStop(0, `rgba(255,40,0,${0.45 * S.sky})`); g.addColorStop(1, `rgba(255,140,20,${0.18 * S.sky})`);
       ctx.fillStyle = g; ctx.fillRect(-M * 3, -M * 3, W + M * 6, GROUND + M * 3);
     }
-    if (S.type === 'ais' && S.snow) { ctx.fillStyle = `rgba(190,235,255,${0.22 * S.snow})`; ctx.fillRect(-M * 3, -M * 3, W + M * 6, H + M * 6); }
+    if ((S.type === 'ais' || S.type === 'ais1200') && S.snow) { ctx.fillStyle = `rgba(190,235,255,${0.22 * S.snow})`; ctx.fillRect(-M * 3, -M * 3, W + M * 6, H + M * 6); }
     ctx.globalCompositeOperation = 'lighter';
     const novaLike = S.type === 'nova' || S.type === 'kosmik';
     const charging = S.t < 0.9 || (novaLike && tt < 0.4);
@@ -4005,6 +4093,21 @@ const Game = (() => {
     }
     ctx.restore();
   }
+  // ❄️ perisai ais heksagon (untuk SUPER 1200 Pelindung Ais)
+  function drawHexShield(x, y, r, a, al) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalAlpha = al == null ? 1 : al;
+    ctx.beginPath();
+    for (let i = 0; i <= 6; i++) { const an = Math.PI / 6 + i * Math.PI / 3; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(an) * r, Math.sin(an) * r); }
+    const g = ctx.createLinearGradient(-r, -r, r, r);
+    g.addColorStop(0, 'rgba(240,253,255,0.95)'); g.addColorStop(0.55, 'rgba(150,225,255,0.8)'); g.addColorStop(1, 'rgba(70,160,230,0.85)');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = Math.max(1.5, r * 0.09); ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    ctx.beginPath();
+    for (let i = 0; i <= 6; i++) { const an = Math.PI / 6 + i * Math.PI / 3; ctx[i ? 'lineTo' : 'moveTo'](Math.cos(an) * r * 0.58, Math.sin(an) * r * 0.58); }
+    ctx.lineWidth = Math.max(1, r * 0.05); ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-r * 0.45, -r * 0.5); ctx.lineTo(-r * 0.1, -r * 0.62); ctx.lineWidth = Math.max(1.5, r * 0.1); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.stroke();
+    ctx.restore();
+  }
   function drawSuperExtras(S, f, o) {
     const tt = S.t - 0.9;
     if (S.type === 'api') {
@@ -4064,6 +4167,26 @@ const Game = (() => {
       if (tt >= 0.8 && S.stage < 3) {
         const pulse = 1 + Math.sin(time * 18) * 0.04;
         outlinedText(`${S.count} TUMBUKAN!`, W / 2, banner ? 128 : 175, 44 * pulse, c, 'center', '#12162a', 760);
+      }
+    }
+    if (S.type === 'ais1200') {
+      if (S.dome > 0.02) drawIceShield(Object.assign({}, f, { iceSh: 1, iceMax: 1, iceT: 9, iceIn: S.dome, iceHit: 0.1, iceCr: [], burrow: false }));
+      for (const b of S.sh || []) if (b.x != null) drawHexShield(b.x, b.y, b.r, b.a);
+      if (S.cage > 0.02 && o.state !== 'ko') {
+        const cy = o.y - 170 * o.size, R = (260 - 120 * S.cage) * o.size;
+        for (let i = 0; i < 6; i++) { const an = time * 2.5 + i * Math.PI / 3; drawHexShield(o.x + Math.cos(an) * R * 0.75, cy + Math.sin(an) * R, 30 * o.size, an, S.cage); }
+      }
+      if (S.big > 0.02) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const gr = ctx.createRadialGradient(S.bx, S.by, 10, S.bx, S.by, 170 * S.big);
+        gr.addColorStop(0, 'rgba(220,250,255,0.7)'); gr.addColorStop(1, 'rgba(120,220,255,0)');
+        ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(S.bx, S.by, 170 * S.big, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        drawHexShield(S.bx, S.by, 105 * S.big, S.ba);
+      }
+      if (S.stage === 3 || S.stage === 4) outlinedText('PERISAI AIS GERGASI!', W / 2, 150, 36, '#dff8ff', 'center', '#0a2a4a', 520);
+      else if (tt >= 0.5 && S.stage < 3) {
+        const pulse = 1 + Math.sin(time * 18) * 0.04;
+        outlinedText(`${S.count} PELINDUNG AIS!`, W / 2, banner ? 128 : 175, 44 * pulse, Math.floor(time * 10) % 2 ? '#ffffff' : '#9feaff', 'center', '#0a2a4a', 760);
       }
     }
     if (S.type === 'api1000') {
