@@ -433,13 +433,14 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 38;
+  const APP_V = 39;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
       if (!j || !(j.v > APP_V)) return;
       // alamat unik setiap kali, supaya telefon tak guna salinan lama halaman dari cache
-      const go = () => location.replace(location.pathname + '?v=' + j.v + (/[?&](dunia=|fayyadh)/.test(location.search) ? '&dunia=fayyadh' : '') + '&t=' + Date.now());
+      const keep = (/[?&](dunia=|fayyadh)/.test(location.search) ? '&dunia=fayyadh' : '') + ((location.search.match(/[?&](bina=[12]|bengkel)/) || [])[0] || '').replace('?', '&');
+      const go = () => location.replace(location.pathname + '?v=' + j.v + keep + '&t=' + Date.now());
       // muat semula automatik sekali sahaja semasa buka game (elak gelung jika pelayan masih lama)
       let tried = false; try { tried = sessionStorage.getItem('rp-upd') === String(j.v); sessionStorage.setItem('rp-upd', String(j.v)); } catch (e) { tried = true; }
       if (auto && !tried) { go(); return; }
@@ -884,12 +885,16 @@
   // 🔗 Link khas ?dunia=fayyadh: terus masuk lawan Dunia Fayyadh, tanpa tekan apa-apa
   const fayLink = (() => { try { const q = new URLSearchParams(location.search); return /^(fay|pay)/i.test(q.get('dunia') || '') || q.has('fayyadh'); } catch (e) { return false; } })();
   if (fayLink) Save.d.fayTip = true;
+  const binaLink = (() => { try { const q = new URLSearchParams(location.search); return q.has('bina') ? (q.get('bina') === '2' ? '2' : '1') : q.has('bengkel') ? '1' : null; } catch (e) { return null; } })();
   if (!Save.d.fayTip) { Save.d.fayTip = true; Save.save(); setTimeout(() => toast('🪼 Dunia Fayyadh kini TERBUKA! Tekan ▶ MAIN → 🪼 Fayyadh.'), 1200); }
   show('scr-menu');
   requestAnimationFrame(frame);
   // Jika rehat belum selesai sebelum muat semula, sambung rehat
   if (Save.d.rehat.pending) setTimeout(() => Rehat.start(false), 300);
-  else if (fayLink) {
+  else if (binaLink) {
+    // 🔗 Link khas ?bina=1: terus buka 🛠️ Bina Robot (bina=2 untuk Robot Pemain 2)
+    setTimeout(() => { if (current === 'scr-menu' && !Rehat.active) { openBuild(binaLink === '2' ? 'custom2' : 'custom'); toast('🛠️ Bina robot kamu! Tekan 🤖 Kepala, 💪 Badan, 🎨 Warna... kemudian ✔ SIMPAN'); } }, 400);
+  } else if (fayLink) {
     // peringkat Fayyadh seterusnya (31 untuk pemain baru; ulang dari 31 jika sudah tamat)
     const L = fayMax() > FAY_LAST ? FAY_FIRST : fayMax();
     Save.save();
