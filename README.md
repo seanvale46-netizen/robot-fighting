@@ -5,6 +5,10 @@ Semasa rehat, murid menjawab soalan **Matematik, Bahasa Inggeris dan Bahasa Mela
 
 Tiada pemasangan diperlukan: game ini hanya HTML + JavaScript (tiada pelayan, tiada fail gambar/audio luaran).
 
+> 🌳 **Dunia Payad** (permainan bina blok 3D) juga dihoskan di sini, dalam folder `dunia-payad/`, supaya boleh dikongsi:
+> `https://seanvale46-netizen.github.io/robot-fighting/dunia-payad/`.
+> Ia salinan daripada repo `minecraft-payad` (private). Jika permainan itu dikemas kini di sana, salin semula foldernya ke sini.
+
 ## ▶ Cara main
 
 1. Buka `index.html` dalam pelayar (Chrome, Edge, Safari, Firefox): klik dua kali fail itu sahaja sudah cukup.

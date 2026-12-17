@@ -1,0 +1,16 @@
+{
+  "name": "Dunia Payad",
+  "short_name": "Dunia Payad",
+  "description": "Permainan membina blok 3D untuk kanak-kanak. Tiada iklan.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#6fb7ff",
+  "theme_color": "#4aa3ff",
+  "lang": "ms",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

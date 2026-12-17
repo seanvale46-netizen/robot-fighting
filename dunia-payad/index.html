@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#4aa3ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Permainan membina blok 3D untuk kanak-kanak. Tiada iklan, boleh main tanpa internet.">
+<title>Dunia Payad</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+<canvas id="game"></canvas>
+<div id="underwater" class="hidden"></div>
+
+<!-- ===== Paparan semasa bermain ===== -->
+<div id="hud" class="hidden">
+  <div id="crosshair"></div>
+  <div id="blockname"></div>
+  <div id="debug" class="hidden"></div>
+  <div id="flybadge" class="hidden" data-i18n="flying">🕊️ Terbang</div>
+  <div id="nightbadge" class="hidden"></div>
+  <div id="hearts" class="hidden"></div>
+  <div id="gear"></div>
+  <div id="offhand" class="hidden"><img alt=""></div>
+  <div id="raidbar" class="hidden"></div>
+  <div id="bossbar" class="hidden"><div id="boss-name"></div><div class="boss-track"><div id="boss-fill"></div></div></div>
+  <div id="held" class="hidden"><img alt=""></div>
+  <div id="hurtflash"></div>
+  <div id="touch" class="hidden">
+    <div id="touchzone"></div>
+    <div id="joybase" class="hidden"><div id="joyknob"></div></div>
+    <div id="holdring" class="hidden"></div>
+    <button id="btn-jump" class="tbtn big-t" aria-label="Lompat" data-i18n-aria="a_jump">⬆</button>
+    <button id="btn-down" class="tbtn big-t hidden" aria-label="Turun" data-i18n-aria="a_down">⬇</button>
+    <div id="topbtns">
+      <button id="btn-view" class="tbtn" aria-label="Tukar pandangan" data-i18n-aria="a_view">👁️</button>
+      <button id="btn-build" class="tbtn" aria-label="Bangunan" data-i18n-aria="a_build">🏠</button>
+      <button id="btn-fly" class="tbtn" aria-label="Terbang" data-i18n-aria="a_fly">🕊️</button>
+      <button id="btn-bag" class="tbtn" aria-label="Beg blok" data-i18n-aria="a_bag">🎒</button>
+      <button id="btn-pause" class="tbtn" aria-label="Berhenti" data-i18n-aria="a_pause">⏸</button>
+    </div>
+  </div>
+  <div id="buildbar" class="hidden">
+    <div class="bb-title"><span id="bb-name"></span> <span id="bb-status"></span></div>
+    <div class="bb-btns">
+      <button id="bb-spin" class="btn blue small" data-i18n="bbSpin">🔄 Pusing</button>
+      <button id="bb-ok" class="btn green" data-i18n="bbSelf">👆 Bina sendiri</button>
+      <button id="bb-fast" class="btn orange" data-i18n="bbFast">⚡ Siap terus</button>
+      <button id="bb-cancel" class="btn red small" data-i18n="bbCancel">✖ Batal</button>
+    </div>
+    <div id="bb-hint" data-i18n-html="bbHint">Klik kiri: Bina sendiri · <kbd>G</kbd>: Siap terus · <kbd>R</kbd>: Pusing · <kbd>Q</kbd>: Batal</div>
+  </div>
+  <div id="sitebar" class="hidden">
+    <div class="bb-title">🏗️ <span id="sb-name"></span> <span id="sb-pct"></span></div>
+    <div class="sb-bar"><div id="sb-fill"></div></div>
+    <div class="bb-btns">
+      <button id="sb-step" class="btn green" data-i18n="sbBuild">🔨 Bina!</button>
+      <button id="sb-finish" class="btn orange small" data-i18n="sbFinish">⚡ Siapkan terus</button>
+      <button id="sb-stop" class="btn red small" data-i18n="sbStop">✖ Berhenti</button>
+    </div>
+    <div id="sb-hint" data-i18n-html="sbHint">Klik untuk membina · <kbd>G</kbd>: siapkan terus</div>
+  </div>
+  <div id="hotbar"></div>
+</div>
+
+<!-- ===== Menu utama ===== -->
+<div id="menu" class="screen">
+  <div class="menu-wrap">
+    <h1 class="title" id="title-text">Dunia Payad</h1>
+    <p class="subtitle" id="subtitle-text"></p>
+    <div class="panel">
+      <div id="slots"></div>
+      <div class="row">
+        <button class="btn blue" id="btn-settings-main" data-i18n="settingsBtn">⚙️ Tetapan</button>
+        <button class="btn purple" id="btn-help-main" data-i18n="helpBtn">❓ Cara Main</button>
+        <button class="btn orange" id="btn-lang-main" data-i18n="langBtn">🌐 English</button>
+      </div>
+    </div>
+    <p class="foot"><span id="menu-stars"></span><span data-i18n="foot">Tiada iklan · Boleh main tanpa internet</span></p>
+  </div>
+</div>
+
+<!-- ===== Pilih jenis dunia baru ===== -->
+<div id="newworld" class="screen hidden">
+  <div class="panel">
+    <h2 data-i18n="newWorldTitle">Dunia baru! Pilih jenis:</h2>
+    <div class="choices">
+      <button class="choice" id="btn-new-normal">
+        <span class="emoji">🌳</span><b data-i18n="worldNormal">Dunia Biasa</b><small data-i18n="worldNormalDesc">Bukit, pokok, laut, padang pasir dan gunung salji</small>
+      </button>
+      <button class="choice" id="btn-new-flat">
+        <span class="emoji">🟩</span><b data-i18n="worldFlat">Dunia Rata</b><small data-i18n="worldFlatDesc">Tanah rata yang luas — senang untuk membina</small>
+      </button>
+    </div>
+    <button class="btn gray" id="btn-new-back" data-i18n="back">⬅ Kembali</button>
+  </div>
+</div>
+
+<!-- ===== Pengesahan ===== -->
+<div id="confirm" class="screen hidden">
+  <div class="panel">
+    <h2 id="confirm-text">Pasti?</h2>
+    <div class="row">
+      <button class="btn red" id="btn-confirm-yes" data-i18n="yes">Ya</button>
+      <button class="btn gray" id="btn-confirm-no" data-i18n="no">Tidak</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Memuatkan ===== -->
+<div id="loading" class="screen hidden">
+  <div class="panel">
+    <h2 data-i18n="loadingTitle">Menyediakan dunia...</h2>
+    <div class="bar"><div id="loadbar"></div></div>
+  </div>
+</div>
+
+<!-- ===== Berhenti seketika ===== -->
+<div id="pause" class="screen hidden">
+  <div class="panel">
+    <h2 data-i18n="pauseTitle">Rehat sekejap</h2>
+    <p class="hint" id="pause-stars"></p>
+    <div class="col">
+      <button class="btn green" id="btn-resume" data-i18n="resume">▶ Sambung Main</button>
+      <button class="btn blue" id="btn-settings-pause" data-i18n="settingsBtn">⚙️ Tetapan</button>
+      <button class="btn purple" id="btn-help-pause" data-i18n="helpBtn">❓ Cara Main</button>
+      <button class="btn orange" id="btn-home" data-i18n="goHome">🏠 Pulang ke Lokasi Mula</button>
+      <button class="btn gray" id="btn-quit" data-i18n="saveQuit">💾 Simpan &amp; Keluar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Beg blok ===== -->
+<div id="inventory" class="screen hidden">
+  <div class="panel inv-panel">
+    <div class="inv-head">
+      <h2 data-i18n="bagTitle">🎒 Pilih blok</h2>
+      <button class="btn gray small" id="btn-inv-close" data-i18n="close">✖ Tutup</button>
+    </div>
+    <p class="hint" data-i18n="bagHint">Tekan blok untuk letak dalam kotak yang dipilih di bawah.</p>
+    <div id="invgrid"></div>
+  </div>
+</div>
+
+<!-- ===== Bangunan siap ===== -->
+<div id="buildings" class="screen hidden">
+  <div class="panel inv-panel">
+    <div class="inv-head">
+      <h2 data-i18n="bldTitle">🏠 Pilih bangunan</h2>
+      <button class="btn gray small" id="btn-bld-close" data-i18n="close">✖ Tutup</button>
+    </div>
+    <p class="hint" data-i18n-html="bldHint">Pilih bangunan, tunjuk ke tanah, kemudian tekan <b>Bina!</b></p>
+    <button class="btn orange small hidden" id="btn-undo-build">↩ Buang bangunan tadi</button>
+    <div id="bldgrid"></div>
+  </div>
+</div>
+
+<!-- ===== Tetapan ===== -->
+<div id="settings" class="screen hidden">
+  <div class="panel">
+    <h2 data-i18n="settingsTitle">⚙️ Tetapan</h2>
+    <div class="setting">
+      <label data-i18n="setLang">🌐 Bahasa</label>
+      <div class="seg" id="set-lang"><button data-lang="ms">Bahasa Melayu</button><button data-lang="en">English</button></div>
+    </div>
+    <div class="setting">
+      <label data-i18n="setDist">Jarak pandangan</label>
+      <div class="seg" id="set-dist"></div>
+    </div>
+    <div class="setting">
+      <label data-i18n="setSens">Kelajuan pandang</label>
+      <input type="range" id="set-sens" min="0.3" max="2.5" step="0.1">
+    </div>
+    <div class="setting">
+      <label data-i18n="setSound">Bunyi</label>
+      <button class="toggle" id="set-sound"></button>
+    </div>
+    <div class="setting">
+      <label data-i18n="setAutojump">Lompat automatik</label>
+      <button class="toggle" id="set-autojump"></button>
+    </div>
+    <div class="setting">
+      <label data-i18n="setTouch">Kawalan sentuh</label>
+      <button class="toggle" id="set-touch"></button>
+    </div>
+    <div class="setting">
+      <label data-i18n="setNight">🌙 Waktu malam</label>
+      <button class="toggle" id="set-night"></button>
+    </div>
+    <div class="setting">
+      <label data-i18n="setMonsters">🧟 Raksasa (waktu malam)</label>
+      <button class="toggle" id="set-monsters"></button>
+    </div>
+    <div class="setting">
+      <label data-i18n="setRaids">⚔️ Serangan kampung</label>
+      <button class="toggle" id="set-raids"></button>
+    </div>
+    <div class="row">
+      <button class="btn purple small" id="btn-parent" data-i18n="parentBtn">👪 Tetapan ibu bapa (hafazan)</button>
+      <button class="btn green" id="btn-settings-done" data-i18n="done">✔ Siap</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Cara main ===== -->
+<div id="help" class="screen hidden">
+  <div class="panel help-panel">
+    <h2 data-i18n="helpTitle">❓ Cara Main</h2>
+    <div class="help-cols">
+      <div>
+        <h3 data-i18n="helpPC">💻 Komputer</h3>
+        <table>
+          <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td data-i18n="h_walk">Berjalan</td></tr>
+          <tr><td data-i18n="h_mouse">🖱️ Tetikus</td><td data-i18n="h_look">Pandang sekeliling</td></tr>
+          <tr><td data-i18n="h_lclick">Klik kiri</td><td data-i18n="h_break">Pecahkan blok</td></tr>
+          <tr><td data-i18n="h_rclick">Klik kanan</td><td data-i18n="h_place">Letak blok</td></tr>
+          <tr><td data-i18n="h_mclick">Klik tengah</td><td data-i18n="h_pick">Ambil blok yang ditunjuk</td></tr>
+          <tr><td><kbd>Space</kbd></td><td data-i18n="h_space">Lompat · tekan 2 kali = terbang</td></tr>
+          <tr><td><kbd>Shift</kbd></td><td data-i18n="h_shift">Lari · turun bila terbang</td></tr>
+          <tr><td><kbd>F</kbd></td><td data-i18n="h_fly">Terbang / berhenti terbang</td></tr>
+          <tr><td data-i18n-html="h_keys"><kbd>1</kbd>–<kbd>9</kbd> / roda</td><td data-i18n="h_select">Pilih blok</td></tr>
+          <tr><td><kbd>E</kbd></td><td data-i18n="h_bag">Buka beg blok</td></tr>
+          <tr><td><kbd>B</kbd></td><td data-i18n="h_bld">Bangunan siap</td></tr>
+          <tr><td data-i18n="h_mob">Klik pada raksasa</td><td data-i18n="h_attack">Serang (guna pedang!)</td></tr>
+          <tr><td><kbd>V</kbd></td><td data-i18n="h_view">Tukar pandangan (mata / belakang / depan)</td></tr>
+          <tr><td><kbd>G</kbd></td><td data-i18n="h_fast">Bangunan siap terus</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td data-i18n="h_esc">Rehat / menu</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3 data-i18n="helpTouch">📱 Tablet / Telefon</h3>
+        <table>
+          <tr><td data-i18n="t_left">Jari kiri</td><td data-i18n="t_move">Gerak (kayu bedik)</td></tr>
+          <tr><td data-i18n="t_right">Jari kanan seret</td><td data-i18n="h_look">Pandang sekeliling</td></tr>
+          <tr><td data-i18n="t_tap">Ketik sekali</td><td data-i18n="h_place">Letak blok</td></tr>
+          <tr><td data-i18n="t_hold">Tekan lama</td><td data-i18n="h_break">Pecahkan blok</td></tr>
+          <tr><td>⬆</td><td data-i18n="t_jump">Lompat / naik</td></tr>
+          <tr><td>🕊️</td><td data-i18n="t_fly">Terbang</td></tr>
+          <tr><td>🎒</td><td data-i18n="a_bag">Beg blok</td></tr>
+          <tr><td>🏠</td><td data-i18n="h_bld">Bangunan siap</td></tr>
+          <tr><td data-i18n="t_tapmob">Ketik raksasa</td><td data-i18n="h_attack">Serang (guna pedang!)</td></tr>
+          <tr><td>👁️</td><td data-i18n="t_view">Tukar pandangan</td></tr>
+        </table>
+        <p class="hint" data-i18n="helpAim">Sasaran ialah tanda + di tengah skrin.</p>
+      </div>
+    </div>
+    <button class="btn green" id="btn-help-done" data-i18n="gotIt">✔ Faham!</button>
+  </div>
+</div>
+
+<!-- ===== Pengsan ===== -->
+<div id="faint" class="screen hidden">
+  <div class="panel">
+    <h2 data-i18n="faintTitle">😵 Alamak, kamu pengsan!</h2>
+    <p class="hint" data-i18n="faintHint">Tak apa, cuba lagi. Letak lampu di sekeliling rumah supaya raksasa tidak datang.</p>
+    <button class="btn green" id="btn-wake" data-i18n="wake">🌅 Bangun semula</button>
+  </div>
+</div>
+
+<!-- ===== Rehat hafazan ===== -->
+<div id="hafazan" class="hidden">
+  <div class="hz-panel">
+    <div class="hz-top"><span id="hz-title"></span><button id="hz-lock" class="hz-lock" title="Ibu bapa" data-i18n-aria="hzLockTitle">🔒</button></div>
+    <div id="hz-body"></div>
+    <div id="hz-foot"></div>
+  </div>
+</div>
+
+<!-- ===== Kunci ibu bapa ===== -->
+<div id="parentgate" class="screen hidden">
+  <div class="panel">
+    <h2 data-i18n="pgTitle">👪 Untuk ibu bapa</h2>
+    <p class="hint" data-i18n="pgHint">Jawab soalan ini untuk teruskan:</p>
+    <div id="pg-q" class="pg-q"></div>
+    <div id="pg-a" class="pg-a"></div>
+    <div id="pg-pad" class="pg-pad"></div>
+    <button class="btn gray small" id="pg-cancel" data-i18n="cancel">Batal</button>
+  </div>
+</div>
+
+<!-- ===== Tetapan ibu bapa ===== -->
+<div id="parentset" class="screen hidden">
+  <div class="panel inv-panel">
+    <div class="inv-head">
+      <h2 data-i18n="psTitle">👪 Tetapan Hafazan</h2>
+      <button class="btn green small" id="ps-done" data-i18n="done">✔ Siap</button>
+    </div>
+    <div id="ps-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+<div id="fatal" class="hidden"></div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/noise.js"></script>
+<script src="js/blocks.js"></script>
+<script src="js/world.js"></script>
+<script src="js/mesher.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/player.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/buildings.js"></script>
+<script src="js/daynight.js"></script>
+<script src="js/mobs.js"></script>
+<script src="js/quran-data.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/hafazan.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
