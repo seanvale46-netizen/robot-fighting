@@ -136,6 +136,14 @@ button:disabled { cursor: default; }
 #touch .pad-right .tc.super.ready { opacity: 1; animation: superPulse .6s ease-in-out infinite; }
 @keyframes superPulse { 0%,100% { box-shadow: 0 0 .4em #ffd23f; transform: scale(1); } 50% { box-shadow: 0 0 1.4em #ffd23f; transform: scale(1.08); } }
 #touch .pad-right .tc.special { right: 13.6em; bottom: 4.6em; width: 4.6em; height: 4.6em; background: rgba(150,90,255,.55); }
+/* ❄️ Pelindung Ais */
+#touch .pad-right .tc.ice { right: 6.4em; bottom: 11.7em; width: 4.4em; height: 4.4em; background: rgba(110,210,255,.5); border-color: #dff8ff; overflow: hidden; }
+#touch .pad-right .tc.ice::after { content: ''; position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(rgba(8,16,36,.72) calc(var(--cd, 0) * 360deg), transparent 0); }
+#touch .pad-right .tc.ice small { font-size: .62em; position: relative; z-index: 1; }
+#touch .pad-right .tc.ice span { position: relative; z-index: 1; }
+#touch .pad-right .tc.ice.ready { box-shadow: 0 0 .9em rgba(170,240,255,.95); }
+#touch .pad-right .tc.ice.active { background: rgba(200,248,255,.8); animation: icePulse .5s ease-in-out infinite alternate; }
+@keyframes icePulse { from { box-shadow: 0 0 .4em #bdf3ff; } to { box-shadow: 0 0 1.5em #bdf3ff; } }
 #keys-hint {
   position: absolute; z-index: 4; left: 50%; bottom: .8em; transform: translateX(-50%);
   background: rgba(10,14,30,.75); padding: .45em 1em; border-radius: 2em;

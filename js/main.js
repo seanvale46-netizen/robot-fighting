@@ -384,7 +384,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 25;
+  const APP_V = 26;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -728,7 +728,8 @@
     KeyV: 'dodge', KeyI: 'dodge', ShiftLeft: 'dodge', ShiftRight: 'dodge',
     Space: 'special', KeyU: 'special', ArrowUp: 'jump', KeyW: 'jump',
     KeyB: 'super', KeyQ: 'super', Enter: 'super',
-    KeyT: 'transform', KeyE: 'transform', KeyR: 'transform'
+    KeyT: 'transform', KeyE: 'transform', KeyR: 'transform',
+    KeyG: 'iceshield', KeyF: 'iceshield'
   };
   window.addEventListener('keydown', e => {
     Sfx.unlock();
@@ -769,7 +770,8 @@
 
   // ───────────── Gelung utama ─────────────
   let last = performance.now(), infoT = 0;
-  const superBtn = $('tc-super');
+  const superBtn = $('tc-super'), iceBtn = $('tc-ice'), iceLbl = $('tc-ice-lbl');
+  let iceKey = '';
   let lastVehKey = '';
   function frame(now) {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
@@ -779,6 +781,17 @@
     Game.render();
     infoT -= dt;
     superBtn.classList.toggle('ready', Game.superReady());
+    // ❄️ butang pelindung ais: tunjuk masa menunggu
+    const ih = Game.iceHud();
+    if (ih) {
+      iceBtn.style.setProperty('--cd', ih.on ? '0' : (ih.cd / ih.max).toFixed(3));
+      const ik = ih.on ? 'on' : ih.cd > 0 ? 'cd' + Math.ceil(ih.cd) : 'ready';
+      if (ik !== iceKey) {
+        iceKey = ik;
+        iceBtn.classList.toggle('ready', ik === 'ready'); iceBtn.classList.toggle('active', ih.on);
+        iceLbl.textContent = ih.on ? 'Aktif!' : ih.cd > 0 ? Math.ceil(ih.cd) + ' saat' : 'Pelindung';
+      }
+    }
     // label butang bertukar bila robot jadi kenderaan
     const vh = Game.vehHud(), vk = vh ? vh.nama : '';
     if (vk !== lastVehKey) {

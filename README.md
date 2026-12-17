@@ -22,12 +22,24 @@ Tiada pemasangan diperlukan: game ini hanya HTML + JavaScript (tiada pelayan, ti
 | Tendang | `X` (atau `K`) | 🦶 |
 | Perisai (tahan) | `C` (atau `L` / `↓`) | 🛡️ |
 | Elak (undur laju) | `V` (atau `Shift`) | 💨 |
+| ❄️ Pelindung Ais | `G` (atau `F`) | ❄️ Pelindung |
 | Kuasa khas ⚡ (bila tenaga penuh) | `Spasi` | ⚡ |
 | Serangan SUPER ⭐ (bila bar emas penuh) | `B` | ⭐ SUPER |
 | Jeda | `P` / `Esc` | ⏸ |
 
 Di telefon, main secara **melintang**. Kalau telefon dipegang tegak (atau kunci putaran hidup), game dipaparkan melintang: pusingkan telefon ke kiri dan main seperti biasa. Senarai yang panjang (contohnya maklumat robot) boleh ditatal dengan jari.
 Bunyi: game ada kesan bunyi dan muzik latar (butang 🔊 dan 🎵 di menu). Di iPhone, bunyi tetap keluar walaupun suis senyap dihidupkan; pastikan volum dikuatkan.
+
+### ❄️ Pelindung Ais
+
+Tekan butang **❄️ Pelindung** (atau `G`) untuk membina kubah ais di sekeliling robot. Semua robot boleh guna.
+- Kubah ais menahan semua pukulan, tendangan, peluru dan kuasa ⚡ musuh. Nyawa robot tidak berkurang.
+- Kubah makin retak bila dipukul. Bar ❄️ kecil di bawah bar nyawa menunjukkan kekuatannya.
+- Kalau musuh memecahkannya, serpihan ais **membekukan musuh** yang dekat. Masa itulah peluang untuk membalas.
+- Kubah bertahan 6 saat dan berkelip bila hampir habis. Lepas itu butang perlu menunggu (bulatan gelap dan kiraan saat) sebelum boleh guna lagi.
+- Robot ais seperti ❄️ KRISTAL dapat kubah yang lebih kuat dan lebih lama (8 saat).
+- Serangan ⭐ SUPER memecahkan kubah terus.
+- Musuh ais (Ratu Ais, Sotong Neon) dan Penyu Perisai juga pandai guna pelindung ais. Pecahkan kubah mereka!
 
 ### 🤖 Pilih robot
 

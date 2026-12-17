@@ -142,11 +142,12 @@ const Game = (() => {
     { keys: '💨 👊', nama: 'Tumbukan Jet', desc: 'Elak, kemudian meluru dengan roket' },
     { keys: '◀ + 👊', nama: 'Hempas Gergasi', desc: 'Dekat musuh: tangkap & hempas (tembus perisai!)' },
     { keys: '◀ + 🦶', nama: 'Sapuan Kaki', desc: 'Sapu kaki musuh sampai jatuh' },
+    { keys: '❄️', nama: 'Pelindung Ais', desc: 'Kubah ais tahan pukulan musuh! Bila pecah, musuh dekat jadi beku' },
     { keys: '🔄', nama: 'Tukar Bentuk', desc: 'Jadi kenderaan! 👊 tembak, 🦶 senjata berat, ▶👊 rempuh' },
     { keys: '⬆ ➜ 👊 / 🦶', nama: 'Serangan Udara', desc: 'Lompat, kemudian tumbuk atau tendang menjunam' },
     { keys: '🌀 + 👊', nama: 'Kombo Udara', desc: 'Musuh terapung? Terus pukul sebelum dia jatuh!' },
   ];
-  const TIPS = ['👊 👊 👊 = UPPERCUT GERGASI!', '🦶 🦶 = BACKFLIP KICK!', '👊 👊 🦶 = TENDANG PUTING BELIUNG!', '👊 👊 👊 🦶 = HENTAKAN METEOR!', '💨 lepas itu 👊 = TUMBUKAN JET!', 'Pukul musuh di udara untuk KOMBO UDARA!', 'Beli kuasa ⚡ baharu di 🔧 Garaj!', 'Bar emas ⭐ penuh? Tekan ⭐ SUPER!', '▶ + 👊 serentak = jurus khas robot kamu!', '🦶 👊 = kombo khas robot kamu!', '◀ + 👊 dekat musuh = HEMPAS GERGASI!', '⬆ lompat, kemudian 🦶 = Tendangan Junam!', '🦶 🦶 🦶 = TENDANGAN HELIKOPTER!', '🔄 = TUKAR BENTUK jadi kenderaan!', 'Dalam bentuk kenderaan, peluru tinggi terlepas atas kepala!'];
+  const TIPS = ['👊 👊 👊 = UPPERCUT GERGASI!', '🦶 🦶 = BACKFLIP KICK!', '👊 👊 🦶 = TENDANG PUTING BELIUNG!', '👊 👊 👊 🦶 = HENTAKAN METEOR!', '💨 lepas itu 👊 = TUMBUKAN JET!', 'Pukul musuh di udara untuk KOMBO UDARA!', 'Beli kuasa ⚡ baharu di 🔧 Garaj!', 'Bar emas ⭐ penuh? Tekan ⭐ SUPER!', '▶ + 👊 serentak = jurus khas robot kamu!', '🦶 👊 = kombo khas robot kamu!', '◀ + 👊 dekat musuh = HEMPAS GERGASI!', '⬆ lompat, kemudian 🦶 = Tendangan Junam!', '🦶 🦶 🦶 = TENDANGAN HELIKOPTER!', '🔄 = TUKAR BENTUK jadi kenderaan!', 'Dalam bentuk kenderaan, peluru tinggi terlepas atas kepala!', '❄️ = PELINDUNG AIS! Kubah ais tahan pukulan musuh!'];
 
   const BASE = { lean: 0.04, head: 0, fs: 0.45, fe: 2.1, bs: 0.15, be: 2.25, fh: 0.3, fk: -0.5, bh: -0.3, bk: -0.2, dx: 0 };
   const CROUCH = { lean: 0.3, fs: 0.0, fe: 2.7, bs: 0.4, be: 2.0, fh: 0.75, fk: -1.35, bh: -0.45, bk: -0.9, dx: 4 };
@@ -462,7 +463,8 @@ const Game = (() => {
       airUsed: 0, powerIdx: 0, muzzle: 0, muzzleKey: 'gun', veh: o.veh || null, vehicle: false, tfTo: false, tfDone: false, wheelA: 0, prevX: o.x, vtilt: 0, burrow: false, dove: false, heldBy: null, throwDir: 1, rotBase: 0, vanish: 0, dashFrom: 0, dashTo: 0, armor: false,
       ctrl: { move: 0, block: false, action: null, dir: 0 }, ai: o.ai || null, aiT: 0.6, aiPlan: 'wait', aiBlockT: 0, aiSaw: false, aiChain: false,
       trail: [], trailT: 0, koA: 0, koLanded: false, thrust: 0, hint: 0, hintS: 0,
-      superE: 0, superMult: o.superMult != null ? o.superMult : 1
+      superE: 0, superMult: o.superMult != null ? o.superMult : 1,
+      iceOn: false, iceSh: 0, iceMax: 0, iceT: 0, iceCd: 0, iceCdMax: 1, iceIn: 0, iceHit: 0, iceCr: [], iceAI: !!o.iceAI
     };
   }
   function playerDesign(cid) {
@@ -486,7 +488,7 @@ const Game = (() => {
     const li = levelInfo(L), m = li.m, loop = li.loop, boss = li.boss;
     const cm = m.power === 'rawak' ? pick(CHARS.filter(c => !c.secret)) : charByPower(m.power);
     return makeFighter({
-      fp: cm.fp, fk: cm.fk, sig: cm.sig, veh: m.veh,
+      fp: cm.fp, fk: cm.fk, sig: cm.sig, veh: m.veh, iceAI: m.power === 'ais' || m.nama === 'PENYU PERISAI',
       name: (boss ? '👑 ' : '') + m.nama, d: Object.assign({}, m.d), x, facing: -1, size: Math.min(1.38, (m.size || 1) * (boss ? 1.1 : 1)), power: m.power,
       superMult: L < 3 ? 0 : Math.min(0.9, 0.35 + L * 0.05),
       hp: Math.round(((li.loop ? 100 + 30 * 10 + 180 : L <= 18 ? 100 + L * 18 : 424 + (L - 18) * 10) + loop * 80) * (m.hp || 1) * (boss ? 1.25 : 1)),
@@ -523,6 +525,7 @@ const Game = (() => {
     clearInput();
     const li = levelInfo(L);
     if (li.boss) tip = `${li.wd.ikon} BOS ${li.wd.nama.toUpperCase()}! Guna ⭐ SUPER bila bar emas penuh!`;
+    else if (!Save.d.iceTip) { tip = '❄️ BARU! Tekan ❄️ untuk PELINDUNG AIS!'; Save.d.iceTip = true; Save.save(); }
   }
   function showMenu() {
     scene = 'menu'; phase = 'none'; theme = 1;
@@ -617,6 +620,47 @@ const Game = (() => {
   }
   function floatText(x, y, text, c, size) { floats.push({ x, y, text: String(text), c, size: size || 26, life: 1, max: 1 }); }
   function showBanner(text, f) { banner = { text, c: f.isP ? '#ffe14d' : '#ff8a8a', life: 1.3, max: 1.3 }; }
+
+  // ───────────── ❄️ Pelindung Ais ─────────────
+  // robot ais (KRISTAL dll.) dapat pelindung lebih kuat & lebih lama
+  function iceStats(f) {
+    const pro = f.power === 'ais' || f.supPower === 'ais';
+    if (!f.isP) return { hp: f.maxHp * 0.14, t: 5, cd: 16 };
+    return pro ? { hp: f.maxHp * 0.42, t: 8, cd: 12 } : { hp: f.maxHp * 0.3, t: 6, cd: 15 };
+  }
+  function castIce(f) {
+    if (f.state === 'ko' || f.state === 'frozen' || f.state === 'held' || f.state === 'super' || f.state === 'down') return false;
+    if (f.iceSh > 0 || f.iceCd > 0) return true;
+    const s = iceStats(f);
+    f.iceOn = true; f.iceSh = f.iceMax = s.hp; f.iceT = s.t; f.iceCd = f.iceCdMax = s.cd; f.iceIn = 0; f.iceHit = 0;
+    f.iceCr = [];
+    for (let i = 0; i < 6; i++) {
+      const a = rnd(0, Math.PI * 2), r0 = rnd(0.15, 0.5), pts = [[Math.cos(a) * r0, Math.sin(a) * r0]];
+      let px = pts[0][0], py = pts[0][1];
+      for (let j = 0; j < 4; j++) { const b = a + rnd(-0.7, 0.7); px += Math.cos(b) * 0.16; py += Math.sin(b) * 0.16; pts.push([px, py]); }
+      f.iceCr.push(pts);
+    }
+    const cy = f.y - 160 * f.size;
+    ice(f.x, cy, 10); ring(f.x, cy, 'rgba(190,245,255,', 170); sparks(f.x, cy, '#dff8ff', 14, 420);
+    Sfx.play('freeze');
+    showBanner('❄️ PELINDUNG AIS! ❄️', f);
+    return true;
+  }
+  // pecahkan kubah ais. Jika pecah kerana dipukul (a), serpihan ais bekukan penyerang yang dekat
+  function iceBreak(f, a) {
+    if (!f.iceOn) return;
+    f.iceOn = false; f.iceSh = 0; f.iceT = 0;
+    const cy = f.y - 160 * f.size;
+    ice(f.x, cy, a ? 28 : 14); sparks(f.x, cy, '#dff8ff', a ? 22 : 10, 560);
+    ring(f.x, cy, 'rgba(190,245,255,', a ? 240 : 150);
+    Sfx.play('shatter');
+    if (!a) return;
+    shake += 7; flash = Math.max(flash, 0.12);
+    floatText(f.x, cy - 150 * f.size, '❄️ PECAH!', '#bdf3ff', 30);
+    if (f.isP && a.state !== 'ko' && a.state !== 'super' && Math.abs(a.x - f.x) < 340 && a.z < 140) {
+      applyHit(f, a, { dmg: 6, freeze: 1.4, push: 0, unblockable: true, noScale: true, shake: 6, x: a.x, y: a.y - 200 * a.size, sfx: 'shatter', stop: 0.06, en: 0 });
+    }
+  }
 
   // ───────────── Logik pejuang ─────────────
   function tryAction(f, a) {
@@ -730,12 +774,15 @@ const Game = (() => {
     f.comboT -= dt; if (f.comboT <= 0) f.combo = 0;
     f.thrust = Math.max(0, f.thrust - dt * 2.2);
     f.hint = Math.max(0, f.hint - dt); f.hintS = Math.max(0, f.hintS - dt);
+    f.iceCd = Math.max(0, f.iceCd - dt); f.iceHit = Math.max(0, f.iceHit - dt);
+    if (f.iceSh > 0) { f.iceT -= dt; f.iceIn = Math.min(1, f.iceIn + dt * 4); if (f.iceT <= 0 || f.state === 'ko') iceBreak(f, null); }
     f.hpHold -= dt;
     if (f.state !== 'ko' && f.state !== 'win' && phase === 'fight') f.energy = Math.min(100, f.energy + dt * 1.5 * f.enMult);
     const c = ctl ? f.ctrl : NOCTRL;
     let used = false;
     if (isFree(f) && o) f.facing = o.x >= f.x ? 1 : -1;
-    if (c.action) {
+    if (c.action === 'iceshield') used = castIce(f);
+    else if (c.action) {
       if (isFree(f)) used = tryAction(f, c.action);
       else if (f.state === 'jump') {
         if ((c.action === 'punch' || c.action === 'kick') && f.airUsed < 2 && !f.vehicle) { f.airUsed++; startMove(f, c.action === 'punch' ? 'airPunch' : 'diveKick'); used = true; }
@@ -1155,6 +1202,18 @@ const Game = (() => {
     const scale = !h.noScale && a.comboT > 0 ? Math.max(0.55, 1 - 0.07 * a.combo) : 1;
     let dmg = h.dmg * a.dmgMult * scale;
     const hx = h.x != null ? h.x : d.x, hy = h.y != null ? h.y : d.y - 200 * d.size;
+    if (d.iceSh > 0 && !h.isSuper) {
+      // ❄️ kubah ais serap pukulan
+      d.iceSh -= dmg * d.defMult; d.iceHit = 0.15; d.vx = a.facing * (h.push || 100) * 0.25;
+      sparks(hx, hy, '#dff8ff', 10, 380); ice(hx, hy, 3); ring(hx, hy, 'rgba(200,245,255,', 60);
+      Sfx.play('block');
+      hitStop = Math.max(hitStop, 0.03); shake += (h.shake || 4) * 0.35;
+      floatText(hx, hy - 30, '❄️', '#bdf3ff', 26);
+      a.lastHitOk = false;
+      if (h.en != null) a.energy = Math.min(100, a.energy + h.en * 0.5 * a.enMult);
+      if (d.iceSh <= 0) iceBreak(d, a);
+      return 'block';
+    }
     if (blocked) {
       dmg *= (h.blockMul != null ? h.blockMul : 0.15) * d.defMult;
       d.hp -= dmg; d.vx = a.facing * (h.push || 100) * 0.35; d.hpHold = 0.45;
@@ -1248,7 +1307,7 @@ const Game = (() => {
       if (f.phaseA === 'act') {
         const dist = Math.abs(o.x - f.x), inFront = (o.x - f.x) * f.facing > 0;
         f.magBeam = at < 0.6;
-        if (at < 0.55 && inFront && dist < 760 && o.state !== 'ko' && o.invuln <= 0) {
+        if (at < 0.55 && inFront && dist < 760 && o.state !== 'ko' && o.invuln <= 0 && !(o.iceSh > 0)) {
           if (dist > 150) o.x -= f.facing * Math.min(dist - 150, 720 * dt);
           if (o.state !== 'air' && o.state !== 'hurt') { setState(o, 'hurt', true); o.stun = 0.3; }
           if (o.state === 'hurt') o.stun = Math.max(o.stun, o.stateT + 0.2);
@@ -1591,6 +1650,7 @@ const Game = (() => {
     superSeq = { f, o, t: 0, type, col: D.col || f.d.glow, total, stage: 0, n1: 0, n2: 0, p: [], pose: 'superW', sx: 0 };
     setState(f, 'super', true);
     f.vx = 0; f.vz = 0; f.rot = 0; f.trail = [];
+    if (o.iceSh > 0) { iceBreak(o, null); floatText(o.x, o.y - 330 * o.size, '❄️ PECAH!', '#bdf3ff', 28); }
     if (isAttack(o) || o.state === 'block' || o.state === 'walk' || o.state === 'dodge') setState(o, 'idle', true);
     o.vx = 0;
     projs = [];
@@ -2637,6 +2697,7 @@ const Game = (() => {
     if (e.vehicle && isFree(e)) {
       const dist = Math.abs(p.x - e.x), toward = p.x > e.x ? 1 : -1;
       c.move = dist > 170 ? toward : 0; c.block = false;
+      if (e.iceAI && e.iceCd <= 0 && !e.iceOn && isAttack(p) && dist < 520 && Math.random() < dt * 3) { c.action = 'iceshield'; return; }
       if (dist < 650 && Math.random() < dt * 1.8) { const r = Math.random(); c.action = r < 0.55 ? 'punch' : 'kick'; if (r < 0.15 && dist < 300) c.dir = 1; return; }
       if ((dist < 200 && Math.random() < dt * 1.2) || Math.random() < dt * 0.25) c.action = 'transform';
       return;
@@ -2652,6 +2713,7 @@ const Game = (() => {
       if (!e.aiSaw) {
         e.aiSaw = true;
         const r = Math.random();
+        if (e.iceAI && e.iceCd <= 0 && !(e.iceSh > 0) && dist < 520 && Math.random() < 0.45) { c.action = 'iceshield'; return; }
         if (p.state === 'special') {
           if (r < A.dodgeP + (p.curPower === 'gempa' || p.curPower === 'petir' ? 0.1 : 0)) { c.action = 'dodge'; return; }
           if (r < A.dodgeP + A.blockP + 0.1) e.aiBlockT = 1.15;
@@ -3160,6 +3222,74 @@ const Game = (() => {
     ctx.restore();
     outlinedText('❄️ BEKU!', f.x, y - 18, 22, '#bdf3ff');
   }
+  // ❄️ kubah pelindung ais
+  function drawIceShield(f) {
+    if (!(f.iceSh > 0) || f.burrow) return;
+    const s = f.size, top = bodyTop(f) - 24 * s, bot = f.y + 10;
+    const cx = f.x, cy = (top + bot) / 2, ry = (bot - top) / 2, rx = (f.vehicle ? 175 : 122) * s;
+    const g = 1 - Math.pow(1 - f.iceIn, 3), sc = 0.3 + 0.7 * g + Math.sin(f.iceIn * Math.PI) * 0.08;
+    const fr = clamp(f.iceSh / f.iceMax, 0, 1);
+    let al = 1;
+    if (f.iceT < 1.5) al = Math.sin(time * 26) > 0 ? 1 : 0.45;
+    ctx.save();
+    ctx.globalAlpha = al;
+    ctx.translate(cx, cy); ctx.scale(sc, sc);
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    const gr = ctx.createRadialGradient(-rx * 0.3, -ry * 0.35, 0, 0, 0, Math.max(rx, ry));
+    gr.addColorStop(0, 'rgba(240,253,255,0.10)'); gr.addColorStop(0.65, 'rgba(150,225,255,0.16)');
+    gr.addColorStop(1, `rgba(190,240,255,${Math.min(0.85, 0.42 + f.iceHit * 3)})`);
+    ctx.fillStyle = gr; ctx.fill();
+    ctx.save(); ctx.clip();
+    // corak kristal heksagon
+    const hs = 30 * s, hw = hs * Math.sqrt(3), off = (time * 6) % (hs * 3);
+    ctx.beginPath();
+    for (let row = -Math.ceil(ry / (hs * 1.5)) - 2, ri = 0; row * hs * 1.5 < ry + hs * 3; row++, ri++) {
+      const yy = row * hs * 1.5 - off * 0.5;
+      for (let xx = -rx - hw + ((row & 1) ? hw / 2 : 0); xx < rx + hw; xx += hw) {
+        for (let i = 0; i <= 6; i++) { const an = Math.PI / 6 + i * Math.PI / 3; ctx[i ? 'lineTo' : 'moveTo'](xx + Math.cos(an) * hs, yy + Math.sin(an) * hs); }
+      }
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5; ctx.stroke();
+    // retak bila kubah makin lemah
+    const nc = fr < 0.85 ? Math.min(f.iceCr.length, Math.ceil((1 - fr) * f.iceCr.length)) : 0;
+    if (nc) {
+      ctx.beginPath();
+      for (let i = 0; i < nc; i++) { const c = f.iceCr[i]; c.forEach((p, j) => ctx[j ? 'lineTo' : 'moveTo'](p[0] * rx * 1.6, p[1] * ry * 1.6)); }
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.4; ctx.stroke();
+      ctx.strokeStyle = 'rgba(60,150,220,0.5)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.restore();
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(120,225,255,0.35)'; ctx.stroke();
+    ctx.lineWidth = 2.8; ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.stroke();
+    // kilauan
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.84, ry * 0.88, 0, Math.PI * 1.1, Math.PI * 1.42);
+    ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.84, ry * 0.88, 0, Math.PI * 1.5, Math.PI * 1.56);
+    ctx.lineWidth = 5; ctx.stroke();
+    ctx.lineCap = 'butt';
+    // bintang berkelip mengelilingi kubah
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 4; i++) {
+      const an = time * 1.3 + i * Math.PI / 2, px = Math.cos(an) * rx, py = Math.sin(an) * ry, r = (7 + 3 * Math.sin(time * 9 + i * 2)) * s;
+      ctx.beginPath(); ctx.moveTo(px, py - r); ctx.quadraticCurveTo(px, py, px + r, py); ctx.quadraticCurveTo(px, py, px, py + r);
+      ctx.quadraticCurveTo(px, py, px - r, py); ctx.quadraticCurveTo(px, py, px, py - r); ctx.fill();
+    }
+    ctx.restore();
+    // kristal ais di tanah
+    if (f.z <= 2) {
+      ctx.save(); ctx.globalAlpha = al * g;
+      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      for (let i = -3; i <= 3; i++) {
+        const bx = cx + i * rx * 0.3 * sc, hh = (i & 1 ? 16 : 26) * s * g, ww = 8 * s;
+        ctx.fillStyle = i & 1 ? 'rgba(170,235,255,0.85)' : 'rgba(215,248,255,0.9)';
+        ctx.beginPath(); ctx.moveTo(bx - ww, GROUND + 4); ctx.lineTo(bx - ww * 0.3, GROUND - hh); ctx.lineTo(bx + ww * 0.4, GROUND - hh * 0.8); ctx.lineTo(bx + ww, GROUND + 4); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
   function drawFighter(f) {
     for (const g of f.trail) {
       ctx.globalAlpha = Math.max(0, g.life / 0.25) * 0.35;
@@ -3559,6 +3689,13 @@ const Game = (() => {
     outlinedText(E.name, W - 22, 20, 18, '#ffffff', 'right', null, 400);
     hpBar(22, 34, bw, 24, P, false);
     hpBar(W - 22 - bw, 34, bw, 24, E, true);
+    for (const [f, rt] of [[P, false], [E, true]]) {
+      if (!(f.iceSh > 0)) continue;
+      const x = rt ? W - 22 - bw : 22, ww = bw * clamp(f.iceSh / f.iceMax, 0, 1);
+      ctx.fillStyle = 'rgba(10,20,40,.65)'; Robot.rr(ctx, x, 60, bw, 6, 3); ctx.fill();
+      ctx.fillStyle = f.iceT < 1.5 && Math.sin(time * 26) < 0 ? '#7fd8ff' : '#c8f6ff'; Robot.rr(ctx, rt ? x + bw - ww : x, 60, ww, 6, 3); ctx.fill();
+      outlinedText('❄️', rt ? x - 6 : x + bw + 6, 64, 13, '#c8f6ff', rt ? 'right' : 'left');
+    }
     enBar(22, 68, 220, 11, P, false);
     enBar(W - 22 - 220, 68, 220, 11, E, true);
     outlinedText(P.power === 'semua' ? POWERS[POWER_IDS[P.powerIdx % POWER_IDS.length]].ikon : POWERS[P.power] ? POWERS[P.power].ikon : '⚡', 250, 73, 17, '#ffe14d', 'left');
@@ -4104,6 +4241,7 @@ const Game = (() => {
     drawGroundParts();
     drawSuperBack();
     for (const f of order) drawFighter(f);
+    for (const f of order) drawIceShield(f);
     drawSuperFront();
     for (const f of order) drawPowerFx(f);
     drawProjs();
@@ -4168,6 +4306,7 @@ const Game = (() => {
     get scene() { return scene; }, get phase() { return phase; }, get paused() { return paused; }, get level() { return level; },
     debug: () => ({ P, E, projs, sup: superSeq }),
     superReady: () => !!(P && scene === 'fight' && P.superE >= 100),
+    iceHud: () => (P && scene === 'fight' ? { on: P.iceSh > 0, cd: P.iceCd, max: P.iceCdMax } : null),
     vehHud: () => (P && scene === 'fight' && P.vehicle ? VEHICLES[P.veh] : null)
   };
 })();
