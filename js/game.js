@@ -125,7 +125,7 @@ const Game = (() => {
   const mountPos = (f, key) => { const m = (MOUNT[f.veh] || MOUNT.car)[key]; return { x: f.x + f.facing * m[0] * f.size, y: f.y + m[1] * f.size }; };
   const bodyTop = tg => tg.vehicle ? tg.y - (VEHICLES[tg.veh] || VEHICLES.car).h * tg.size : tg.y - 330 * tg.size;
   const POWER_IDS = Object.keys(POWERS);
-  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa', api: 'Tinju Berapi Maksimum', jelly: 'Hujan Jellyfish' };
+  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa', api: 'Tinju Berapi Maksimum', jelly: 'Hentakan Erase Jellyfish' };
   for (const id of POWER_IDS) POWERS[id].sup = SUPER_INFO[id];
   // Sarung Tangan Kosmik (rekaan asli): 6 Teras Kosmik — satu untuk setiap kuasa robot
   POWERS.kosmik = { ikon: '🧤', nama: 'Sarung Tangan Kosmik', desc: '6 Teras Kosmik menyerang satu demi satu, kemudian Tinju Kosmik gergasi', harga: 0, wind: 0.75, act: 1.25, rec: 0.4, sup: 'Nova Kosmik' };
@@ -1781,7 +1781,7 @@ const Game = (() => {
     gerhana: { nama: 'GERHANA PENUH', ikon: '🌑', col: '#ff1744', desc: 'Gerhana di langit, 10 bayang robot menyerang, kemudian sinar gerhana' },
     api: { nama: 'TINJU BERAPI MAKSIMUM', ikon: '🔥', col: '#ff7a1a', desc: 'Penumbuk menyala, 10 tumbukan api, uppercut, kemudian HENTAKAN API gergasi dari langit!' },
     api1000: { nama: '1000 KAWAL API', ikon: '🔥', col: '#ff5a1a', desc: 'Langit jadi merah, 1000 bola api jatuh ke atas musuh, kemudian BOLA API GERGASI!' },
-    jelly: { nama: 'HUJAN JELLYFISH', ikon: '🪼', col: '#ff7ad9', desc: 'Terapung & tembak jellyfish ke atas, hujan jellyfish menyengat musuh, kemudian JELLYFISH GERGASI!' },
+    jelly: { nama: 'HENTAKAN ERASE JELLYFISH', ikon: '🪼', col: '#ff7ad9', desc: 'Hujan jellyfish menyengat musuh, kemudian JELLYFISH GERGASI menghentak & ERASE musuh!' },
     ais1200: { nama: '1200 PELINDUNG AIS', ikon: '❄️', col: '#bff6ff', desc: 'Kubah ais gergasi, 1200 perisai ais terbang ke musuh, musuh beku, kemudian PERISAI AIS GERGASI! Dapat Pelindung Ais percuma selepas itu!' },
     laser1000: { nama: 'HENTAKAN 1000 LASER', ikon: '💥', col: '#5ff6ff', desc: 'Hentak bumi, 1000 laser menembak musuh dari langit, kemudian HENTAKAN gergasi dengan tiang-tiang laser!' },
     gerhana1000: { nama: '1000 TUMBUKAN SUPER WARNA GERHANA', ikon: '👊', col: '#ff1744', desc: 'SUPER paling istimewa: gerhana di langit, 1000 tumbukan pelbagai warna, kemudian penumbuk gerhana gergasi!' },
@@ -2454,7 +2454,7 @@ const Game = (() => {
       S.fb = S.fb.filter(b => !b.dead);
     },
 
-    // 🪼 HUJAN JELLYFISH: terapung, tembak jellyfish ke atas, hujan jellyfish menyengat, jellyfish gergasi
+    // 🪼 HENTAKAN ERASE JELLYFISH: tembak jellyfish ke atas, hujan jellyfish menyengat, jellyfish gergasi menghentak & 'erase' musuh
     jelly(S, tt, dt) {
       const f = S.f, o = S.o;
       if (!S.init) { S.init = 1; S.up = []; S.fall = []; S.count = 0; S.big = 0; S.n3 = 0; S.bx = o.x; S.by = -160; }
@@ -2482,12 +2482,17 @@ const Game = (() => {
           }
         }
         S.count = Math.min(500, Math.round(((tt - 0.45) / 1.75) * 500));
-      } else if (tt < 2.9) {
+      } else if (tt < 2.95) {
         S.count = 500;
         if (S.stage < 3) { S.stage = 3; Sfx.play('superCharge'); while (S.n1 < HITS) { if (!sting(o.x, o.y - 190 * o.size)) return; } }
         S.pose = 'superUp'; f.z = Math.max(0, f.z - 150 * dt);
-        S.big = Math.min(1, (tt - 2.2) / 0.5);
-        S.bx = o.x; S.by = -160 + (o.y - 360 * o.size + 160) * (1 - Math.pow(1 - S.big, 2));
+        // jellyfish gergasi turun, naik sedikit, kemudian HENTAK ke bawah atas musuh
+        S.big = Math.min(1, (tt - 2.2) / 0.4);
+        const hov = o.y - 430 * o.size, slamY = o.y - 150 * o.size;
+        S.bx = o.x;
+        if (tt < 2.62) S.by = -160 + (hov + 160) * (1 - Math.pow(1 - S.big, 2));
+        else if (tt < 2.82) S.by = hov - 45 * Math.sin(((tt - 2.62) / 0.2) * Math.PI / 2);
+        else { const u = Math.min(1, (tt - 2.82) / 0.13); S.by = hov - 45 + (slamY - hov + 45) * u * u; if (!S.slamSfx) { S.slamSfx = 1; Sfx.play('superCharge'); } }
         if (o.state === 'hurt') o.stun = Math.max(o.stun, o.stateT + 0.3);
         if (S.big > 0.6 && Math.random() < dt * 14) {
           parts.push({ t: 'zap', x: S.bx + rnd(-70, 70), y: S.by + 80, x2: o.x + rnd(-30, 30), y2: o.y - rnd(80, 260) * o.size, c: pick(JELLY_C), life: 0.15, max: 0.15 });
@@ -2497,16 +2502,28 @@ const Game = (() => {
         if (S.stage === 3) {
           S.stage = 4;
           while (S.n1 < HITS) { if (!sting(o.x, o.y - 190 * o.size)) return; }
+          const ex = o.x, ey = o.y - 170 * o.size;
           superFinal(S, 0.58, { launch: 900, push: 260, sfx: 'zap' });
           if (!superSeq) return;
-          Sfx.play('explode'); flash = Math.max(flash, 0.4);
-          for (let i = 0; i < 10; i++) parts.push({ t: 'zap', x: S.bx + rnd(-90, 90), y: S.by + 60, x2: o.x + rnd(-60, 60), y2: o.y - rnd(40, 300) * o.size, c: pick(JELLY_C), big: true, life: 0.3, max: 0.3 });
-          sparks(o.x, o.y - 160 * o.size, '#ffffff', 26, 650); ring(o.x, o.y - 160 * o.size, 'rgba(255,122,217,', 420);
-          floatText(clamp(f.x, 180, W - 180), GROUND - 260, 'SENGATAN GERGASI!', '#ff7ad9', 40);
+          // 💥 HENTAKAN: gegaran tanah + gelombang
+          Sfx.play('explode'); Sfx.play('shatter', 0.7); flash = Math.max(flash, 0.3); shake = Math.max(shake, 22);
+          for (let i = 0; i < 10; i++) parts.push({ t: 'zap', x: S.bx + rnd(-90, 90), y: S.by + 60, x2: ex + rnd(-60, 60), y2: GROUND - rnd(0, 300) * o.size, c: pick(JELLY_C), big: true, life: 0.3, max: 0.3 });
+          ring(ex, GROUND - 6, 'rgba(255,255,255,', 460); ring(ex, GROUND - 6, 'rgba(255,122,217,', 320);
+          sparks(ex, GROUND - 10, '#ffd6f5', 22, 700);
+          // ✖ ERASE: musuh "dipadam" sekejap — pecah jadi kepingan piksel
+          S.erase = 0.01; S.px = [];
+          for (let i = 0; i < 46; i++) S.px.push({ x: ex + rnd(-55, 55) * o.size, y: ey + rnd(-150, 150) * o.size, vx: rnd(-420, 420), vy: rnd(-520, 120), s: rnd(7, 15), c: pick(['#ffffff', '#ffffff', '#ff7ad9', '#7df9ff', o.d.main]), life: rnd(0.5, 0.9) });
+          floatText(clamp(f.x, 200, W - 200), GROUND - 260, 'HENTAKAN ERASE!', '#ff7ad9', 40);
+          S.stamp = 0.9; S.sx2 = clamp(ex, 150, W - 150);
         }
+        // musuh hilang (erase) kemudian muncul semula
+        if (S.erase > 0) S.erase = tt < 3.0 ? Math.min(1, S.erase + dt * 9) : tt < 3.3 ? 1 : Math.max(0, 1 - (tt - 3.3) / 0.25);
+        for (const q of S.px || []) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 900 * dt; q.life -= dt; }
+        if (S.px) S.px = S.px.filter(q => q.life > 0);
+        S.stamp = Math.max(0, (S.stamp || 0) - dt);
         S.big = Math.max(0, S.big - dt * 2.5); S.by -= 500 * dt;
         S.pose = 'win'; f.z = Math.max(0, f.z - 400 * dt);
-        if (tt > 3.6) { superEnd(); return; }
+        if (tt > 3.65) { superEnd(); return; }
       }
       for (const b of S.up) { b.y += b.vy * dt; b.a += dt * 6; }
       S.up = S.up.filter(b => b.y > -80);
@@ -3684,6 +3701,7 @@ const Game = (() => {
     if (f.state === 'gasing' && f.phaseA === 'act') df = Object.assign({}, f, { facing: Math.sin(f.stateT * 40) > 0 ? f.facing : -f.facing });
     if (f.state === 'spin' && f.phaseA === 'wind' && f.stateT > MOVES.spin.wind * 0.3) df = Object.assign({}, f, { facing: -f.facing });
     if (f.vanish > 0) ctx.globalAlpha = 1 - f.vanish * 0.92;
+    if (superSeq && superSeq.type === 'jelly' && superSeq.o === f && superSeq.erase > 0) ctx.globalAlpha = Math.min(ctx.globalAlpha, 1 - superSeq.erase * 0.96);
     Robot.draw(ctx, df, f.flash > 0 ? 'flash' : undefined);
     ctx.globalAlpha = 1;
     drawSword(f);
@@ -4447,8 +4465,20 @@ const Game = (() => {
     if (S.type === 'jelly') {
       for (const b of S.up || []) drawJelly(b.x, b.y, b.r, b.c, b.a);
       for (const b of S.fall || []) drawJelly(b.x, b.y, b.r, b.c, b.a);
-      if (S.big > 0.02) drawJelly(S.bx, S.by, 100 * S.big, '#ff7ad9', time * 3);
-      if (S.stage === 3) outlinedText('JELLYFISH GERGASI!', W / 2, 150, 36, '#ffd6f5', 'center', '#2a0a3a', 520);
+      if (S.big > 0.02) {
+        const sq = S.stage === 3 && tt > 2.85 ? Math.min(1, (tt - 2.85) / 0.1) : S.stage === 4 ? Math.max(0, 1 - (tt - 2.95) / 0.2) : 0;
+        ctx.save(); ctx.translate(S.bx, S.by); ctx.scale(1 + sq * 0.28, 1 - sq * 0.3);
+        drawJelly(0, 0, 100 * S.big, '#ff7ad9', time * 3); ctx.restore();
+      }
+      for (const q of S.px || []) { ctx.globalAlpha = Math.min(1, q.life * 2); ctx.fillStyle = q.c; ctx.fillRect(q.x - q.s / 2, q.y - q.s / 2, q.s, q.s); ctx.strokeStyle = '#2a0a3a'; ctx.lineWidth = 2; ctx.strokeRect(q.x - q.s / 2, q.y - q.s / 2, q.s, q.s); }
+      ctx.globalAlpha = 1;
+      if (S.stamp > 0) {
+        const k = 1 + Math.max(0, S.stamp - 0.75) * 4;
+        ctx.save(); ctx.translate(S.sx2, GROUND - 75); ctx.rotate(-0.1); ctx.globalAlpha = Math.min(1, S.stamp * 3);
+        outlinedText('ERASE!', 0, 0, 58 * k, '#ffffff', 'center', '#ff2fb3', 400);
+        ctx.restore(); ctx.globalAlpha = 1;
+      }
+      if (S.stage === 3) outlinedText(tt > 2.62 ? 'HENTAKAN JELLYFISH!' : 'JELLYFISH GERGASI!', W / 2, 150, 36, '#ffd6f5', 'center', '#2a0a3a', 560);
       else if (tt >= 0.45 && S.stage < 3) {
         const pulse = 1 + Math.sin(time * 18) * 0.04;
         outlinedText(`${S.count} JELLYFISH!`, W / 2, banner ? 128 : 175, 44 * pulse, Math.floor(time * 10) % 2 ? '#ff7ad9' : '#7df9ff', 'center', '#2a0a3a', 760);
