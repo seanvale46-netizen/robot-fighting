@@ -37,10 +37,11 @@ const Robot = (() => {
       return {
         main: m(d.main), mainL: m(mix(d.main, '#ffffff', 0.38)), mainD: m(mix(d.main, '#000000', 0.3)),
         metal: m(metal), metalD: m(mix(metal, '#000000', 0.4)), accent: m(d.accent),
+        leg: m(d.leg || d.main), legL: m(mix(d.leg || d.main, '#ffffff', 0.38)), leg2: m(d.leg2 || d.accent),
         glow: d.glow, joint: m('#384055'), out: OUT
       };
     };
-    const solid = (c, o) => ({ main: c, mainL: c, mainD: c, metal: c, metalD: c, accent: c, glow: c, joint: c, out: o || c });
+    const solid = (c, o) => ({ main: c, mainL: c, mainD: c, metal: c, metalD: c, accent: c, leg: c, legL: c, leg2: c, glow: c, joint: c, out: o || c });
     d._p = { front: mk(false), back: mk(true), flash: solid('#ffffff', '#fff3c4'), ghost: solid(d.glow) };
     return d._p;
   }
@@ -111,15 +112,15 @@ const Robot = (() => {
     // pelindung peha
     const m1 = { x: hp.x + (l.kn.x - hp.x) * 0.15, y: hp.y + (l.kn.y - hp.y) * 0.15 };
     const m2 = { x: hp.x + (l.kn.x - hp.x) * 0.82, y: hp.y + (l.kn.y - hp.y) * 0.82 };
-    bar(ctx, m1, m2, 34, P.main, P.out, P.mainL);
+    bar(ctx, m1, m2, 34, P.leg, P.out, P.legL);
     // betis (but)
-    bar(ctx, l.kn, l.ft, 38, P.main, P.out, P.mainL);
+    bar(ctx, l.kn, l.ft, 38, P.leg, P.out, P.legL);
     const s1 = { x: l.kn.x + (l.ft.x - l.kn.x) * 0.55, y: l.kn.y + (l.ft.y - l.kn.y) * 0.55 };
     const s2 = { x: l.kn.x + (l.ft.x - l.kn.x) * 0.8, y: l.kn.y + (l.ft.y - l.kn.y) * 0.8 };
-    bar(ctx, s1, s2, 40, P.accent, P.out);
+    bar(ctx, s1, s2, 40, P.leg2, P.out);
     // lutut
     circle(ctx, l.kn.x, l.kn.y, 14, P.joint, P.out);
-    circle(ctx, l.kn.x, l.kn.y, 6, P.accent);
+    circle(ctx, l.kn.x, l.kn.y, 6, P.leg2);
     // tapak kaki
     ctx.save();
     ctx.translate(l.ft.x, l.ft.y);
@@ -132,7 +133,7 @@ const Robot = (() => {
     ctx.closePath();
     ctx.fillStyle = P.metalD; ctx.fill();
     ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
-    rr(ctx, 10, -6, 28, 12, 6); ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
+    rr(ctx, 10, -6, 28, 12, 6); ctx.fillStyle = P.leg; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
     ctx.restore();
   }
 
@@ -315,6 +316,23 @@ const Robot = (() => {
       ctx.lineWidth = 3; ctx.stroke();
       // telinga
       circle(ctx, -6, -22, 8, P.accent, P.out);
+    } else if (type === 'pelangi') {
+      // 😊 kepala bermuka + 🌈 topi pelangi (rekaan Syahmi)
+      rr(ctx, -22, -46, 48, 48, 18);
+      ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      rr(ctx, -4, -38, 30, 32, 11); ctx.fillStyle = '#fff4cc'; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
+      circle(ctx, 5, -27, 5.5, '#ffffff', P.out); circle(ctx, 18, -27, 5.5, '#ffffff', P.out);
+      circle(ctx, 6.5, -26.5, 2.6, P.out); circle(ctx, 19.5, -26.5, 2.6, P.out);
+      ctx.beginPath(); ctx.arc(12, -17, 7, 0.15 * Math.PI, 0.85 * Math.PI); ctx.lineWidth = 3; ctx.strokeStyle = P.out; ctx.stroke();
+      circle(ctx, 0, -15, 3, 'rgba(255,120,140,.7)'); circle(ctx, 24, -15, 3, 'rgba(255,120,140,.7)');
+      const RB = ['#ff3d3d', '#ff9f1c', '#ffe14d', '#3ddc84', '#2f7de1', '#8e44ad'];
+      const dome = () => { ctx.beginPath(); ctx.moveTo(-20, -48); ctx.bezierCurveTo(-20, -86, 24, -86, 24, -48); ctx.closePath(); };
+      ctx.save(); dome(); ctx.clip();
+      for (let i = 0; i < 6; i++) { ctx.fillStyle = RB[i]; ctx.fillRect(-24, -80 + i * 5.6, 52, 6.2); }
+      ctx.restore();
+      dome(); ctx.lineWidth = 3.5; ctx.strokeStyle = P.out; ctx.stroke();
+      rr(ctx, -30, -53, 66, 9, 4.5); ctx.fillStyle = '#ff3d3d'; ctx.fill(); ctx.lineWidth = 3.5; ctx.stroke();
+      circle(ctx, 2, -79, 6, '#ffffff', P.out);
     } else if (type === 'mono') {
       circle(ctx, 0, -22, 26, P.main, P.out);
       rr(ctx, -14, -44, 20, 7, 3.5); ctx.fillStyle = P.mainL; ctx.fill();

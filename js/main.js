@@ -433,7 +433,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 39;
+  const APP_V = 40;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -448,6 +448,8 @@
     }).catch(() => {});
   }
   checkVersion(true);
+  // 🌈 HADIAH: robot TOPI PELANGI (lukisan Syahmi) percuma untuk semua pemain
+  if (!Save.d.chars.includes('topipelangi')) { Save.d.chars.push('topipelangi'); Save.save(); setTimeout(() => toast('🌈 HADIAH! Robot lukisan Syahmi, TOPI ZEK YEAH, kini milik kamu. Pilih di ▶ MAIN!'), 2600); }
   // 🔥 HADIAH: robot BARA (kawal api) percuma untuk semua pemain
   if (!Save.d.chars.includes('bara')) { Save.d.chars.push('bara'); Save.save(); setTimeout(() => toast('🔥 HADIAH! Robot BARA (Kawal Api) kini milik kamu. Pilih di MAIN!'), 1500); }
   setInterval(() => { if (Game.scene !== 'fight') checkVersion(false); }, 180000);
@@ -516,12 +518,14 @@
         '<div class="bd-h">Aksesori (tekan untuk pasang / tanggal, boleh pasang semua!):</div><div class="bd-grid c4">' +
         B.gear.map(([id, ik, nm]) => opt(draft.gear && draft.gear[id], ik, nm + (draft.gear && draft.gear[id] ? ' ✔' : ''), `data-gear="${id}"`)).join('') + '</div>';
     } else if (bdTab === 'color') {
-      const row = (key, label) => {
-        const own = !B.colors[key].includes(draft[key]);
-        return `<div class="bd-sw-row"><b>${label}</b><label class="bd-sw pick${own ? ' on' : ''}" style="--c:${own ? draft[key] : '#fff'}" aria-label="${label} pilih sendiri"><input type="color" data-pick="${key}" value="${draft[key]}"></label>` +
-          B.colors[key].map(c => `<button class="bd-sw${draft[key] === c ? ' on' : ''}" style="--c:${c}" data-ck="${key}" data-c="${c}" aria-label="${label} ${c}"></button>`).join('') + '</div>';
+      // fb = warna asal bila belum dipilih (kaki ikut badan / hiasan)
+      const row = (key, label, fb) => {
+        const val = draft[key] || (fb && draft[fb]) || '#ffffff';
+        const own = !B.colors[key].includes(val);
+        return `<div class="bd-sw-row"><b>${label}</b><label class="bd-sw pick${own ? ' on' : ''}" style="--c:${own ? val : '#fff'}" aria-label="${label} pilih sendiri"><input type="color" data-pick="${key}" value="${val}"></label>` +
+          B.colors[key].map(c => `<button class="bd-sw${val === c ? ' on' : ''}" style="--c:${c}" data-ck="${key}" data-c="${c}" aria-label="${label} ${c}"></button>`).join('') + '</div>';
       };
-      h = '<div class="bd-h">Tekan 🌈 untuk campur warna sendiri (apa-apa warna!):</div>' + row('main', '🎨 Badan') + row('metal', '🔩 Besi') + row('accent', '✨ Hiasan') + row('glow', '💡 Cahaya');
+      h = '<div class="bd-h">Tekan 🌈 untuk campur warna sendiri (apa-apa warna!):</div>' + row('main', '🎨 Badan') + row('metal', '🔩 Besi') + row('accent', '✨ Hiasan') + row('glow', '💡 Cahaya') + row('leg', '🦵 Kaki', 'main') + row('leg2', '🦵 Kaki 2', 'accent');
     } else if (bdTab === 'veh') {
       h = '<div class="bd-h">Tekan 🔄 dalam pertarungan untuk bertukar jadi:</div><div class="bd-grid c4">' +
         Object.entries(Game.VEHICLES).map(([id, v]) => opt(draft.veh === id, v.ikon, `<b>${v.nama}</b><br>👊 ${v.n1}<br>🦶 ${v.n2}`, `data-veh="${id}"`)).join('') + '</div>';

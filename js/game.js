@@ -73,6 +73,8 @@ const Game = (() => {
     // 🔥 BARA (kawal api)
     bolaapi: { wind: 0.2, act: 0.1, rec: 0.32, noMelee: true, proj: 'fireball', en: 6, name: 'BOLA API!' },
     apiseribu: { wind: 0.2, act: 0.1, rec: 0.32, noMelee: true, proj: 'efire', en: 6, name: 'BOLA API 1000!' },
+    boosthoi: { wind: 0.1, act: 0.3, rec: 0.26, range: 185, dmg: 12, push: 320, launch: 600, en: 9, shake: 10, fx: 'kick', dashV: 560, name: 'BOOST HOI!' },
+    spikemerah: { wind: 0.2, act: 0.1, rec: 0.36, noMelee: true, proj: 'rspike', en: 6, name: 'SPIKE MERAH!' },
     aisseribu: { wind: 0.2, act: 0.1, rec: 0.34, noMelee: true, proj: 'eice', en: 6, name: 'BOLA AIS 1000!' },
     jellyup: { wind: 0.2, act: 0.1, rec: 0.36, noMelee: true, proj: 'jellyup', en: 6, name: 'TEMBAK KE ATAS!' },
     megapunch: { wind: 0.3, act: 0.14, rec: 0.36, range: 235, dmg: 15, push: 620, launch: 380, en: 10, shake: 14, fx: 'punch', dashV: 650, big: true, name: 'TUMBUKAN BESAR!' },
@@ -109,6 +111,7 @@ const Game = (() => {
     cakera: { ikon: '⚙️', nama: 'Ribut Cakera', desc: '5 cakera gergaji terbang & berpatah balik', harga: 0, wind: 0.3, act: 0.5, rec: 0.35 },
     jelly: { ikon: '🪼', nama: 'Tembak Ke Atas', desc: '5 jellyfish ditembak ke atas, kemudian jatuh menyengat musuh ⚡', harga: 1500, wind: 0.3, act: 0.65, rec: 0.35 },
     mega: { ikon: '👊', nama: 'Tumbukan Besar', desc: 'Penumbuk jadi GERGASI & tumbuk musuh — gelombang kejutan!', harga: 1600, wind: 0.45, act: 0.3, rec: 0.4 },
+    boostspike: { ikon: '🔺', nama: 'Boost Spike', desc: 'Boost meluru ke depan, kemudian 3 spike merah keluar dari tanah — HOI! HOI! HOI!', harga: 1200, wind: 0.3, act: 0.85, rec: 0.35 },
     apiais: { ikon: '☄️', nama: 'Bola Api & Ais 1000', desc: 'Tembak bola api 🔥 & bola ais ❄️ bertubi-tubi, kemudian BOLA AIS GERGASI — musuh beku!', harga: 2000, wind: 0.35, act: 0.85, rec: 0.35 },
     api: { ikon: '🔥', nama: 'Kawal Api', desc: '3 tiang api meletus di bawah musuh, kemudian bola api gergasi', harga: 0, wind: 0.35, act: 1.25, rec: 0.35 },
   };
@@ -132,7 +135,7 @@ const Game = (() => {
   const mountPos = (f, key) => { const m = (MOUNT[f.veh] || MOUNT.car)[key]; return { x: f.x + f.facing * m[0] * f.size, y: f.y + m[1] * f.size }; };
   const bodyTop = tg => tg.vehicle ? tg.y - (VEHICLES[tg.veh] || VEHICLES.car).h * tg.size : tg.y - 330 * tg.size;
   const POWER_IDS = Object.keys(POWERS);
-  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa', api: 'Tinju Berapi Maksimum', jelly: 'Hentakan Erase Jellyfish', mega: 'Tumbukan Mega', apiais: 'Panawan Peti Maksimum' };
+  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa', api: 'Tinju Berapi Maksimum', jelly: 'Hentakan Erase Jellyfish', mega: 'Tumbukan Mega', apiais: 'Panawan Peti Maksimum', boostspike: 'Mega Spike' };
   for (const id of POWER_IDS) POWERS[id].sup = SUPER_INFO[id];
   // Sarung Tangan Kosmik (rekaan asli): 6 Teras Kosmik — satu untuk setiap kuasa robot
   POWERS.kosmik = { ikon: '🧤', nama: 'Sarung Tangan Kosmik', desc: '6 Teras Kosmik menyerang satu demi satu, kemudian Tinju Kosmik gergasi', harga: 0, wind: 0.75, act: 1.25, rec: 0.4, sup: 'Nova Kosmik' };
@@ -260,6 +263,8 @@ const Game = (() => {
     tinjuapiW: POSE.jabW, tinjuapiA: POSE.jabA, tinjuapiB: POSE.crossA, tinjuapiL: POSE.upperA,
     apiW: POSE.petirW, apiA: POSE.plasmaA,
     apiaisW: POSE.petirW, apiaisA: POSE.plasmaA,
+    boostspikeW: POSE.chargeW, boostspikeA: POSE.stompA,
+    boosthoiW: CROUCH, boosthoiA: POSE.kneejetA, spikemerahW: POSE.icespikeW, spikemerahA: POSE.icespikeA,
     apiseribuW: POSE.plasmaW, apiseribuA: POSE.plasmaA, aisseribuW: POSE.aisW, aisseribuA: POSE.aisA,
   });
   Object.assign(POSE, {
@@ -358,6 +363,9 @@ const Game = (() => {
     { id: 'bara', nama: 'BARA', ikon: '🔥', jenis: 'Pengawal api: tinju berapi & hentakan api! (HADIAH percuma)', harga: 0, power: 'api', size: 1.04, veh: 'car',
       d: { main: '#e8401c', metal: '#3a2626', accent: '#ffb000', glow: '#ffe066', head: 'kilat', bulk: 1.12, gauntlet: true, spikes: true },
       stat: { hp: 1.05, dmg: 1.08, spd: 1.02 }, fp: 'bolaapi', fk: 'hentakapi', sig: 'tinjuapi' },
+    { id: 'topipelangi', nama: 'TOPI ZEK YEAH', ikon: '🌈', jenis: 'Robot lukisan Syahmi! Topi pelangi, Boost Spike & SUPER MEGA SPIKE — HOI HOI HOI! (HADIAH percuma)', harga: 0, power: 'boostspike', size: 1.02, veh: 'car',
+      d: { main: '#ffd21f', metal: '#1f1f27', accent: '#ff3d3d', glow: '#fff3a0', head: 'pelangi', bulk: 1.08, jet: true, leg: '#2f7de1', leg2: '#ffffff' },
+      stat: { hp: 1.05, dmg: 1.05, spd: 1.08 }, fp: 'boosthoi', fk: 'spikemerah', sig: 'tinju' },
     { id: 'megabot', nama: 'ROBOT MEGA', ikon: '👊', jenis: 'Robot tinju gergasi dari Dunia Fayyadh: tumbukan besar & TUMBUKAN MEGA!', harga: 1600, unlockLevel: 33, power: 'mega', size: 1.08, veh: 'truck',
       d: { main: '#e8452c', metal: '#3a3f4b', accent: '#ffd23f', glow: '#ffb02e', head: 'visor', bulk: 1.3, gauntlet: true },
       stat: { hp: 1.15, dmg: 1.18, spd: 0.92 }, fp: 'megapunch', fk: 'hammer', sig: 'tinju' },
@@ -389,7 +397,7 @@ const Game = (() => {
   const BUILD = {
     heads: [['visor', '🤖', 'Visor'], ['antena', '📡', 'Antena'], ['mahkota', '👑', 'Mahkota'], ['mono', '👁️', 'Mata Satu'], ['kotak', '📦', 'Kotak'],
       ['raksasa', '👹', 'Raksasa'], ['badak', '🦏', 'Badak'], ['kilat', '⚡', 'Kilat'], ['pendekar', '🥷', 'Pendekar'], ['kristal', '💎', 'Kristal'],
-      ['helang', '🦅', 'Helang'], ['jerung', '🦈', 'Jerung'], ['gorila', '🦍', 'Gorila'], ['magnet', '🧲', 'Magnet'], ['gergaji', '⚙️', 'Gergaji'], ['jelly', '🪼', 'Jellyfish']],
+      ['helang', '🦅', 'Helang'], ['jerung', '🦈', 'Jerung'], ['gorila', '🦍', 'Gorila'], ['magnet', '🧲', 'Magnet'], ['gergaji', '⚙️', 'Gergaji'], ['jelly', '🪼', 'Jellyfish'], ['pelangi', '🌈', 'Topi Pelangi']],
     bodies: {
       laju: { nama: 'Laju', ikon: '💨', desc: 'Ringan & pantas', bulk: 0.9, size: 0.96, stat: { hp: 0.9, dmg: 0.95, spd: 1.2 } },
       seimbang: { nama: 'Seimbang', ikon: '⚖️', desc: 'Sederhana semua', bulk: 1.05, size: 1, stat: { hp: 1, dmg: 1, spd: 1 } },
@@ -404,6 +412,8 @@ const Game = (() => {
       metal: ['#c3ccd8', '#d9b44a', '#4a4a66', '#2b2b2b', '#eef2f6', '#b87333'],
       accent: ['#ffd23f', '#ff5a36', '#00d1ff', '#7dff6b', '#ff2fd2', '#ffffff', '#141a2c', '#ff1744'],
       glow: ['#5ff6ff', '#ffe066', '#ff4df0', '#7dff6b', '#ff3b3b', '#ffffff', '#b388ff', '#ff9f1c'],
+      leg: ['#2f7de1', '#ffffff', '#1f1f27', '#e63946', '#3fa34d', '#f5c400', '#8e2bd6', '#ff7a1a'],
+      leg2: ['#ffffff', '#2f7de1', '#ffd23f', '#141a2c', '#ff1744', '#7dff6b'],
     },
     nama1: ['KILAT', 'BESI', 'GURUH', 'NAGA', 'HELANG', 'HARIMAU', 'RIBUT', 'BINTANG', 'API', 'TITAN', 'BAYU', 'KOMET', 'SINGA', 'PETIR'],
     nama2: ['MERAH', 'BIRU', 'EMAS', 'HITAM', 'PERKASA', 'SAKTI', 'X', 'JAYA', 'MAKS', 'SUPER', '2000', 'HIJAU'],
@@ -418,6 +428,7 @@ const Game = (() => {
     const hx = (v, k) => (/^#[0-9a-f]{6}$/i.test(v) ? v : BUILD.def[k]);
     const sz = BUILD.sizes[c.sz] || BUILD.sizes.biasa;
     const d = { main: hx(c.main, 'main'), metal: hx(c.metal, 'metal'), accent: hx(c.accent, 'accent'), glow: hx(c.glow, 'glow'), head: c.head, bulk: b.bulk };
+    for (const k of ['leg', 'leg2']) if (/^#[0-9a-f]{6}$/i.test(c[k] || '')) d[k] = c[k];
     for (const [g] of BUILD.gear) if (c.gear && c.gear[g]) d[g] = true;
     return {
       id, custom: true, nama: String(c.nama || 'ROBOT SAYA').toUpperCase().slice(0, BUILD.maxNama), ikon: '🛠️', harga: 0,
@@ -440,6 +451,7 @@ const Game = (() => {
     bolaapi: 'Baling bola api yang menyala ke arah musuh', hentakapi: 'Hentak tanah, gelombang api meluru ke musuh', tinjuapi: '7 tumbukan berapi + uppercut api',
     jellyup: 'Tembak jellyfish ke atas — jatuh menyengat musuh dari langit',
     megapunch: 'Meluru & tumbuk dengan penumbuk gergasi',
+    boosthoi: 'Boost meluru dengan lutut roket — HOI!', spikemerah: 'Spike merah keluar dari tanah bawah musuh',
     apiseribu: 'Baling BOLA API 1000 yang menyala', aisseribu: 'Baling BOLA AIS 1000 — musuh beku!',
     disc: 'Baling cakera gergaji yang berpatah balik', sawdash: 'Meluru dengan gergaji berpusing', gergaji: '5 tetakan gergaji + pelancar',
   };
@@ -1309,6 +1321,8 @@ const Game = (() => {
     else if (m.proj === 'quake') {
       projs.push({ t: 'shock', x: f.x + f.facing * 70 * f.size, dir: f.facing, owner: f, tgt: o, hit: false, life: 0.55, dmg: 10, launch: 520, small: true, name: m.name });
       shake += 10; dust(f.x + f.facing * 40, GROUND, 14, 1.5); Sfx.play('kick');
+    } else if (m.proj === 'rspike') {
+      projs.push({ t: 'rspike', x: clamp(o.x + o.vx * 0.2, LEFT + 40, RIGHT - 40), delay: 0.34, h: 190, w: 66, owner: f, tgt: o, fired: false, life: 0.5, max: 0.5, dmg: 10, launch: 760, name: m.name, hoi: true });
     } else if (m.proj === 'spike') {
       projs.push({ t: 'spike', x: clamp(o.x + o.vx * 0.2, LEFT + 40, RIGHT - 40), delay: 0.38, owner: f, tgt: o, fired: false, life: 0.45, max: 0.45, dmg: 10, name: m.name });
       Sfx.play('freeze');
@@ -1574,6 +1588,20 @@ const Game = (() => {
           } else {
             projs.push({ t: 'megawave', x: fx, y: GROUND - 120 * f.size, vx: f.facing * 950, owner: f, tgt: o, life: 0.7, r: 60 * f.size, F: f.facing });
           }
+        }
+      }
+      return;
+    }
+    if (id === 'boostspike') {
+      // 🔺 BOOST SPIKE: boost meluru, kemudian 3 spike merah (sederhana) — HOI! HOI! HOI!
+      if (f.phaseA === 'wind') { if (Math.random() < 0.7) flames(f.x - f.facing * 50 * f.size, f.y - 210 * f.size, 1, 0.6, 80); return; }
+      if (f.phaseA === 'act') {
+        const dist = (o.x - f.x) * f.facing;
+        if (at < 0.25 && dist > 260 * f.size) { f.x += f.facing * 1300 * dt; f.thrust = 1; if (Math.random() < 0.8) dust(f.x - f.facing * 40, GROUND, 1, 0.8); }
+        const want = Math.min(3, Math.floor(at / 0.18) + 1);
+        while (f.pwCount < want) {
+          const i = f.pwCount++, last = i === 2;
+          projs.push({ t: 'rspike', x: clamp(o.x + o.vx * 0.15, LEFT + 40, RIGHT - 40), delay: 0.22, h: last ? 235 : 170, w: last ? 82 : 62, owner: f, tgt: o, fired: false, life: 0.5, max: 0.5, dmg: last ? 10 : 6, launch: last ? 820 : 480, name: last ? 'BOOST SPIKE!' : null, hoi: true });
         }
       }
       return;
@@ -1874,6 +1902,18 @@ const Game = (() => {
           const u = Math.max(0, p.life / p.max);
           for (let i = 0; i < 2; i++) flames(p.x + rnd(-26, 26), GROUND - rnd(0, 240) * u, 1, 1.1, 220);
         }
+      } else if (p.t === 'rspike') {
+        if (!p.fired) {
+          p.delay -= dt;
+          if (p.delay <= 0) {
+            p.fired = true; Sfx.play('kick'); Sfx.play('slash', 0.6); shake += 7;
+            dust(p.x, GROUND, 6, 1.1);
+            for (let i = 0; i < 6; i++) parts.push({ t: 'debris', x: p.x + rnd(-30, 30), y: GROUND - 4, vx: rnd(-260, 260), vy: rnd(-620, -260), a: rnd(0, 6), va: rnd(-12, 12), s: rnd(6, 12), life: 0.9, max: 0.9, c: '#7a6a58' });
+            if (p.hoi) floatText(p.x + rnd(-20, 20), GROUND - p.h - 40, 'HOI!', '#ff5a5a', 30);
+            const tg = p.tgt;
+            if (Math.abs(tg.x - p.x) < p.w * 0.6 + 40 * tg.size && tg.z < p.h * 0.6) applyHit(p.owner, tg, { dmg: p.dmg, push: 60, launch: p.launch || 700, blockMul: 0.4, shake: 9, x: tg.x, y: GROUND - p.h * 0.5, sfx: 'kick', stop: 0.07, en: 4, name: p.name });
+          }
+        } else p.life -= dt;
       } else if (p.t === 'spike') {
         if (!p.fired) {
           p.delay -= dt;
@@ -1937,6 +1977,7 @@ const Game = (() => {
     gerhana: { nama: 'GERHANA PENUH', ikon: '🌑', col: '#ff1744', desc: 'Gerhana di langit, 10 bayang robot menyerang, kemudian sinar gerhana' },
     api: { nama: 'TINJU BERAPI MAKSIMUM', ikon: '🔥', col: '#ff7a1a', desc: 'Penumbuk menyala, 10 tumbukan api, uppercut, kemudian HENTAKAN API gergasi dari langit!' },
     api1000: { nama: '1000 KAWAL API', ikon: '🔥', col: '#ff5a1a', desc: 'Langit jadi merah, 1000 bola api jatuh ke atas musuh, kemudian BOLA API GERGASI!' },
+    boostspike: { nama: 'MEGA SPIKE', ikon: '🔺', col: '#ff3d3d', desc: 'HOI! HOI! HOI! Lompat tinggi & hentak bumi, spike merah meluru, kemudian SATU SPIKE MEGA paling besar!' },
     apiais: { nama: 'PANAWAN PETI MAKSIMUM', ikon: '⚔️', col: '#ff9a3c', desc: 'Langit api & ais, 1000 bola api & 1000 bola ais, BOLA AIS PALING BESAR + TUMBUKAN MEGA — serangan MAKSIMUM 1000 DAMAGE!' },
     mega: { nama: 'TUMBUKAN MEGA', ikon: '👊', col: '#ffb02e', desc: 'Penumbuk membesar jadi SANGAT GERGASI, kemudian SATU tumbukan sahaja — KEPUM!' },
     jelly: { nama: 'HENTAKAN ERASE JELLYFISH', ikon: '🪼', col: '#ff7ad9', desc: 'Hujan jellyfish menyengat musuh, kemudian JELLYFISH GERGASI menghentak & ERASE musuh!' },
@@ -2533,6 +2574,62 @@ const Game = (() => {
       }
     },
 
+    // 🔺 MEGA SPIKE (TOPI PELANGI, lukisan Syahmi): HOI HOI HOI, hentak bumi, spike meluru, SATU SPIKE MEGA
+    boostspike(S, tt, dt) {
+      const f = S.f, o = S.o;
+      if (!S.init) { S.init = 1; S.F = f.facing; S.sp = []; S.warn = 0; S.big = null; S.stamp = 0; S.wx = o.x; }
+      const F = S.F;
+      for (const q of S.sp) q.t += dt;
+      S.sp = S.sp.filter(q => q.t < q.dur);
+      if (S.stage < 3 && o.state !== 'ko') { o.vx = 0; S.wx = clamp(o.x, LEFT + 60, RIGHT - 60); }
+      if (tt < 0.75) {
+        S.pose = 'superUp'; f.thrust = 1;
+        const u = tt / 0.75; f.z = Math.sin(u * Math.PI / 2) * 240;
+        const want = Math.min(3, Math.floor(tt / 0.25) + 1);
+        while (S.n2 < want) { S.n2++; floatText(clamp(f.x + rnd(-40, 40), 120, W - 120), GROUND - 330 - S.n2 * 40, 'HOI!', S.n2 === 3 ? '#ffe14d' : '#ff5a5a', 34 + S.n2 * 8); Sfx.play('whoosh'); }
+        S.warn = u * 0.6;
+      } else if (tt < 0.95) {
+        S.pose = 'stompA'; f.z = Math.max(0, 240 * (1 - (tt - 0.75) / 0.2));
+      } else if (tt < 1.6) {
+        if (S.stage === 0) { S.stage = 1; f.z = 0; Sfx.play('boom'); shake = Math.max(shake, 22); dust(f.x, GROUND, 18, 1.8); ring(f.x, GROUND - 6, 'rgba(255,90,90,', 260); }
+        S.pose = 'stompA';
+        const want = Math.min(5, Math.floor((tt - 0.95) / 0.11) + 1);
+        while (S.n1 < want) {
+          const i = S.n1++, x0 = f.x + F * 110 * f.size, x1 = S.wx - F * 50 * o.size;
+          const x = x0 + (x1 - x0) * (i / 4);
+          S.sp.push({ x, h: 110 + i * 28, w: 50 + i * 6, t: 0, dur: 0.55 });
+          Sfx.play('kick', 0.7); dust(x, GROUND, 4, 0.9); shake = Math.max(shake, 6);
+          superHit(S, 0.04, { push: 0, stun: 0.6, sfx: 'punch', stop: 0.01, shake: 3, x: S.wx, y: GROUND - 120 });
+          if (!superSeq) return;
+        }
+        S.warn = 0.6 + Math.min(0.4, ((tt - 0.95) / 0.65) * 0.4);
+      } else if (tt < 1.8) {
+        S.pose = 'superW'; S.warn = 1; shake = Math.max(shake, 10);
+        if (S.stage === 1) { S.stage = 2; Sfx.play('charge'); }
+        if (Math.random() < 0.6) dust(S.wx + rnd(-80, 80), GROUND, 1, 1);
+      } else {
+        if (S.stage < 3) {
+          S.stage = 3; S.warn = 0;
+          // 🔺 SATU SPIKE MEGA — paling besar!
+          S.big = { x: S.wx, h: 0, w: 210, t: 0 };
+          while (S.n1 < 5) { S.n1++; superHit(S, 0.04, { push: 0, stun: 0.5, stop: 0, shake: 2 }); if (!superSeq) return; }
+          superFinal(S, 0.8, { launch: 1500, push: 90, sfx: 'boom', x: S.wx, y: GROUND - 160 });
+          if (!superSeq) return;
+          for (let i = floats.length - 1; i >= 0; i--) if (floats[i].text === 'SUPER!') { floats.splice(i, 1); break; }
+          Sfx.play('explode'); Sfx.play('kick');
+          flash = Math.max(flash, 0.6); shake = Math.max(shake, 36);
+          ring(S.wx, GROUND - 6, 'rgba(255,80,80,', 620); ring(S.wx, GROUND - 6, 'rgba(255,255,255,', 420);
+          for (let i = 0; i < 26; i++) parts.push({ t: 'debris', x: S.wx + rnd(-110, 110), y: GROUND - 4, vx: rnd(-620, 620), vy: rnd(-1000, -380), a: rnd(0, 6), va: rnd(-12, 12), s: rnd(8, 18), life: 1.3, max: 1.3, c: '#6b5a48' });
+          dust(S.wx, GROUND, 24, 2.2);
+          S.stamp = 1.5;
+        }
+        const b = S.big;
+        if (b) { b.t += dt; b.h = b.t < 0.14 ? (b.t / 0.14) * 470 : b.t < 0.95 ? 470 : Math.max(0, 470 * (1 - (b.t - 0.95) / 0.3)); }
+        S.stamp = Math.max(0, S.stamp - dt);
+        S.pose = tt > 2.2 ? 'win' : 'superUp';
+        if (tt > 3.1) { superEnd(); return; }
+      }
+    },
     // ⚔️ PANAWAN PETI MAKSIMUM (ROBOT 1000 PENDEKAR): langit api & ais, 1000 bola api + 1000 bola ais,
     // kemudian serangan MAKSIMUM — 1000 damage (bila pemain guna)
     apiais(S, tt, dt) {
@@ -4187,6 +4284,11 @@ const Game = (() => {
   function drawProjs() {
     for (const p of projs) {
       if (p.t === 'jelly') { if (p.ph !== 'wait') drawJelly(p.x, p.y, p.r, p.col, p.a); continue; }
+      if (p.t === 'rspike') {
+        if (!p.fired) drawSpikeWarn(p.x, p.w, 1 - p.delay / 0.4);
+        else { const u = clamp(p.life / p.max, 0, 1), grow = u > 0.75 ? (1 - u) / 0.25 : u < 0.3 ? u / 0.3 : 1; drawRedSpike(p.x, p.h * grow, p.w); }
+        continue;
+      }
       if (p.t === 'eball') { if (p.el === 'fire') drawFireOrb(p.x, p.y, p.r * 1.25); else drawIceOrb(p.x, p.y, p.r * 1.15, p.a); continue; }
       if (p.t === 'megawave') {
         const al = Math.min(1, p.life * 3);
@@ -4626,6 +4728,15 @@ const Game = (() => {
       g.addColorStop(0, `rgba(255,40,0,${0.45 * S.sky})`); g.addColorStop(1, `rgba(255,140,20,${0.18 * S.sky})`);
       ctx.fillStyle = g; ctx.fillRect(-M * 3, -M * 3, W + M * 6, GROUND + M * 3);
     }
+    if (S.type === 'boostspike') {
+      if (S.warn > 0) drawSpikeWarn(S.wx, 90 + 170 * S.warn, S.warn);
+      for (const q of S.sp || []) { const grow = q.t < 0.1 ? q.t / 0.1 : q.t > q.dur - 0.15 ? (q.dur - q.t) / 0.15 : 1; drawRedSpike(q.x, q.h * grow, q.w); }
+      if (S.big && S.big.h > 2) {
+        const b = S.big, k = b.h / 470;
+        drawRedSpike(b.x - b.w * 0.55, 190 * k, 90); drawRedSpike(b.x + b.w * 0.55, 210 * k, 96);
+        drawRedSpike(b.x, b.h, b.w);
+      }
+    }
     if (S.type === 'apiais' && S.sky) {
       // langit separuh api (kiri) separuh ais (kanan)
       const g = ctx.createLinearGradient(0, 0, W, 0);
@@ -4858,6 +4969,27 @@ const Game = (() => {
       ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(an - 0.7) * R * 0.25, by + Math.sin(an - 0.7) * R * 0.25);
     }
     ctx.stroke(); ctx.restore();
+  }
+  // 🔺 spike merah (robot TOPI PELANGI)
+  function drawSpikeWarn(x, w, a) {
+    ctx.save();
+    ctx.strokeStyle = `rgba(255,70,70,${(0.5 + 0.5 * Math.sin(time * 40)) * Math.min(1, a + 0.3)})`; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.ellipse(x, GROUND + 2, w * 0.75, 13, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = `rgba(255,40,40,${0.15 + a * 0.3})`; ctx.fill();
+    ctx.restore();
+  }
+  function drawRedSpike(x, h, w) {
+    if (!(h > 2)) return;
+    ctx.save();
+    const g = ctx.createLinearGradient(x, GROUND - h, x, GROUND);
+    g.addColorStop(0, '#ffb3a8'); g.addColorStop(0.25, '#ff3d3d'); g.addColorStop(1, '#8e0f1a');
+    ctx.beginPath(); ctx.moveTo(x - w / 2, GROUND + 4); ctx.quadraticCurveTo(x - w * 0.18, GROUND - h * 0.55, x, GROUND - h); ctx.quadraticCurveTo(x + w * 0.18, GROUND - h * 0.55, x + w / 2, GROUND + 4); ctx.closePath();
+    ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#141a2c'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - w * 0.12, GROUND - h * 0.2); ctx.quadraticCurveTo(x - w * 0.06, GROUND - h * 0.6, x - 2, GROUND - h * 0.9);
+    ctx.lineWidth = Math.max(2, w * 0.06); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke();
+    ctx.fillStyle = '#6b5a48'; ctx.strokeStyle = '#141a2c'; ctx.lineWidth = 3;
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sd * w * 0.35, GROUND + 4); ctx.lineTo(x + sd * w * 0.6, GROUND - Math.min(26, h * 0.18)); ctx.lineTo(x + sd * w * 0.85, GROUND + 4); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
   }
   // ❄️ perisai ais heksagon (untuk SUPER 1200 Pelindung Ais)
   function drawHexShield(x, y, r, a, al) {
@@ -5136,6 +5268,14 @@ const Game = (() => {
   // cop besar di atas asap & letupan (SUPER Panawan Peti Maksimum)
   function drawSuperStamp() {
     const S = superSeq;
+    if (S && S.type === 'boostspike' && S.stamp > 0) {
+      const u = 1.5 - S.stamp, k = u < 0.12 ? 0.4 + u / 0.12 * 0.9 : 1.3 - Math.min(0.3, (u - 0.12) * 1.5);
+      ctx.save(); ctx.translate(W / 2, 165); ctx.rotate(-0.05 * S.F); ctx.globalAlpha = Math.min(1, S.stamp * 3);
+      outlinedText('MEGA SPIKE!', 0, 0, 96 * k, '#ff5a5a', 'center', '#3a0a0a', 760);
+      outlinedText('HOI! HOI! HOI!', 0, 78 * k, 44 * k, '#ffe14d', 'center', '#3a0a0a', 520);
+      ctx.restore();
+      return;
+    }
     if (!S || S.type !== 'apiais' || !(S.maks > 0)) return;
     const u = 1.6 - S.maks, k = u < 0.12 ? 0.4 + u / 0.12 * 0.9 : 1.3 - Math.min(0.3, (u - 0.12) * 1.5);
     ctx.save(); ctx.translate(S.mx, GROUND - 345); ctx.rotate(-0.06 * S.F); ctx.globalAlpha = Math.min(1, S.maks * 3);
