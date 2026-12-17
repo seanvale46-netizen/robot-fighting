@@ -55,7 +55,7 @@
     refreshInfo();
   }
   let pickLevel = null; // peringkat dipilih dari peta
-  const starKey = L => ((L - 1) % 30) + 1;
+  const starKey = L => ((L - 1) % Game.LEVELS) + 1;
   const totalStars = () => Object.values(Save.d.stars || {}).reduce((a, b) => a + (b || 0), 0);
   const SECRETS = () => Game.CHARS.filter(c => c.secret);
   function checkSecret() {
@@ -108,7 +108,7 @@
         `<small>${st > prev ? (prev ? 'Rekod bintang baharu! ' : '') : ''}${st < 3 ? 'Menang dengan nyawa lebih banyak untuk ⭐⭐⭐' : 'SEMPURNA! ⭐⭐⭐'}</small>`;
       $('res-stars').classList.remove('hidden');
       $('res-msg').innerHTML = `Kamu kalahkan <b>${r.enemy}</b>!` + (perfect ? '<br>⭐ Bonus hebat: nyawa masih banyak! (+50)' : '') +
-        (li.final ? '<br>🏆 TAHNIAH! Kamu tamatkan SEMUA 6 dunia! Pusingan seterusnya lebih kuat!' :
+        (li.final ? `<br>🏆 TAHNIAH! Kamu tamatkan SEMUA ${Game.WORLDS.length} dunia! Pusingan seterusnya lebih kuat!` :
           li.boss ? `<br>👑 BOS ${li.wd.ikon} ${li.wd.nama} kalah! (+150) Dunia baharu terbuka: <b>${nx.wd.ikon} ${nx.wd.nama}</b>!` : '') +
         (li.boss && !(Save.d.chests || {})[li.world] ? '<br>🎁 <b>Peti harta</b> menunggu di 🗺️ Peta!' : '');
       $('res-next').textContent = '▶ Peringkat ' + (r.level + 1);
@@ -424,7 +424,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 31;
+  const APP_V = 32;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -858,6 +858,15 @@
     requestAnimationFrame(frame);
   }
 
+  // 🪼 Dunia Fayyadh (dunia ke-7, peringkat 31–35): pemain yang sudah tamat 30 peringkat
+  // mula di peringkat 31 (dulu peringkat 31+ ialah pusingan semula)
+  if (!Save.d.fayyadhW) {
+    const had = Save.d.level > 30 || Save.d.maxLevel > 30;
+    if (Save.d.level > 31) Save.d.level = 31;
+    if (Save.d.maxLevel > 31) Save.d.maxLevel = Math.max(31, Save.d.level);
+    Save.d.fayyadhW = true; Save.save();
+    if (had) setTimeout(() => toast('🪼 DUNIA BAHARU: Dunia Fayyadh terbuka! Tekan ▶ MAIN untuk Peringkat 31.'), 900);
+  }
   show('scr-menu');
   requestAnimationFrame(frame);
   // Jika rehat belum selesai sebelum muat semula, sambung rehat

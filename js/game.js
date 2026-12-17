@@ -14,6 +14,8 @@ const Game = (() => {
     { tint: ['rgba(90,230,255,.1)', 'rgba(0,40,100,.28)'], kind: 'laut', sky: ['#36c2e0', '#08345c'], far: '#0e4f73', mid: '#13698f', road: '#c9b27a', curb: '#a8925e', cloud: 'rgba(0,0,0,0)', bubbles: true, noHeli: true },
     { tint: ['rgba(70,0,0,.16)', 'rgba(255,90,20,.16)'], kind: 'gunung', sky: ['#1e0606', '#a8321b'], far: '#3a1a14', mid: '#24100c', road: '#2b211e', curb: '#4a2e24', cloud: 'rgba(60,30,25,.7)', embers: true, noHeli: true },
     { tint: ['rgba(90,50,180,.12)', 'rgba(20,10,60,.18)'], kind: 'angkasa', sky: ['#04020d', '#1d1145'], far: '#2a2550', mid: '#3a3560', road: '#7d8194', curb: '#9da1b3', cloud: 'rgba(0,0,0,0)', stars: true, noHeli: true },
+    // 🪼 Dunia Fayyadh (dunia ke-7)
+    { tint: ['rgba(255,120,220,.08)', 'rgba(40,10,90,.2)'], kind: 'fayyadh', sky: ['#120734', '#a2409e'], far: '#2b1352', mid: '#1d0d3c', road: '#2e1850', curb: '#6a3fa0', cloud: 'rgba(255,160,230,.16)', stars: true, noHeli: true, jellies: true },
   ];
 
   const GRAV = 2600;
@@ -291,6 +293,12 @@ const Game = (() => {
     { nama: 'BATU METEOR', power: 'roket', veh: 'drill', d: { main: '#5a4a6a', metal: '#2a2236', accent: '#ff5a36', glow: '#ffb35f', head: 'mono', spikes: true, bulk: 1.3 }, spd: 0.95, size: 1.12, hp: 1.35 },
     { nama: 'MAKHLUK ZORG', power: 'magnet', veh: 'heli', d: { main: '#7dff6b', metal: '#2b5a2a', accent: '#b388ff', glow: '#d4ff3a', head: 'antena', claws: true, tail: true, bulk: 1.05 }, spd: 1.2, hp: 1.15 },
     { nama: 'PENGAWAL BINTANG', power: 'pedang', veh: 'bike', d: { main: '#2a2f6a', metal: '#c9d6ff', accent: '#ffd700', glow: '#7df9ff', head: 'pendekar', sword: true, jet: true, bulk: 1.1 }, spd: 1.25, size: 1.08, hp: 1.25 },
+    // ── 🪼 Dunia Fayyadh (peringkat 31–35) ──
+    { nama: 'UBUR NEON', power: 'jelly', veh: 'heli', d: { main: '#5ff6ff', metal: '#efe6ff', accent: '#3a7bd5', glow: '#ff7ad9', head: 'jelly', bulk: 0.9 }, spd: 1.2, hp: 1.05 },
+    { nama: 'KUDA LAUT KILAT', power: 'petir', veh: 'bike', d: { main: '#ffb347', metal: '#5a2a7a', accent: '#7c4dff', glow: '#ffe066', head: 'antena', tail: true, spikes: true, bulk: 0.95 }, spd: 1.3, hp: 1.1 },
+    { nama: 'BINTANG LAUT', power: 'cakera', veh: 'drill', d: { main: '#ff6f91', metal: '#7a2a4a', accent: '#ffd23f', glow: '#fff3b0', head: 'gergaji', spikes: true, bulk: 1.15 }, spd: 1.0, size: 1.06, hp: 1.25 },
+    { nama: 'PARI ELEKTRIK', power: 'laser', veh: 'jet', d: { main: '#2a4b8d', metal: '#9fb8e8', accent: '#5ff6ff', glow: '#7df9ff', head: 'mono', tail: true, jet: true, bulk: 1.05 }, spd: 1.25, hp: 1.2 },
+    { nama: 'RAJA UBUR-UBUR', power: 'jelly', veh: 'heli', ice: true, d: { main: '#b14fd6', metal: '#ffd6f5', accent: '#ffd700', glow: '#7df9ff', head: 'jelly', spikes: true, claws: true, bulk: 1.3 }, spd: 1.1, size: 1.25, hp: 1.5 },
     { nama: 'MAHARAJA OMEGA', power: 'rawak', veh: 'jet', d: { main: '#ececf2', metal: '#b8a24a', accent: '#ffd700', glow: '#ff2ad4', head: 'mahkota', bulk: 1.3, spikes: true, jet: true }, spd: 1.1, size: 1.25, hp: 1.45 },
   ];
 
@@ -419,7 +427,7 @@ const Game = (() => {
   CHARS.forEach(c => { if (!c.veh) c.veh = CHAR_VEH[c.id] || 'car'; });
   const MUSUH_VEH = { 'BESI BURUK': 'truck', 'TAUFAN': 'jet', 'GERGASI BATU': 'drill', 'LEBAH NEON': 'heli', 'KOMANDER ZIRKON': 'tank', 'RAJA GERHANA': 'jet' };
   MUSUH.forEach(m => { if (!m.veh && MUSUH_VEH[m.nama]) m.veh = MUSUH_VEH[m.nama]; });
-  // ── PENGEMBARAAN: 6 dunia × 5 peringkat, BOS di hujung setiap dunia ──
+  // ── PENGEMBARAAN: 7 dunia × 5 peringkat, BOS di hujung setiap dunia ──
   const WORLDS = [
     { id: 'bandar', nama: 'Bandar Robot', ikon: '🏙️', col: '#3d8fe0', themes: [0, 0, 1, 1, 3] },
     { id: 'malam', nama: 'Kota Malam', ikon: '🌙', col: '#3a3f8f', themes: [2, 2, 2, 2, 2] },
@@ -427,6 +435,7 @@ const Game = (() => {
     { id: 'laut', nama: 'Dasar Laut', ikon: '🌊', col: '#1789b0', themes: [5, 5, 5, 5, 5] },
     { id: 'gunung', nama: 'Gunung Berapi', ikon: '🌋', col: '#c0392b', themes: [6, 6, 6, 6, 6] },
     { id: 'angkasa', nama: 'Angkasa Lepas', ikon: '🚀', col: '#6a4dd6', themes: [7, 7, 7, 7, 7] },
+    { id: 'fayyadh', nama: 'Dunia Fayyadh', ikon: '🪼', col: '#c04fd6', themes: [8, 8, 8, 8, 8] },
   ];
   const LEVEL_MUSUH = [
     'BESI BURUK', 'KALA HIJAU', 'TAUFAN', 'LEBAH NEON', 'GERGASI BATU',
@@ -435,6 +444,7 @@ const Game = (() => {
     'JERUNG LAUT', 'KETAM BESI', 'SOTONG NEON', 'PENYU PERISAI', 'RAKSASA LAUT',
     'SALAMANDER API', 'BAYANG HITAM', 'BADAK LAHAR', 'KAPTEN KILAT', 'NAGA LAHAR',
     'ANGKASAWAN X', 'BATU METEOR', 'MAKHLUK ZORG', 'PENGAWAL BINTANG', 'MAHARAJA OMEGA',
+    'UBUR NEON', 'KUDA LAUT KILAT', 'BINTANG LAUT', 'PARI ELEKTRIK', 'RAJA UBUR-UBUR',
   ];
   const LEVELS = LEVEL_MUSUH.length;
   function levelInfo(L) {
@@ -499,11 +509,11 @@ const Game = (() => {
     const li = levelInfo(L), m = li.m, loop = li.loop, boss = li.boss;
     const cm = m.power === 'rawak' ? pick(CHARS.filter(c => !c.secret)) : charByPower(m.power);
     return makeFighter({
-      fp: cm.fp, fk: cm.fk, sig: cm.sig, veh: m.veh, iceAI: m.power === 'ais' || m.nama === 'PENYU PERISAI',
+      fp: cm.fp, fk: cm.fk, sig: cm.sig, veh: m.veh, iceAI: m.power === 'ais' || m.nama === 'PENYU PERISAI' || !!m.ice,
       name: (boss ? '👑 ' : '') + m.nama, d: Object.assign({}, m.d), x, facing: -1, size: Math.min(1.38, (m.size || 1) * (boss ? 1.1 : 1)), power: m.power,
       superMult: L < 3 ? 0 : Math.min(0.9, 0.35 + L * 0.05),
       hp: Math.round(((li.loop ? 100 + 30 * 10 + 180 : L <= 18 ? 100 + L * 18 : 424 + (L - 18) * 10) + loop * 80) * (m.hp || 1) * (boss ? 1.25 : 1)),
-      dmg: (0.6 + Math.min(L, 30) * 0.05 + loop * 0.22) * (boss ? 1.08 : 1), def: 1, spd: (m.spd || 1) * (0.85 + Math.min(L, 12) * 0.015), en: 1,
+      dmg: (0.6 + Math.min(L, LEVELS) * 0.05 + loop * 0.22) * (boss ? 1.08 : 1), def: 1, spd: (m.spd || 1) * (0.85 + Math.min(L, 12) * 0.015), en: 1,
       ai: {
         react: Math.max(0.28, 1.2 - L * 0.08 - loop * 0.1),
         aggr: Math.min(0.88, 0.36 + L * 0.045 + loop * 0.05),
@@ -556,6 +566,7 @@ const Game = (() => {
     drops = [];
     if (THEMES[theme].rain) for (let i = 0; i < 150; i++) drops.push({ x: rnd(0, W), y: rnd(0, H), v: rnd(700, 1000) });
     if (THEMES[theme].bubbles || THEMES[theme].embers) for (let i = 0; i < 45; i++) drops.push({ x: rnd(0, W), y: rnd(0, GROUND), v: rnd(30, 90), r: rnd(2, 6), ph: rnd(0, 6) });
+    if (THEMES[theme].jellies) for (let i = 0; i < 12; i++) drops.push({ x: rnd(0, W), y: rnd(0, GROUND), v: rnd(14, 32), r: rnd(6, 13), ph: rnd(0, 6), c: rgbOf(JELLY_C[i % JELLY_C.length]) });
     heli = THEMES[theme].noHeli ? null : { x: rnd(-200, W), y: rnd(120, 210), v: rnd(28, 45) * (Math.random() < 0.5 ? 1 : -1) };
   }
 
@@ -3173,7 +3184,7 @@ const Game = (() => {
   function updateAmbience(dt) {
     for (const c of clouds) { c.x += c.v * dt; if (c.x > W + 160) { c.x = -160; c.y = rnd(50, 230); } }
     if (heli) { heli.x += heli.v * dt; if (heli.x > W + 80 || heli.x < -80) { heli.v = -heli.v; heli.y = rnd(120, 210); } }
-    if (THEMES[theme].bubbles || THEMES[theme].embers) {
+    if (THEMES[theme].bubbles || THEMES[theme].embers || THEMES[theme].jellies) {
       for (const d of drops) { d.y -= d.v * dt; d.x += Math.sin(time * 2 + d.ph) * 12 * dt; if (d.y < -10) { d.y = GROUND + rnd(0, 20); d.x = rnd(0, W); } }
     } else for (const d of drops) { d.y += d.v * dt; d.x -= d.v * 0.18 * dt; if (d.y > H) { d.y = rnd(-40, 0); d.x = rnd(0, W + 100); } }
     if (THEMES[theme].rain && scene !== 'garage') {
@@ -3356,6 +3367,66 @@ const Game = (() => {
         lg.addColorStop(0, 'rgba(255,170,40,.95)'); lg.addColorStop(1, 'rgba(255,60,0,0)');
         g.fillStyle = lg; g.beginPath(); g.ellipse(x, GROUND - 14, w, 8, 0, 0, Math.PI * 2); g.fill();
       }
+    } else if (T.kind === 'fayyadh') {
+      // 🪼 DUNIA FAYYADH: lagun jellyfish bercahaya waktu senja
+      const bgJelly = (x, y, rad, rgb, al) => {
+        g.save(); g.globalAlpha = al; g.lineCap = 'round';
+        const gl = g.createRadialGradient(x, y, 0, x, y, rad * 2.3); gl.addColorStop(0, `rgba(${rgb},.85)`); gl.addColorStop(1, `rgba(${rgb},0)`);
+        g.fillStyle = gl; g.beginPath(); g.arc(x, y, rad * 2.3, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = `rgb(${rgb})`; g.lineWidth = Math.max(1.5, rad * 0.12);
+        for (let i = 0; i < 5; i++) { const tx = x + (-0.6 + i * 0.3) * rad; g.beginPath(); g.moveTo(tx, y + rad * 0.1); for (let q = 1; q <= 5; q++) g.lineTo(tx + Math.sin(i * 1.7 + q) * rad * 0.22, y + rad * 0.1 + q * rad * 0.5); g.stroke(); }
+        g.fillStyle = `rgb(${rgb})`; g.beginPath(); g.moveTo(x - rad, y + rad * 0.15); g.bezierCurveTo(x - rad, y - rad * 1.25, x + rad, y - rad * 1.25, x + rad, y + rad * 0.15);
+        for (let i = 0; i < 4; i++) { const x0 = x + rad - i * rad / 2; g.quadraticCurveTo(x0 - rad / 4, y + rad * 0.4, x0 - rad / 2, y + rad * 0.15); }
+        g.closePath(); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(x - rad * 0.38, y - rad * 0.42, rad * 0.16, rad * 0.26, -0.5, 0, Math.PI * 2); g.fill();
+        g.restore();
+      };
+      // bulan merah jambu besar
+      const mx = 795, my = 100, mr = 46;
+      const mg = g.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 3.2); mg.addColorStop(0, 'rgba(255,190,240,.45)'); mg.addColorStop(1, 'rgba(255,190,240,0)');
+      g.fillStyle = mg; g.fillRect(0, 0, W, GROUND);
+      g.fillStyle = '#ffe6f7'; g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,170,225,.55)';
+      for (const [dx, dy, r2] of [[-14, -8, 8], [12, 12, 6], [16, -16, 4]]) { g.beginPath(); g.arc(mx + dx, my + dy, r2, 0, Math.PI * 2); g.fill(); }
+      // jellyfish gergasi lutsinar di langit
+      for (const [x, y, s, c] of [[140, 115, 1.35, '125,249,255'], [345, 66, 0.75, '255,122,217'], [600, 150, 1.0, '179,136,255'], [905, 230, 0.6, '125,255,155']]) bgJelly(x, y, 34 * s, c, 0.26);
+      // pulau jauh
+      hills(T.far, GROUND - 100, 70, 120, 2.6);
+      haze(g, T, GROUND - 250, GROUND - 30, 0.45);
+      // papan tanda neon "DUNIA FAYYADH" di atas pulau
+      const sx = 480, sy = GROUND - 205, bw = 330, bh = 64;
+      g.fillStyle = '#140a2c'; g.fillRect(sx - bw * 0.36, sy + bh / 2, 9, 120); g.fillRect(sx + bw * 0.36 - 9, sy + bh / 2, 9, 120);
+      g.save();
+      g.shadowColor = '#ff7ad9'; g.shadowBlur = 22;
+      g.fillStyle = 'rgba(30,10,60,.92)'; g.strokeStyle = '#7df9ff'; g.lineWidth = 4;
+      g.beginPath(); g.roundRect ? g.roundRect(sx - bw / 2, sy - bh / 2, bw, bh, 18) : g.rect(sx - bw / 2, sy - bh / 2, bw, bh); g.fill(); g.stroke();
+      g.font = `900 34px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 6; g.strokeStyle = '#ff2fb3'; g.strokeText('DUNIA FAYYADH', sx, sy + 2, bw - 70);
+      g.shadowBlur = 12; g.fillStyle = '#ffe6f7'; g.fillText('DUNIA FAYYADH', sx, sy + 2, bw - 70);
+      g.restore();
+      bgJelly(sx - bw / 2 + 2, sy - bh / 2 - 6, 13, '125,249,255', 0.95);
+      bgJelly(sx + bw / 2 - 2, sy - bh / 2 - 6, 13, '255,122,217', 0.95);
+      for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#7df9ff' : '#ff7ad9'; g.beginPath(); g.arc(sx - bw / 2 + 24 + i * (bw - 48) / 8, sy + bh / 2 - 2, 3, 0, Math.PI * 2); g.fill(); }
+      hills(T.mid, GROUND - 36, 34, 80, 0.3);
+      // pokok karang bercahaya
+      const branch = (x, y, len, ang, w, col, d) => {
+        const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
+        g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke();
+        if (d > 0) { branch(x2, y2, len * 0.72, ang - 0.45 - r() * 0.2, w * 0.7, col, d - 1); branch(x2, y2, len * 0.72, ang + 0.45 + r() * 0.2, w * 0.7, col, d - 1); }
+        else { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x2, y2, 2.4, 0, Math.PI * 2); g.fill(); }
+      };
+      g.lineCap = 'round';
+      for (let i = 0; i < 9; i++) {
+        const x = 30 + i * 112 + r() * 40, col = ['#ff7ad9', '#7df9ff', '#b388ff'][i % 3];
+        g.save(); g.shadowColor = col; g.shadowBlur = 10; branch(x, GROUND - 12, 18 + r() * 12, -Math.PI / 2 + (r() - 0.5) * 0.4, 6, col, 3); g.restore();
+      }
+      // cangkerang & bintang laut kecil
+      for (let i = 0; i < 6; i++) {
+        const x = r() * W, y = GROUND - 14, rad = 6 + r() * 4;
+        g.fillStyle = ['#ffd23f', '#ff6f91', '#ffb347'][i % 3]; g.beginPath();
+        for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + q * Math.PI / 5, rr2 = q % 2 ? rad * 0.45 : rad; g.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); }
+        g.closePath(); g.fill();
+      }
     } else if (T.kind === 'angkasa') {
       for (const [x, y, rr, c] of [[220, 160, 120, 'rgba(124,77,255,.18)'], [700, 230, 150, 'rgba(255,77,240,.12)']]) {
         const ng = g.createRadialGradient(x, y, 5, x, y, rr); ng.addColorStop(0, c); ng.addColorStop(1, 'rgba(0,0,0,0)');
@@ -3377,6 +3448,10 @@ const Game = (() => {
     if (T.kind === 'gunung') {
       g.strokeStyle = 'rgba(255,110,30,.8)'; g.lineWidth = 3;
       for (let i = 0; i < 8; i++) { let x = r() * W, y = GROUND + 6 + r() * 30; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += 10 + r() * 16; y += r() * 10 - 5; g.lineTo(x, y); } g.stroke(); }
+    } else if (T.kind === 'fayyadh') {
+      // air cetek bercahaya
+      for (let i = 0; i < 18; i++) { const x = r() * W, y = GROUND + 8 + r() * 44; g.fillStyle = i % 2 ? 'rgba(125,249,255,.28)' : 'rgba(255,122,217,.28)'; g.fillRect(x, y, 22 + r() * 30, 2.5); }
+      for (let i = 0; i < 10; i++) { const x = r() * W, y = GROUND + 6 + r() * 46; g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(x, y, 1.6, 0, Math.PI * 2); g.fill(); }
     } else if (T.kind === 'angkasa') {
       for (let i = 0; i < 12; i++) { const x = r() * W, y = GROUND + 10 + r() * 40, w = 8 + r() * 18; g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(x, y, w, w * 0.3, 0, 0, Math.PI * 2); g.fill(); }
     } else {
@@ -3414,6 +3489,11 @@ const Game = (() => {
         ctx.beginPath(); ctx.moveTo(x, -10); ctx.lineTo(x + 70, -10); ctx.lineTo(x - 90 + sw, GROUND); ctx.lineTo(x - 190 + sw, GROUND); ctx.closePath(); ctx.fill();
       }
       ctx.restore();
+    } else if (T.jellies) {
+      const a = 0.07 + 0.04 * Math.sin(time * 1.6);
+      const lg = ctx.createLinearGradient(0, GROUND - 140, 0, H);
+      lg.addColorStop(0, 'rgba(255,122,217,0)'); lg.addColorStop(1, `rgba(125,249,255,${a})`);
+      ctx.fillStyle = lg; ctx.fillRect(0, GROUND - 140, W, H - GROUND + 140);
     } else if (T.embers) {
       const a = 0.08 + 0.05 * Math.sin(time * 2.2);
       const lg = ctx.createLinearGradient(0, GROUND - 160, 0, H);
@@ -3994,6 +4074,21 @@ const Game = (() => {
       ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (T.embers ? 0.6 : 1), 0, Math.PI * 2);
       if (T.bubbles) { ctx.strokeStyle = 'rgba(220,250,255,.55)'; ctx.lineWidth = 1.5; ctx.stroke(); }
       else { ctx.fillStyle = `rgba(255,${120 + Math.round(80 * Math.sin(time * 5 + d.ph))},30,${0.5 + 0.4 * Math.sin(time * 7 + d.ph)})`; ctx.fill(); }
+    }
+    ctx.restore();
+  }
+  // 🪼 jellyfish kecil bercahaya terapung naik di latar Dunia Fayyadh
+  function drawSkyJellies() {
+    ctx.save(); ctx.lineCap = 'round';
+    for (const d of drops) {
+      const r = d.r, x = d.x, y = d.y, a = 0.35 + 0.2 * Math.sin(time * 2 + d.ph), pu = 1 + 0.08 * Math.sin(time * 3 + d.ph);
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${d.c},${a * 0.35})`;
+      ctx.beginPath(); ctx.arc(x, y, r * 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = `rgba(${d.c},${a})`; ctx.lineWidth = Math.max(1.2, r * 0.16);
+      for (let i = 0; i < 3; i++) { const tx = x + (i - 1) * r * 0.5; ctx.beginPath(); ctx.moveTo(tx, y); ctx.quadraticCurveTo(tx + Math.sin(time * 3 + d.ph + i) * r * 0.5, y + r, tx, y + r * 2); ctx.stroke(); }
+      ctx.fillStyle = `rgba(${d.c},${a + 0.25})`;
+      ctx.beginPath(); ctx.moveTo(x - r * pu, y + r * 0.1); ctx.bezierCurveTo(x - r * pu, y - r * 1.2, x + r * pu, y - r * 1.2, x + r * pu, y + r * 0.1); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
   }
@@ -4670,6 +4765,7 @@ const Game = (() => {
     if (camZ > 1.001) { ctx.translate(camX, camY); ctx.scale(camZ, camZ); ctx.translate(-camX, -camY); }
     ctx.drawImage(bg, -M, -M, W + M * 2, H + M * 2);
     drawClouds();
+    if (THEMES[theme].jellies) drawSkyJellies();
     drawBolt();
     if (dark > 0) { ctx.fillStyle = `rgba(8,10,30,${Math.min(0.78, dark * 0.5)})`; ctx.fillRect(-M * 3, -M * 3, W + M * 6, H + M * 6); }
     if (E) drawShadow(E);
