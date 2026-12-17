@@ -56,6 +56,11 @@
   }
   let pickLevel = null; // peringkat dipilih dari peta
   const starKey = L => ((L - 1) % Game.LEVELS) + 1;
+  // 🪼 Dunia Fayyadh (peringkat 31–35) sentiasa terbuka: kemajuan di dalamnya disimpan berasingan (fayMax)
+  const FAY_FIRST = 31, FAY_LAST = 35;
+  const isFay = L => L >= FAY_FIRST && L <= FAY_LAST;
+  const fayMax = () => Math.max(FAY_FIRST, Save.d.fayMax || 0);
+  const reachFor = L => Math.max(Save.d.maxLevel, Save.d.level, isFay(L) ? fayMax() : 0);
   const totalStars = () => Object.values(Save.d.stars || {}).reduce((a, b) => a + (b || 0), 0);
   const SECRETS = () => Game.CHARS.filter(c => c.secret);
   function checkSecret() {
@@ -96,8 +101,11 @@
       const perfect = r.hpPct >= 0.7;
       if (perfect) coins += 50;
       Save.d.stats.wins++;
-      if (r.level >= Save.d.level) Save.d.level = r.level + 1;
+      const early = isFay(r.level) && Save.d.level < FAY_FIRST;
+      if (isFay(r.level)) Save.d.fayMax = Math.max(fayMax(), r.level + 1);
+      if (r.level >= Save.d.level && !early) Save.d.level = r.level + 1;
       Save.d.maxLevel = Math.max(Save.d.maxLevel, Save.d.level);
+      r.next = early && r.level === FAY_LAST ? Save.d.level : r.level + 1;
       $('res-title').textContent = '🏆 MENANG!';
       $('res-title').className = 'win';
       const li = Game.levelInfo(r.level), nx = Game.levelInfo(r.level + 1);
@@ -108,10 +116,11 @@
         `<small>${st > prev ? (prev ? 'Rekod bintang baharu! ' : '') : ''}${st < 3 ? 'Menang dengan nyawa lebih banyak untuk ⭐⭐⭐' : 'SEMPURNA! ⭐⭐⭐'}</small>`;
       $('res-stars').classList.remove('hidden');
       $('res-msg').innerHTML = `Kamu kalahkan <b>${r.enemy}</b>!` + (perfect ? '<br>⭐ Bonus hebat: nyawa masih banyak! (+50)' : '') +
-        (li.final ? `<br>🏆 TAHNIAH! Kamu tamatkan SEMUA ${Game.WORLDS.length} dunia! Pusingan seterusnya lebih kuat!` :
+        (early && r.level === FAY_LAST ? '<br>🏆 TAHNIAH! Kamu tamatkan 🪼 Dunia Fayyadh! (+150)' :
+          li.final ? `<br>🏆 TAHNIAH! Kamu tamatkan SEMUA ${Game.WORLDS.length} dunia! Pusingan seterusnya lebih kuat!` :
           li.boss ? `<br>👑 BOS ${li.wd.ikon} ${li.wd.nama} kalah! (+150) Dunia baharu terbuka: <b>${nx.wd.ikon} ${nx.wd.nama}</b>!` : '') +
         (li.boss && !(Save.d.chests || {})[li.world] ? '<br>🎁 <b>Peti harta</b> menunggu di 🗺️ Peta!' : '');
-      $('res-next').textContent = '▶ Peringkat ' + (r.level + 1);
+      $('res-next').textContent = '▶ Peringkat ' + r.next;
     } else {
       coins = 25;
       Save.d.stats.losses++;
@@ -306,19 +315,19 @@
     const box = $('map-worlds'), max = Math.max(Save.d.maxLevel, Save.d.level), cur = Save.d.level;
     let h = '';
     Game.WORLDS.forEach((w, wi) => {
-      const first = wi * 5 + 1, open = first <= max;
+      const first = wi * 5 + 1, open = first <= reachFor(first);
       const line = NODE_POS.map(([x, y]) => `${x},${y}`).join(' ');
       const th = Game.worldThumb(w.themes[4]);
       h += `<div class="map-world thumb${open ? '' : ' lock'}" style="--c:${w.col};${th ? `background-image:linear-gradient(180deg, rgba(10,14,30,.05), rgba(10,14,30,.25) 45%, rgba(10,14,30,.85)), url(${th})` : ''}"><h3>${w.ikon} Dunia ${wi + 1}<small>${w.nama}</small></h3><div class="map-path">` +
         `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${line}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg>`;
       for (let i = 0; i < 5; i++) {
-        const L = first + i, li = Game.levelInfo(L), lock = L > max, done = L < max, now = L === cur;
+        const L = first + i, li = Game.levelInfo(L), lock = L > reachFor(L), done = L < reachFor(L) && !(isFay(L) && cur < FAY_FIRST && L >= fayMax()), now = L === cur || (isFay(L) && cur < FAY_FIRST && L === fayMax());
         const [x, y] = NODE_POS[i];
         h += `<button class="map-node${li.boss ? ' boss' : ''}${lock ? ' lock' : ''}${done ? ' done' : ''}${now && !lock ? ' now' : ''}" data-lv="${L}" style="left:${x}%;top:${y}%">` +
           `<b>${lock ? '🔒' : li.boss ? '👑' : L}</b><span class="st">${'⭐'.repeat((Save.d.stars || {})[L] || 0)}</span><small>${li.boss ? 'BOS ' : ''}${li.m.nama}</small></button>`;
       }
       h += '</div>';
-      if (first + 4 < max) h += (Save.d.chests || {})[wi] ? '<span class="map-chest got">✔ 🎁</span>' : `<button class="map-chest" data-w="${wi}">🎁 BUKA!</button>`;
+      if (first + 4 < reachFor(first)) h += (Save.d.chests || {})[wi] ? '<span class="map-chest got">✔ 🎁</span>' : `<button class="map-chest" data-w="${wi}">🎁 BUKA!</button>`;
       h += '</div>';
     });
     box.innerHTML = h;
@@ -327,7 +336,7 @@
     $('map-stars').textContent = `⭐ ${totalStars()}` + (sec ? ` • 🤫 ${Math.min(totalStars(), sec.secret)}/${sec.secret}` : '');
     box.querySelectorAll('.map-node').forEach(b => b.addEventListener('click', () => {
       const L = +b.dataset.lv;
-      if (L > Math.max(Save.d.maxLevel, Save.d.level)) { Sfx.play('wrong'); toast('🔒 Kalahkan peringkat sebelumnya dulu!'); return; }
+      if (L > reachFor(L)) { Sfx.play('wrong'); toast('🔒 Kalahkan peringkat sebelumnya dulu!'); return; }
       Sfx.play('click'); pickLevel = L; openSelect();
     }));
     const li = Game.levelInfo(cur);
@@ -340,7 +349,7 @@
   function openSelect() {
     // robot istimewa terbuka percuma selepas mengalahkan peringkat tertentu
     for (const c of Game.CHARS) {
-      if (c.unlockLevel && Save.d.maxLevel > c.unlockLevel && !Save.d.chars.includes(c.id)) {
+      if (c.unlockLevel && (c.unlockLevel >= FAY_FIRST ? reachFor(c.unlockLevel) : Save.d.maxLevel) > c.unlockLevel && !Save.d.chars.includes(c.id)) {
         Save.d.chars.push(c.id); Save.save();
         setTimeout(() => toast(`${c.ikon} ${c.nama} terbuka! Kamu sudah kalahkan Peringkat ${c.unlockLevel}.`), 300);
       }
@@ -424,7 +433,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 34;
+  const APP_V = 35;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -690,6 +699,11 @@
   on('btn-play', () => { Sfx.play('click'); openMap(); });
   on('map-go', () => { Sfx.play('click'); pickLevel = null; openSelect(); });
   on('map-menu', () => { Sfx.play('click'); goMenu(); });
+  on('map-fay', () => {
+    Sfx.play('click');
+    const cards = document.querySelectorAll('#map-worlds .map-world'), card = cards[cards.length - 1];
+    if (card) $('map-worlds').scrollTo({ left: card.offsetLeft - $('map-worlds').offsetLeft - 8, behavior: 'smooth' });
+  });
   on('chest-ok', () => { Sfx.play('click'); $('chest-pop').classList.add('hidden'); buildMap(); });
   on('res-map', () => { Sfx.play('click'); openMap(); });
   on('gar-char', () => { Sfx.play('click'); openSelect(); });
@@ -714,7 +728,7 @@
     Save.d.settings.sound = !Save.d.settings.sound; Save.save();
     Sfx.setEnabled(Save.d.settings.sound); refreshInfo(); Sfx.play('click');
   });
-  on('res-next', () => { Sfx.play('click'); fight(lastResult && lastResult.win ? lastResult.level + 1 : (lastResult ? lastResult.level : Save.d.level)); });
+  on('res-next', () => { Sfx.play('click'); fight(lastResult && lastResult.win ? (lastResult.next || lastResult.level + 1) : (lastResult ? lastResult.level : Save.d.level)); });
   on('res-garage', () => { Sfx.play('click'); goGarage(); });
   on('res-menu', () => { Sfx.play('click'); goMenu(); });
   on('gar-fight', () => { Sfx.play('click'); fight(Save.d.level); });
@@ -867,6 +881,7 @@
     Save.d.fayyadhW = true; Save.save();
     if (had) setTimeout(() => toast('🪼 DUNIA BAHARU: Dunia Fayyadh terbuka! Tekan ▶ MAIN untuk Peringkat 31.'), 900);
   }
+  if (!Save.d.fayTip) { Save.d.fayTip = true; Save.save(); setTimeout(() => toast('🪼 Dunia Fayyadh kini TERBUKA! Tekan ▶ MAIN → 🪼 Fayyadh.'), 1200); }
   show('scr-menu');
   requestAnimationFrame(frame);
   // Jika rehat belum selesai sebelum muat semula, sambung rehat

@@ -518,6 +518,8 @@ const Game = (() => {
   function enemyInfo(L) { return levelInfo(L).m; }
   function makeEnemy(L, x) {
     const li = levelInfo(L), m = li.m, loop = li.loop, boss = li.boss;
+    // 🪼 Dunia Fayyadh terbuka awal: kekuatan musuh ikut kemajuan pemain (masih lebih kuat sedikit)
+    if (L >= 31 && L <= 35 && Save.d.level < 31) L = Math.min(L, Math.max(6, Save.d.level + 2 + (L - 31)));
     const cm = m.power === 'rawak' ? pick(CHARS.filter(c => !c.secret)) : charByPower(m.power);
     const fe = makeFighter({
       fp: cm.fp, fk: cm.fk, sig: cm.sig, veh: m.veh, iceAI: m.power === 'ais' || m.nama === 'PENYU PERISAI' || !!m.ice,
