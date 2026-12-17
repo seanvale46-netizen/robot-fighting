@@ -273,7 +273,21 @@ const Robot = (() => {
     const glowOn = () => { ctx.shadowColor = P.glow; ctx.shadowBlur = 14; };
     const glowOff = () => { ctx.shadowBlur = 0; };
     ctx.lineWidth = 4; ctx.strokeStyle = P.out;
-    if (type === 'visor' || type === 'antena' || type === 'mahkota') {
+    if (type === 'jelly') {
+      // 🪼 kepala jellyfish: loceng lutsinar bercahaya
+      rr(ctx, -18, -36, 42, 38, 14);
+      ctx.fillStyle = P.metal; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      glowOn(); rr(ctx, 4, -24, 20, 9, 4); ctx.fillStyle = P.glow; ctx.fill(); glowOff();
+      ctx.beginPath(); ctx.moveTo(-42, -30); ctx.bezierCurveTo(-46, -100, 48, -100, 44, -30);
+      for (let i = 0; i < 6; i++) { const xa = 44 - i * (86 / 6); ctx.quadraticCurveTo(xa - 86 / 12, -20, xa - 86 / 6, -30); }
+      ctx.closePath();
+      ctx.save(); ctx.globalAlpha *= 0.8; ctx.fillStyle = P.main; ctx.fill(); ctx.restore();
+      ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      glowOn();
+      circle(ctx, -14, -66, 6, P.glow); circle(ctx, 10, -72, 5, P.glow); circle(ctx, 26, -54, 4, P.glow); circle(ctx, -26, -46, 4, P.glow);
+      glowOff();
+      ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.beginPath(); ctx.ellipse(-24, -66, 6, 13, -0.5, 0, Math.PI * 2); ctx.fill();
+    } else if (type === 'visor' || type === 'antena' || type === 'mahkota') {
       if (type === 'antena') {
         ctx.lineWidth = 4;
         for (const [x, tx] of [[-8, -22], [8, 4]]) {
@@ -446,6 +460,19 @@ const Robot = (() => {
     ctx.restore();
   }
 
+  // 🪼 sesungut jellyfish (di belakang badan)
+  function drawTentacles(ctx, J, P, t) {
+    const x0 = J.neck.x, y0 = J.neck.y - 30;
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let i = 0; i < 6; i++) {
+      const sx = x0 - 38 + i * 12, len = 120 + (i % 3) * 32;
+      ctx.beginPath(); ctx.moveTo(sx, y0);
+      for (let k = 1; k <= 7; k++) { const u = k / 7; ctx.lineTo(sx - u * 46 + Math.sin(t * 3 + i * 1.3 + k * 0.9) * 11 * u, y0 + u * len); }
+      ctx.lineWidth = i % 2 ? 7 : 10; ctx.strokeStyle = P.out; ctx.stroke();
+      ctx.lineWidth = i % 2 ? 3.5 : 6; ctx.strokeStyle = i % 2 ? P.glow : P.main; ctx.stroke();
+    }
+    ctx.restore();
+  }
   function drawTail(ctx, J, P, t) {
     const sway = Math.sin(t * 2.4) * 14;
     const p0 = { x: J.hip.x - 24, y: J.hip.y + 4 };
@@ -519,6 +546,7 @@ const Robot = (() => {
     if (f.koA) { ctx.translate(-20, 0); ctx.rotate(-f.koA); ctx.translate(20, 0); }
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     if (d.tail) drawTail(ctx, J, pb, f.t);
+    if (d.tentacles || d.head === 'jelly') drawTentacles(ctx, J, pb, f.t);
     drawArm(ctx, J.shB, J.aB, pb, d, false, f);
     drawPad(ctx, J.shB, J.aB, J.L, pb, d, false);
     drawLeg(ctx, J.hpB, J.lB, pb, J.gB);
