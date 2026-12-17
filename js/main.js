@@ -433,13 +433,13 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 36;
+  const APP_V = 37;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
       if (!j || !(j.v > APP_V)) return;
       // alamat unik setiap kali, supaya telefon tak guna salinan lama halaman dari cache
-      const go = () => location.replace(location.pathname + '?v=' + j.v + '&t=' + Date.now());
+      const go = () => location.replace(location.pathname + '?v=' + j.v + (/[?&](dunia=|fayyadh)/.test(location.search) ? '&dunia=fayyadh' : '') + '&t=' + Date.now());
       // muat semula automatik sekali sahaja semasa buka game (elak gelung jika pelayan masih lama)
       let tried = false; try { tried = sessionStorage.getItem('rp-upd') === String(j.v); sessionStorage.setItem('rp-upd', String(j.v)); } catch (e) { tried = true; }
       if (auto && !tried) { go(); return; }
@@ -881,9 +881,18 @@
     Save.d.fayyadhW = true; Save.save();
     if (had) setTimeout(() => toast('🪼 DUNIA BAHARU: Dunia Fayyadh terbuka! Tekan ▶ MAIN untuk Peringkat 31.'), 900);
   }
+  // 🔗 Link khas ?dunia=fayyadh: terus masuk lawan Dunia Fayyadh, tanpa tekan apa-apa
+  const fayLink = (() => { try { const q = new URLSearchParams(location.search); return /^(fay|pay)/i.test(q.get('dunia') || '') || q.has('fayyadh'); } catch (e) { return false; } })();
+  if (fayLink) Save.d.fayTip = true;
   if (!Save.d.fayTip) { Save.d.fayTip = true; Save.save(); setTimeout(() => toast('🪼 Dunia Fayyadh kini TERBUKA! Tekan ▶ MAIN → 🪼 Fayyadh.'), 1200); }
   show('scr-menu');
   requestAnimationFrame(frame);
   // Jika rehat belum selesai sebelum muat semula, sambung rehat
   if (Save.d.rehat.pending) setTimeout(() => Rehat.start(false), 300);
+  else if (fayLink) {
+    // peringkat Fayyadh seterusnya (31 untuk pemain baru; ulang dari 31 jika sudah tamat)
+    const L = fayMax() > FAY_LAST ? FAY_FIRST : fayMax();
+    Save.save();
+    setTimeout(() => { if (current === 'scr-menu' && !Rehat.active) { fight(L); toast(`🪼 Selamat datang ke Dunia Fayyadh! Peringkat ${L}`); } }, 400);
+  }
 })();
