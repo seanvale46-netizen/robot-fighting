@@ -74,6 +74,7 @@ Setiap robot ada rupa, kekuatan, kuasa ⚡, SUPER ⭐ dan **jurus khas sendiri**
 | 🔥 BARA | **Hadiah percuma** | Pengawal api, penumbuk menyala | Bola Api | Hentakan Api (gelombang api) | Tinju Berapi (7 tumbukan + uppercut) | Kawal Api (3 tiang api + bola api gergasi) / **Tinju Berapi Maksimum** |
 | 👑 RAJA GERHANA | 2500 🪙, atau percuma selepas kalahkan Peringkat 10 | Raja segala robot | Semua jurus ▶👊 (rawak) | Semua jurus ▶🦶 (rawak) | Semua kombo khas (rawak) | Semua kuasa ⚡ bergilir (Laser → Roket → Gempa → Pedang → Petir → Ais → …) / **Gerhana Penuh** |
 | 🌟 SUPER TAKKAN 1000 PENDEKAR KUASA SUPER DUPER | 4000 🪙, atau percuma selepas kalahkan Peringkat 15 | **Robot paling kuat** — nyawa, kuasa & laju paling tinggi, bar ⭐ penuh lebih cepat | Semua jurus ▶👊 (rawak) | Semua jurus ▶🦶 (rawak) | Semua kombo khas (rawak) | Semua kuasa ⚡ bergilir / **Serangan 1000 Pendekar** |
+| ⚔️ ROBOT 1000 PENDEKAR | 5000 🪙, atau percuma selepas kalahkan Peringkat 25 | Pendekar api & ais (rekaan Syahmi) | **Bola Api 1000** | **Bola Ais 1000** (musuh beku) | Badai Salji | **Bola Api & Ais 1000** (bola api & bola ais bertubi-tubi) / **Panawan Peti Maksimum** (langit api & ais, 1000 bola api + 1000 bola ais, kemudian serangan MAKSIMUM — **1000 damage!**) |
 
 **▶ + 👊** bermaksud tekan arah ke musuh **serentak** dengan butang. Kalau berjalan lama dulu baru tekan, robot cuma menumbuk biasa.
 

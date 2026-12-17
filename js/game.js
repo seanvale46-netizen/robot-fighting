@@ -72,6 +72,8 @@ const Game = (() => {
     sawdash: { wind: 0.1, act: 0.4, rec: 0.28, range: 175, en: 9, fx: 'slash', dashV: 700, name: 'PECUTAN GERGAJI!', multi: { times: [0.04, 0.14, 0.24], dmg: 4, push: 60, lastT: 0.34, last: { dmg: 5, push: 420, launch: 320 } } },
     // 🔥 BARA (kawal api)
     bolaapi: { wind: 0.2, act: 0.1, rec: 0.32, noMelee: true, proj: 'fireball', en: 6, name: 'BOLA API!' },
+    apiseribu: { wind: 0.2, act: 0.1, rec: 0.32, noMelee: true, proj: 'efire', en: 6, name: 'BOLA API 1000!' },
+    aisseribu: { wind: 0.2, act: 0.1, rec: 0.34, noMelee: true, proj: 'eice', en: 6, name: 'BOLA AIS 1000!' },
     jellyup: { wind: 0.2, act: 0.1, rec: 0.36, noMelee: true, proj: 'jellyup', en: 6, name: 'TEMBAK KE ATAS!' },
     megapunch: { wind: 0.3, act: 0.14, rec: 0.36, range: 235, dmg: 15, push: 620, launch: 380, en: 10, shake: 14, fx: 'punch', dashV: 650, big: true, name: 'TUMBUKAN BESAR!' },
     hentakapi: { wind: 0.3, act: 0.1, rec: 0.36, noMelee: true, proj: 'firequake', en: 6, name: 'HENTAKAN API!' },
@@ -107,6 +109,7 @@ const Game = (() => {
     cakera: { ikon: '⚙️', nama: 'Ribut Cakera', desc: '5 cakera gergaji terbang & berpatah balik', harga: 0, wind: 0.3, act: 0.5, rec: 0.35 },
     jelly: { ikon: '🪼', nama: 'Tembak Ke Atas', desc: '5 jellyfish ditembak ke atas, kemudian jatuh menyengat musuh ⚡', harga: 1500, wind: 0.3, act: 0.65, rec: 0.35 },
     mega: { ikon: '👊', nama: 'Tumbukan Besar', desc: 'Penumbuk jadi GERGASI & tumbuk musuh — gelombang kejutan!', harga: 1600, wind: 0.45, act: 0.3, rec: 0.4 },
+    apiais: { ikon: '☄️', nama: 'Bola Api & Ais 1000', desc: 'Tembak bola api 🔥 & bola ais ❄️ bertubi-tubi — api membakar, ais membekukan!', harga: 2000, wind: 0.35, act: 0.85, rec: 0.35 },
     api: { ikon: '🔥', nama: 'Kawal Api', desc: '3 tiang api meletus di bawah musuh, kemudian bola api gergasi', harga: 0, wind: 0.35, act: 1.25, rec: 0.35 },
   };
   // kenderaan (rekaan asli) — setiap robot boleh bertukar bentuk
@@ -129,7 +132,7 @@ const Game = (() => {
   const mountPos = (f, key) => { const m = (MOUNT[f.veh] || MOUNT.car)[key]; return { x: f.x + f.facing * m[0] * f.size, y: f.y + m[1] * f.size }; };
   const bodyTop = tg => tg.vehicle ? tg.y - (VEHICLES[tg.veh] || VEHICLES.car).h * tg.size : tg.y - 330 * tg.size;
   const POWER_IDS = Object.keys(POWERS);
-  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa', api: 'Tinju Berapi Maksimum', jelly: 'Hentakan Erase Jellyfish', mega: 'Tumbukan Mega' };
+  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa', api: 'Tinju Berapi Maksimum', jelly: 'Hentakan Erase Jellyfish', mega: 'Tumbukan Mega', apiais: 'Panawan Peti Maksimum' };
   for (const id of POWER_IDS) POWERS[id].sup = SUPER_INFO[id];
   // Sarung Tangan Kosmik (rekaan asli): 6 Teras Kosmik — satu untuk setiap kuasa robot
   POWERS.kosmik = { ikon: '🧤', nama: 'Sarung Tangan Kosmik', desc: '6 Teras Kosmik menyerang satu demi satu, kemudian Tinju Kosmik gergasi', harga: 0, wind: 0.75, act: 1.25, rec: 0.4, sup: 'Nova Kosmik' };
@@ -256,6 +259,8 @@ const Game = (() => {
     bolaapiW: POSE.plasmaW, bolaapiA: POSE.plasmaA, hentakapiW: POSE.throwA, hentakapiA: POSE.hammerA,
     tinjuapiW: POSE.jabW, tinjuapiA: POSE.jabA, tinjuapiB: POSE.crossA, tinjuapiL: POSE.upperA,
     apiW: POSE.petirW, apiA: POSE.plasmaA,
+    apiaisW: POSE.petirW, apiaisA: POSE.plasmaA,
+    apiseribuW: POSE.plasmaW, apiseribuA: POSE.plasmaA, aisseribuW: POSE.aisW, aisseribuA: POSE.aisA,
   });
   Object.assign(POSE, {
     tinjuA: POSE.jabA, tinjuB: POSE.crossA, tinjuL: POSE.upperA,
@@ -366,6 +371,10 @@ const Game = (() => {
       power: 'semua', sup: 'duper', size: 1.18, veh: 'tank', superMult: 1.4,
       d: { main: '#ffc61a', metal: '#6a2cd6', accent: '#ff2fd2', glow: '#ffffff', head: 'pendekar', bulk: 1.25, sword: true, jet: true, spikes: true },
       stat: { hp: 1.4, dmg: 1.3, spd: 1.15, en: 1.3 }, fp: 'ANY', fk: 'ANY', sig: 'ANY' },
+    { id: 'pendekar1000', nama: 'ROBOT 1000 PENDEKAR', ikon: '⚔️', jenis: 'Pendekar api & ais: Bola Api 1000, Bola Ais 1000 & SUPER MAKSIMUM — 1000 DAMAGE!', harga: 5000, unlockLevel: 25,
+      power: 'apiais', size: 1.1, veh: 'jet',
+      d: { main: '#e8401c', metal: '#24324d', accent: '#7fe8ff', glow: '#bff6ff', head: 'pendekar', bulk: 1.15, sword: true, jet: true, spikes: true },
+      stat: { hp: 1.25, dmg: 1.2, spd: 1.08 }, fp: 'apiseribu', fk: 'aisseribu', sig: 'blizzard' },
     // 🤫 ROBOT RAHSIA: terbuka bila kumpul cukup bintang ⭐ di Peta Pengembaraan
     { id: 'bintang', nama: 'KESATRIA BINTANG', ikon: '🌠', jenis: 'ROBOT RAHSIA! Kesatria angkasa berpedang petir, laju & kuat', harga: 0, secret: 30,
       power: 'petir', sup: 'pedangkilat', size: 1.1, veh: 'jet', superMult: 1.2,
@@ -431,6 +440,7 @@ const Game = (() => {
     bolaapi: 'Baling bola api yang menyala ke arah musuh', hentakapi: 'Hentak tanah, gelombang api meluru ke musuh', tinjuapi: '7 tumbukan berapi + uppercut api',
     jellyup: 'Tembak jellyfish ke atas — jatuh menyengat musuh dari langit',
     megapunch: 'Meluru & tumbuk dengan penumbuk gergasi',
+    apiseribu: 'Baling BOLA API 1000 yang menyala', aisseribu: 'Baling BOLA AIS 1000 — musuh beku!',
     disc: 'Baling cakera gergaji yang berpatah balik', sawdash: 'Meluru dengan gergaji berpusing', gergaji: '5 tetakan gergaji + pelancar',
   };
   const charByPower = pw => CHARS.find(c => c.power === pw) || CHARS[0];
@@ -635,7 +645,14 @@ const Game = (() => {
     for (let i = 0; i < n; i++) parts.push({ t: 'fire', x: x + rnd(-12, 12) * s, y: y + rnd(-10, 10) * s, vx: rnd(-60, 60) * s, vy: -rnd(up, up + 220) * s, r: rnd(8, 18) * s, life: rnd(0.25, 0.55), max: 0.55 });
   }
   // penumbuk menyala semasa jurus api
-  const FIRE_FISTS = { bolaapi: 1, hentakapi: 1, tinjuapi: 1 };
+  const FIRE_FISTS = { bolaapi: 1, hentakapi: 1, tinjuapi: 1, apiseribu: 1 };
+  // ❄️ percikan ais kecil
+  function frost(x, y, n) { for (let i = 0; i < n; i++) parts.push({ t: 'spark', x: x + rnd(-14, 14), y: y + rnd(-14, 14), vx: rnd(-80, 80), vy: -rnd(40, 180), life: 0.35, max: 0.35, c: '#bff6ff', w: 3 }); }
+  // ☄️ bola api / bola ais (ROBOT 1000 PENDEKAR)
+  function shootEball(f, o, x, y, el, dmg, name, spd, freeze) {
+    projs.push({ t: 'eball', el, x, y, vx: f.facing * (spd || 760), r: (el === 'fire' ? 24 : 22) * f.size, dmg, freeze: el === 'ice' ? (freeze || 0.9) : 0, owner: f, tgt: o, life: 1.8, name, a: rnd(0, 6) });
+    if (el === 'fire') { flames(x, y, 6, 0.9); Sfx.play('shoot'); } else { frost(x, y, 6); Sfx.play('freeze', 0.7); }
+  }
   function fistFire(f, n) {
     const pts = Robot.points(f);
     flames(pts.handF.x, pts.handF.y, n, 0.7 * f.size, 60);
@@ -1281,6 +1298,7 @@ const Game = (() => {
       projs.push(Object.assign(base, { t: 'shell', x: mp.x, y: mp.y, vx: f.facing * 950, dmg: 12, drill: !!m.drill }));
       Sfx.play('kick'); smoke(mp.x, mp.y, 5, '200,200,200', 0.8); f.vx -= f.facing * 160; shake += 4; f.muzzle = 0.08; f.muzzleKey = 'pod';
     }
+    else if (m.proj === 'efire' || m.proj === 'eice') shootEball(f, o, hx + f.facing * 20, hy, m.proj === 'efire' ? 'fire' : 'ice', m.proj === 'efire' ? 9 : 7, m.name);
     else if (m.proj === 'fireball') {
       projs.push(Object.assign(base, { t: 'ball', fire: true, x: hx + f.facing * 20, y: hy, vx: f.facing * 680, r: 24 * f.size, c: '#ff7a1a', dmg: 9 }));
       flames(hx, hy, 8, 0.9); Sfx.play('shoot');
@@ -1560,6 +1578,22 @@ const Game = (() => {
       }
       return;
     }
+    if (id === 'apiais') {
+      const pts = Robot.points(f);
+      if (f.phaseA === 'wind') {
+        if (Math.random() < 0.8) flames(pts.handF.x, pts.handF.y, 1, 0.7 * f.size, 60);
+        if (Math.random() < 0.8) frost(pts.handB.x, pts.handB.y, 1);
+        return;
+      }
+      if (f.phaseA === 'act') {
+        const want = Math.min(6, Math.floor(at / 0.13) + 1);
+        while (f.pwCount < want) {
+          const i = f.pwCount++, fire = i % 2 === 0, hand = fire ? pts.handF : pts.handB;
+          shootEball(f, o, hand.x + f.facing * 20, hand.y + rnd(-10, 10), fire ? 'fire' : 'ice', fire ? 4.5 : 3, i === 0 ? 'BOLA API 1000!' : i === 1 ? 'BOLA AIS 1000!' : null, 880, 0.6);
+        }
+      }
+      return;
+    }
     if (id === 'jelly') {
       if (f.phaseA === 'act') {
         const want = Math.min(5, Math.floor(at / 0.12) + 1), pts = Robot.points(f);
@@ -1761,6 +1795,21 @@ const Game = (() => {
           applyHit(p.owner, tg, { dmg: p.dmg || 6, push: 90, stun: 0.28, blockMul: 0.3, shake: 5, x: p.x, y: p.y, sfx: 'boom', stop: 0.03, en: 2 });
           boom(p.x, p.y, 0.45); p.life = 0;
         } else if (p.y > GROUND - 4) { boom(p.x, GROUND - 6, 0.4); Sfx.play('boom', 0.4); p.life = 0; }
+      } else if (p.t === 'eball') {
+        p.x += p.vx * dt; p.life -= dt; p.a += dt * 8;
+        if (p.el === 'fire') flames(p.x - Math.sign(p.vx) * p.r * 0.5, p.y, 2, p.r / 22, 40);
+        else if (Math.random() < 0.9) parts.push({ t: 'spark', x: p.x - Math.sign(p.vx) * p.r * 0.6, y: p.y + rnd(-8, 8), vx: -p.vx * 0.15, vy: rnd(-60, 60), life: 0.3, max: 0.3, c: '#bff6ff', w: 3 });
+        const tg = p.tgt;
+        if (tg.state !== 'ko' && Math.abs(p.x - tg.x) < 50 * tg.size && p.y > bodyTop(tg) && p.y < tg.y + 5) {
+          const fire = p.el === 'fire';
+          const r = applyHit(p.owner, tg, { dmg: p.dmg, push: fire ? 240 : 120, stun: 0.45, blockMul: 0.2, freeze: p.freeze || 0, shake: 6, x: p.x, y: p.y, sfx: fire ? 'boom' : 'shatter', stop: 0.05, en: 4, name: p.name });
+          if (r) {
+            p.life = 0;
+            if (fire) { flames(p.x, p.y, 10, 1.1, 180); boom(p.x, p.y, 0.5); } else { ice(p.x, p.y, 7); sparks(p.x, p.y, '#dff8ff', 12, 420); }
+            ring(p.x, p.y, fire ? 'rgba(255,160,60,' : 'rgba(190,245,255,', 80);
+          }
+        }
+        if (p.x < -80 || p.x > W + 80) p.life = 0;
       } else if (p.t === 'ball' || p.t === 'wave' || p.t === 'shard') {
         p.x += p.vx * dt; p.life -= dt;
         if (Math.random() < 0.8) parts.push({ t: 'spark', x: p.x - Math.sign(p.vx) * 10, y: p.y + rnd(-6, 6), vx: -p.vx * 0.2, vy: rnd(-40, 40), life: 0.25, max: 0.3, c: p.c, w: 3 });
@@ -1884,6 +1933,7 @@ const Game = (() => {
     gerhana: { nama: 'GERHANA PENUH', ikon: '🌑', col: '#ff1744', desc: 'Gerhana di langit, 10 bayang robot menyerang, kemudian sinar gerhana' },
     api: { nama: 'TINJU BERAPI MAKSIMUM', ikon: '🔥', col: '#ff7a1a', desc: 'Penumbuk menyala, 10 tumbukan api, uppercut, kemudian HENTAKAN API gergasi dari langit!' },
     api1000: { nama: '1000 KAWAL API', ikon: '🔥', col: '#ff5a1a', desc: 'Langit jadi merah, 1000 bola api jatuh ke atas musuh, kemudian BOLA API GERGASI!' },
+    apiais: { nama: 'PANAWAN PETI MAKSIMUM', ikon: '⚔️', col: '#ff9a3c', desc: 'Langit separuh api separuh ais, 1000 bola api & 1000 bola ais, kemudian serangan MAKSIMUM — 1000 DAMAGE!' },
     mega: { nama: 'TUMBUKAN MEGA', ikon: '👊', col: '#ffb02e', desc: 'Penumbuk membesar jadi SANGAT GERGASI, kemudian SATU tumbukan sahaja — KEPUM!' },
     jelly: { nama: 'HENTAKAN ERASE JELLYFISH', ikon: '🪼', col: '#ff7ad9', desc: 'Hujan jellyfish menyengat musuh, kemudian JELLYFISH GERGASI menghentak & ERASE musuh!' },
     ais1200: { nama: '1200 PELINDUNG AIS', ikon: '❄️', col: '#bff6ff', desc: 'Kubah ais gergasi, 1200 perisai ais terbang ke musuh, musuh beku, kemudian PERISAI AIS GERGASI! Dapat Pelindung Ais percuma selepas itu!' },
@@ -2479,6 +2529,91 @@ const Game = (() => {
       }
     },
 
+    // ⚔️ PANAWAN PETI MAKSIMUM (ROBOT 1000 PENDEKAR): langit api & ais, 1000 bola api + 1000 bola ais,
+    // kemudian serangan MAKSIMUM — 1000 damage (bila pemain guna)
+    apiais(S, tt, dt) {
+      const f = S.f, o = S.o;
+      if (!S.init) { S.init = 1; S.F = f.facing; S.fb = []; S.count = 0; S.orb = 0; S.sky = 0; S.maks = 0; }
+      dark = 1.2; S.sky = Math.min(1, S.sky + dt * 2.5);
+      const HITS = 16, FR = 0.028;
+      if (S.stage < 5 && o.state !== 'ko') o.vx = 0;
+      if (tt < 0.5) {
+        S.pose = 'superUp'; f.thrust = 1;
+        if (S.stage === 0) { S.stage = 1; Sfx.play('charge'); floatText(clamp(f.x, 240, W - 240), GROUND - 340, 'PANAWAN PETI MAKSIMUM!', '#ffe14d', 38); }
+        f.z = (tt / 0.5) * 80;
+        const pts = Robot.points(f);
+        flames(pts.handF.x, pts.handF.y, 2, 0.8 * f.size, 80); frost(pts.handB.x, pts.handB.y, 2);
+      } else if (tt < 2.0) {
+        S.pose = 'petirA'; f.z = 80 + Math.sin(tt * 5) * 6; f.thrust = 1;
+        const pts = Robot.points(f);
+        flames(pts.handF.x, pts.handF.y, 1, 0.7 * f.size, 60); frost(pts.handB.x, pts.handB.y, 1);
+        const want = Math.min(56, Math.floor((tt - 0.5) / 0.026) + 1);
+        while (S.n2 < want) {
+          const i = S.n2++, el = i % 2 ? 'ice' : 'fire', hit = i % 3 === 1 && S.fb.filter(b => b.hit).length + S.n1 < HITS;
+          const tx = hit ? o.x + rnd(-35, 35) : clamp(o.x + rnd(-330, 330), LEFT, RIGHT);
+          const ty = hit ? o.y - rnd(110, 250) * o.size : GROUND - 4;
+          // bola api datang dari kiri, bola ais dari kanan
+          S.fb.push({ el, sx: tx + (el === 'fire' ? -1 : 1) * rnd(120, 320), sy: rnd(-90, -30), tx, ty, t: 0, dur: rnd(0.32, 0.46), r: rnd(13, 22), hit, a: rnd(0, 6) });
+          if (i % 5 === 0) Sfx.play(el === 'ice' ? 'freeze' : 'whoosh', 0.6);
+        }
+        S.count = Math.min(1000, Math.round(((tt - 0.5) / 1.4) * 1000));
+      } else if (tt < 2.5) {
+        S.count = 1000;
+        if (S.stage < 3) {
+          S.stage = 3; Sfx.play('superCharge');
+          while (S.n1 < HITS) { S.n1++; superHit(S, FR, { push: 20, stun: 0.5, sfx: 'boom', stop: 0.01, shake: 4 }); if (!superSeq) return; }
+          floatText(clamp(f.x, 220, W - 220), GROUND - 250, 'SERANGAN MAKSIMUM!', '#ffe14d', 38);
+        }
+        S.pose = 'superUp'; f.z = 80; f.thrust = 1;
+        S.orb = Math.min(1, (tt - 2.0) / 0.45);
+        S.ox = f.x; S.oy = f.y - 250 * f.size;
+        flames(S.ox - 34 * S.orb, S.oy + rnd(-30, 30) * S.orb, 1, 1.2, 140); frost(S.ox + 34 * S.orb, S.oy, 2);
+      } else if (tt < 2.8) {
+        if (S.stage === 3) { S.stage = 4; Sfx.play('swoosh'); S.ox0 = S.ox; S.oy0 = S.oy; }
+        S.pose = 'throwA';
+        const u = (tt - 2.5) / 0.3, e = u * u;
+        S.ox = S.ox0 + (o.x - S.ox0) * e; S.oy = S.oy0 + (o.y - 150 * o.size - S.oy0) * e;
+        S.orb = 1 + u * 0.3;
+        flames(S.ox - 30, S.oy, 2, 1.4, 120); frost(S.ox + 30, S.oy, 2);
+      } else {
+        if (S.stage === 4) {
+          S.stage = 5; S.orb = 0;
+          while (S.n1 < HITS) { S.n1++; superHit(S, FR, { push: 0, stun: 0.5, stop: 0, shake: 2 }); if (!superSeq) return; }
+          // 💥 MAKSIMUM: pemain = tepat 1000 damage
+          const h = { launch: 1050, push: 420, sfx: 'boom' };
+          if (f.isP) h.dmg = 1000 / (f.dmgMult * o.defMult);
+          superFinal(S, 1 - HITS * FR, h);
+          if (!superSeq) return;
+          for (let i = floats.length - 1; i >= 0; i--) if (floats[i].text === 'SUPER!') { floats.splice(i, 1); break; }
+          Sfx.play('explode'); Sfx.play('freeze');
+          flash = Math.max(flash, 0.6); shake = Math.max(shake, 34);
+          const hx = o.x, hy = o.y - 160 * o.size;
+          flames(hx - 40, hy, 36, 2.2, 360); ice(hx + 40, hy, 22);
+          ring(hx, hy, 'rgba(255,120,30,', 480); ring(hx, hy, 'rgba(150,230,255,', 380); ring(hx, GROUND - 6, 'rgba(255,255,255,', 560);
+          for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2; parts.push({ t: 'spark', x: hx, y: hy, vx: Math.cos(a) * 950, vy: Math.sin(a) * 950, life: 0.55, max: 0.55, c: i % 2 ? '#bff6ff' : '#ff9a3c', w: 6 }); }
+          S.maks = 1.4; S.mx = clamp(hx, 200, W - 200);
+        }
+        S.maks = Math.max(0, S.maks - dt);
+        S.pose = 'win'; f.z = Math.max(0, f.z - 500 * dt);
+        if (tt > 3.7) { superEnd(); return; }
+      }
+      // bola api & bola ais jatuh
+      for (const b of S.fb) {
+        b.t += dt; b.a += dt * 6; const u = Math.min(1, b.t / b.dur);
+        b.x = b.sx + (b.tx - b.sx) * u; b.y = b.sy + (b.ty - b.sy) * u;
+        if (b.el === 'fire') { if (Math.random() < 0.5) flames(b.x, b.y, 1, 0.8, 60); } else if (Math.random() < 0.4) frost(b.x, b.y, 1);
+        if (u >= 1) {
+          b.dead = true;
+          if (b.el === 'fire') flames(b.x, b.y, 6, 1, 200); else ice(b.x, b.y, 3);
+          if (b.hit && S.n1 < HITS) {
+            S.n1++;
+            superHit(S, FR, b.el === 'ice' ? { freeze: 0.5, push: 0, sfx: 'shatter', stop: 0.01, shake: 4, x: b.x, y: b.y } : { push: 15, stun: 0.5, sfx: 'boom', stop: 0.01, shake: 5, x: b.x, y: b.y });
+            if (!superSeq) return;
+          } else if (Math.random() < 0.3) Sfx.play(b.el === 'ice' ? 'shatter' : 'boom', 0.25);
+        }
+      }
+      S.fb = S.fb.filter(b => !b.dead);
+    },
     // 🔥 1000 KAWAL API: langit merah, 1000 bola api jatuh, kemudian bola api gergasi
     api1000(S, tt, dt) {
       const f = S.f, o = S.o;
@@ -4036,6 +4171,7 @@ const Game = (() => {
   function drawProjs() {
     for (const p of projs) {
       if (p.t === 'jelly') { if (p.ph !== 'wait') drawJelly(p.x, p.y, p.r, p.col, p.a); continue; }
+      if (p.t === 'eball') { if (p.el === 'fire') drawFireOrb(p.x, p.y, p.r * 1.25); else drawIceOrb(p.x, p.y, p.r * 1.15, p.a); continue; }
       if (p.t === 'megawave') {
         const al = Math.min(1, p.life * 3);
         ctx.save(); ctx.globalAlpha = 0.55 * al; ctx.globalCompositeOperation = 'lighter';
@@ -4474,6 +4610,13 @@ const Game = (() => {
       g.addColorStop(0, `rgba(255,40,0,${0.45 * S.sky})`); g.addColorStop(1, `rgba(255,140,20,${0.18 * S.sky})`);
       ctx.fillStyle = g; ctx.fillRect(-M * 3, -M * 3, W + M * 6, GROUND + M * 3);
     }
+    if (S.type === 'apiais' && S.sky) {
+      // langit separuh api (kiri) separuh ais (kanan)
+      const g = ctx.createLinearGradient(0, 0, W, 0);
+      g.addColorStop(0, `rgba(255,50,0,${0.45 * S.sky})`); g.addColorStop(0.44, `rgba(255,130,30,${0.3 * S.sky})`);
+      g.addColorStop(0.56, `rgba(90,190,255,${0.3 * S.sky})`); g.addColorStop(1, `rgba(60,140,255,${0.45 * S.sky})`);
+      ctx.fillStyle = g; ctx.fillRect(-M * 3, -M * 3, W + M * 6, GROUND + M * 3);
+    }
     if ((S.type === 'ais' || S.type === 'ais1200') && S.snow) { ctx.fillStyle = `rgba(190,235,255,${0.22 * S.snow})`; ctx.fillRect(-M * 3, -M * 3, W + M * 6, H + M * 6); }
     ctx.globalCompositeOperation = 'lighter';
     const novaLike = S.type === 'nova' || S.type === 'kosmik';
@@ -4673,6 +4816,26 @@ const Game = (() => {
     }
     ctx.restore();
   }
+  // ❄️ bola ais dengan kepingan salji
+  function drawIceOrb(x, y, r, a) {
+    if (!(r > 2)) return;
+    const R = r * (1 + Math.sin(time * 24) * 0.05);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(x, y, R * 0.1, x, y, R * 1.3);
+    g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.4, 'rgba(190,245,255,0.8)'); g.addColorStop(0.75, 'rgba(80,190,255,0.4)'); g.addColorStop(1, 'rgba(40,120,255,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 1.3, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a != null ? a : time * 3);
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = Math.max(2, R * 0.12); ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const an = i * Math.PI / 3, c = Math.cos(an), sn = Math.sin(an), bx = c * R * 0.5, by = sn * R * 0.5;
+      ctx.moveTo(0, 0); ctx.lineTo(c * R * 0.8, sn * R * 0.8);
+      ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(an + 0.7) * R * 0.25, by + Math.sin(an + 0.7) * R * 0.25);
+      ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(an - 0.7) * R * 0.25, by + Math.sin(an - 0.7) * R * 0.25);
+    }
+    ctx.stroke(); ctx.restore();
+  }
   // ❄️ perisai ais heksagon (untuk SUPER 1200 Pelindung Ais)
   function drawHexShield(x, y, r, a, al) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalAlpha = al == null ? 1 : al;
@@ -4800,6 +4963,16 @@ const Game = (() => {
       else if (tt >= 0.5 && S.stage < 3) {
         const pulse = 1 + Math.sin(time * 18) * 0.04;
         outlinedText(`${S.count} PELINDUNG AIS!`, W / 2, banner ? 128 : 175, 44 * pulse, Math.floor(time * 10) % 2 ? '#ffffff' : '#9feaff', 'center', '#0a2a4a', 760);
+      }
+    }
+    if (S.type === 'apiais') {
+      for (const b of S.fb || []) if (b.x != null) { if (b.el === 'fire') drawFireOrb(b.x, b.y, b.r); else drawIceOrb(b.x, b.y, b.r, b.a); }
+      if (S.orb > 0.02) { drawFireOrb(S.ox - 34 * S.orb, S.oy, 72 * S.orb); drawIceOrb(S.ox + 34 * S.orb, S.oy, 60 * S.orb, time * 4); }
+      if (S.stage < 5) { const pts = Robot.points(f); drawFireOrb(pts.handF.x, pts.handF.y, 24 * f.size); drawIceOrb(pts.handB.x, pts.handB.y, 18 * f.size, time * 5); }
+      if (tt >= 0.5 && S.stage < 5) {
+        const pulse = 1 + Math.sin(time * 18) * 0.04, y = banner ? 128 : 165;
+        outlinedText(`${S.count} BOLA API!`, W / 2, y, 36 * pulse, '#ffb000', 'center', '#2a0a00', 600);
+        outlinedText(`${S.count} BOLA AIS!`, W / 2, y + 42, 36 * pulse, '#bff6ff', 'center', '#0a1f3a', 600);
       }
     }
     if (S.type === 'api1000') {
@@ -4932,6 +5105,17 @@ const Game = (() => {
     drawSuperExtras(S, f, o);
   }
 
+  // cop besar di atas asap & letupan (SUPER Panawan Peti Maksimum)
+  function drawSuperStamp() {
+    const S = superSeq;
+    if (!S || S.type !== 'apiais' || !(S.maks > 0)) return;
+    const u = 1.4 - S.maks, k = u < 0.12 ? 0.4 + u / 0.12 * 0.9 : 1.3 - Math.min(0.3, (u - 0.12) * 1.5);
+    ctx.save(); ctx.translate(S.mx, GROUND - 340); ctx.rotate(-0.06 * S.F); ctx.globalAlpha = Math.min(1, S.maks * 3);
+    outlinedText('MAKSIMUM!', 0, 0, 84 * k, '#ffe14d', 'center', '#b3260b', 640);
+    outlinedText('1000 DAMAGE!', 0, 74 * k, 46 * k, '#bff6ff', 'center', '#0a2a5a', 480);
+    ctx.restore();
+  }
+
   function drawGroundParts() {
     for (const p of parts) {
       const a = Math.max(0, p.life / p.max);
@@ -4992,6 +5176,7 @@ const Game = (() => {
     ctx.save();
     ctx.translate(clamp(sx, -M, M), clamp(sy, -M, M));
     if (camZ > 1.001) { ctx.translate(camX, camY); ctx.scale(camZ, camZ); ctx.translate(-camX, -camY); }
+    drawSuperStamp();
     drawFloats();
     ctx.restore();
     if (scene === 'fight' && P && E) { drawHUD(); drawBanner(); }
