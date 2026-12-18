@@ -116,6 +116,7 @@ const UI = {
     }, true);
 
     for (const b of $('set-lang').children) b.onclick = () => { Sound.play('click'); this.setLang(b.dataset.lang); };
+    for (const b of $('set-skin').children) b.onclick = () => { Sound.play('click'); Game.settings.skin = b.dataset.skin; saveSettings(Game.settings); this.syncSettings(); };
     $('btn-lang-main').onclick = () => { Sound.unlock(); Sound.play('click'); this.setLang(LANG === 'en' ? 'ms' : 'en'); };
 
     this.buildHotbar();
@@ -171,6 +172,7 @@ const UI = {
     const s = Game.settings;
     for (const b of $('set-dist').children) b.classList.toggle('on', +b.dataset.r === Game.R);
     $('set-sens').value = s.sens;
+    for (const b of $('set-skin').children) b.classList.toggle('on', b.dataset.skin === (s.skin === 'kid' ? 'kid' : 'robot'));
     const tog = (el, on) => { el.textContent = on ? t('on') : t('off'); el.className = 'toggle ' + (on ? 'on' : 'off'); };
     tog($('set-sound'), s.sound);
     tog($('set-autojump'), Game.autoJump());

@@ -37,7 +37,9 @@ const STR = {
   setDist: ['Jarak pandangan', 'View distance'], setSens: ['Kelajuan pandang', 'Look speed'], setSound: ['Bunyi', 'Sound'],
   setAutojump: ['Lompat automatik', 'Auto jump'], setTouch: ['Kawalan sentuh', 'Touch controls'],
   setNight: ['🌙 Waktu malam', '🌙 Night time'], setMonsters: ['🧟 Raksasa (waktu malam)', '🧟 Monsters (at night)'],
-  setRaids: ['⚔️ Serangan kampung', '⚔️ Village raids'], parentBtn: ['👪 Tetapan ibu bapa (hafazan)', '👪 Parent settings (hafazan)'],
+  setRaids: ['⚔️ Serangan kampung', '⚔️ Village raids'],
+  setSkin: ['🤖 Watak', '🤖 Character'], skinRobot: ['🌈 Robot Topi Zek Yeah', '🌈 Robot Topi Zek Yeah'], skinKid: ['🧒 Budak', '🧒 Kid'],
+  robotHello: ['🌈 Kamu robot TOPI ZEK YEAH! Tekan 👁️ / V untuk tukar pandangan. Tukar watak di ⚙️ Tetapan.', '🌈 You are robot TOPI ZEK YEAH! Press 👁️ / V to change view. Change character in ⚙️ Settings.'], parentBtn: ['👪 Tetapan ibu bapa (hafazan)', '👪 Parent settings (hafazan)'],
   done: ['✔ Siap', '✔ Done'], on: ['Hidup', 'On'], off: ['Mati', 'Off'],
   dist3: ['Dekat', 'Near'], dist4: ['Sederhana', 'Medium'], dist6: ['Jauh', 'Far'], dist8: ['Sangat Jauh', 'Very Far'],
   // ---- cara main ----

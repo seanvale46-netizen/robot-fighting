@@ -51,6 +51,12 @@ const Game = {
   init() {
     this.canvas = $('game');
     this.settings = loadSettings();
+    // Sekali sahaja: watak robot TOPI ZEK YEAH baharu, jadi mula dengan pandangan belakang supaya robot nampak
+    if (!this.settings.robotIntro) {
+      this.settings.robotIntro = 1;
+      if (this.settings.skin !== 'kid' && !this.settings.cam) this.settings.cam = 1;
+      saveSettings(this.settings);
+    }
     this.coarse = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window && navigator.maxTouchPoints > 0);
     try {
       this.renderer = new Renderer(this.canvas, this.coarse);
@@ -217,6 +223,7 @@ const Game = {
     if (Hafazan.enabled() && Hafazan.st.due) { this.startHafazan(); return; }
     if (this.touchMode) UI.toast(t('startTouch'), 4000);
     else UI.toast((Input.locked ? '' : t('clickToStart')) + t('pressB'), 3500);
+    if (this.settings.skin !== 'kid') setTimeout(() => { if (this.state === 'playing') UI.toast(t('robotHello'), 4500); }, this.touchMode ? 4100 : 3600);
   },
 
   save() {
@@ -757,6 +764,7 @@ const Game = {
       p, armor: this.equip.armor, shield: this.equip.shield,
       item: (this.tridentOut && this.hotbar[this.sel] === B.TRIDENT) ? 0 : this.hotbar[this.sel],
       swing: this.swingT, walk: this.walkPhase, hurt: this.invuln > 0.3,
+      skin: this.settings.skin === 'kid' ? 'kid' : 'robot',
     } : null;
     const playing = this.state === 'playing';
     const env = Object.assign({ R: this.R, underwater, time: this.time }, WinterStorm.tint(this.envNow));

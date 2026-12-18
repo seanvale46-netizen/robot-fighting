@@ -732,6 +732,44 @@ const ITEM_ORDER = [B.SWORD_WOOD, B.SWORD_GOLD, B.SWORD_GEM, B.SWORD_FIRE, B.SWO
 const WEAR_ORDER = [B.ARMOR, B.SHIELD];
 
 // ---------- Bina atlas tekstur ----------
+// ---------- Robot TOPI ZEK YEAH (watak pemain robot, lukisan Syahmi) ----------
+const RBY = [255, 210, 31], RBK = [31, 31, 39], RBB = [47, 125, 225], RBW = [244, 246, 250], RBR = [255, 61, 61];
+tile('rb_yellow', p => {
+  p.noise(RBY, 0.03);
+  for (let x = 0; x < 16; x++) { p.set(x, 15, scaleC(RBY, 0.8)); p.set(x, 0, scaleC(RBY, 1.08)); }
+  for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) p.set(x, y, RBK);
+});
+tile('rb_chest', p => {
+  p.noise(RBY, 0.03);
+  for (let y = 3; y < 13; y++) for (let x = 3; x < 13; x++) p.set(x, y, p.jit(RBK, 0.05));
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const d = Math.hypot(x - 7.5, y - 7.5);
+    if (d < 3) p.set(x, y, d < 1.4 ? [255, 236, 200] : RBR);
+  }
+  for (const [x, y] of [[1, 1], [14, 1], [1, 14], [14, 14]]) p.set(x, y, RBK);
+});
+tile('rb_black', p => {
+  p.noise(RBK, 0.06);
+  for (let x = 0; x < 16; x++) { p.set(x, 5, [60, 60, 74]); p.set(x, 11, [60, 60, 74]); }
+});
+tile('rb_leg', p => {
+  p.noise(RBB, 0.04);
+  for (let x = 0; x < 16; x++) { p.set(x, 6, RBW); p.set(x, 7, RBW); }
+  for (let y = 0; y < 16; y++) p.set(0, y, scaleC(RBB, 0.8));
+});
+tile('rb_white', p => { p.noise(RBW, 0.02); for (let x = 0; x < 16; x++) p.set(x, 15, [200, 204, 214]); });
+tile('rb_face', p => {
+  p.noise(RBY, 0.03);
+  for (let y = 2; y < 15; y++) for (let x = 2; x < 14; x++) p.set(x, y, p.jit([255, 244, 204], 0.02));
+  for (const ox of [4, 10]) for (let y = 5; y < 9; y++) for (let x = ox; x < ox + 2; x++) p.set(x, y, [24, 24, 32]);
+  p.set(4, 5, [255, 255, 255]); p.set(10, 5, [255, 255, 255]);
+  for (const [x, y] of [[5, 11], [6, 12], [7, 12], [8, 12], [9, 12], [10, 11]]) p.set(x, y, [60, 30, 30]);
+  for (const [x, y] of [[3, 10], [12, 10]]) { p.set(x, y, [255, 150, 160]); p.set(x, y + 1, [255, 150, 160]); }
+});
+tile('rb_red', p => p.noise(RBR, 0.04));
+const RB_RAINBOW = [[255, 61, 61], [255, 150, 40], [255, 222, 50], [70, 200, 90], [60, 140, 240], [150, 80, 220]];
+RB_RAINBOW.forEach((c, i) => tile('rb_rain' + i, p => { p.noise(c, 0.04); for (let x = 0; x < 16; x++) p.set(x, 15, scaleC(c, 0.82)); }));
+
 let ATLAS_CANVAS = null;
 function buildAtlas() {
   const canvas = document.createElement('canvas');

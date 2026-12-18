@@ -7,7 +7,7 @@ Tiada pemasangan diperlukan: game ini hanya HTML + JavaScript (tiada pelayan, ti
 
 > 🌳 **Dunia Payad** (permainan bina blok 3D) juga dihoskan di sini, dalam folder `dunia-payad/`, supaya boleh dikongsi:
 > `https://seanvale46-netizen.github.io/robot-fighting/dunia-payad/`.
-> Ia salinan daripada repo `minecraft-payad` (private). Jika permainan itu dikemas kini di sana, salin semula foldernya ke sini.
+> Ia salinan daripada repo `minecraft-payad` (private), ditambah watak pemain 🌈 robot TOPI ZEK YEAH (pilih 🤖 Watak dalam ⚙️ Tetapan). Jika permainan itu dikemas kini di sana, gabungkan perubahan itu ke sini supaya robot tidak hilang.
 
 ## ▶ Cara main
 

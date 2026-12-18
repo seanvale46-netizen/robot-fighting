@@ -37,7 +37,7 @@ const Store = {
   deleteWorld(n) { this.remove('world.' + n); this.remove('meta.' + n); },
 };
 
-const DEFAULT_SETTINGS = { dist: 0, sens: 1.0, sound: true, autoJump: null, touch: null };
+const DEFAULT_SETTINGS = { dist: 0, sens: 1.0, sound: true, autoJump: null, touch: null, skin: 'robot' };
 function loadSettings() {
   const s = Object.assign({}, DEFAULT_SETTINGS, Store.getJSON('settings') || {});
   return s;

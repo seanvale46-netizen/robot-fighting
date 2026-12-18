@@ -683,7 +683,7 @@ const Mobs = {
 };
 
 // ---------- Model watak pemain (untuk pandangan orang ketiga) ----------
-// Mobs.player = { p, armor, shield, item, swing, walk, hurt } atau null (pandangan orang pertama)
+// Mobs.player = { p, armor, shield, item, swing, walk, hurt, skin } atau null (pandangan orang pertama)
 Mobs.player = null;
 Mobs.drawPlayer = function (buf, rel) {
   const P = this.player, p = P.p, s = 0.9;
@@ -693,25 +693,51 @@ Mobs.drawPlayer = function (buf, rel) {
   const walk = Math.min(1, Math.hypot(p.vx, p.vz) / 4) * Math.sin(P.walk) * 0.7;
   const A = P.armor, fl = P.hurt ? 1 : 0, M = TILE.armor_metal;
   const six = t => [t, t, t, t, t, t];
-  const PANTS = A ? M : TILE.player_pants, SH = A ? M : TILE.player_shirt;
-  const SHF = A ? TILE.armor_chest : TILE.player_shirt_front, ARM = A ? M : TILE.player_arm;
   const h = 0.125 * s;
-  drawBox(buf, at(-h, 0.75 * s), yaw, walk, -h, h, -0.75 * s, 0, -h, h, six(PANTS), fl);
-  drawBox(buf, at(h, 0.75 * s), yaw, -walk, -h, h, -0.75 * s, 0, -h, h, six(PANTS), fl);
-  const e = A ? 0.02 : 0;
-  drawBox(buf, base, yaw, 0, -0.25 * s - e, 0.25 * s + e, 0.75 * s, 1.5 * s + e, -h - e, h + e, [SH, SH, SH, SH, SHF, SH], fl);
   const sw = P.swing > 0 ? -1.7 * Math.sin((1 - P.swing / 0.25) * Math.PI) : 0;
   const rArm = -walk * 0.8 + sw - (P.item ? 0.35 : 0);
   const lArm = walk * 0.8 - (P.shield ? 0.6 : 0);
-  drawBox(buf, at(0.375 * s, 1.45 * s), yaw, rArm, -h, h, -0.75 * s, 0, -h, h, six(ARM), fl);
-  drawBox(buf, at(-0.375 * s, 1.45 * s), yaw, lArm, -h, h, -0.75 * s, 0, -h, h, six(ARM), fl);
   const hp = -p.pitch * 0.7;
-  if (A) {
-    drawBox(buf, at(0, 1.5 * s), yaw, hp, -0.28 * s, 0.28 * s, 0, 0.56 * s, -0.28 * s, 0.28 * s, [M, M, M, M, TILE.armor_helmet, M], fl);
-    drawBox(buf, at(0, 1.5 * s), yaw, hp, -0.04, 0.04, 0.56 * s, 0.76 * s, -0.22 * s, 0.18 * s, six(TILE.plume), fl);
+  if (P.skin === 'robot') {
+    // Robot TOPI ZEK YEAH: badan kuning-hitam, kaki biru-putih, topi pelangi
+    const Y = TILE.rb_yellow, K = TILE.rb_black, L = TILE.rb_leg, Wt = TILE.rb_white;
+    for (const [lx, a] of [[-h, walk], [h, -walk]]) {
+      drawBox(buf, at(lx, 0.75 * s), yaw, a, -h, h, -0.62 * s, 0, -h, h, six(L), fl);
+      drawBox(buf, at(lx, 0.75 * s), yaw, a, -h - 0.015, h + 0.015, -0.75 * s, -0.6 * s, -h - 0.015, h + 0.07, six(Wt), fl);
+    }
+    drawBox(buf, base, yaw, 0, -0.27 * s, 0.27 * s, 0.72 * s, 0.8 * s, -h - 0.02, h + 0.02, six(K), fl);
+    drawBox(buf, base, yaw, 0, -0.27 * s, 0.27 * s, 0.8 * s, 1.5 * s, -h - 0.02, h + 0.02, [Y, Y, K, K, TILE.rb_chest, Y], fl);
+    drawBox(buf, base, yaw, 0, -0.17 * s, 0.17 * s, 0.95 * s, 1.38 * s, -h - 0.15, -h - 0.02, six(K), fl);
+    for (const sx of [-1, 1]) drawBox(buf, base, yaw, 0, sx * 0.11 * s - 0.04, sx * 0.11 * s + 0.04, 0.88 * s, 0.96 * s, -h - 0.14, -h - 0.06, six(TILE.rb_red), 0, true);
+    for (const [lx, a] of [[0.385 * s, rArm], [-0.385 * s, lArm]]) {
+      drawBox(buf, at(lx, 1.45 * s), yaw, a, -h, h, -0.6 * s, 0.02, -h, h, six(K), fl);
+      drawBox(buf, at(lx, 1.45 * s), yaw, a, -h - 0.025, h + 0.025, -0.78 * s, -0.58 * s, -h - 0.025, h + 0.025, six(Y), fl);
+      drawBox(buf, at(lx, 1.45 * s), yaw, a, -h - 0.03, h + 0.03, -0.08 * s, 0.06 * s, -h - 0.03, h + 0.03, six(Y), fl);
+    }
+    const hd = at(0, 1.5 * s);
+    drawBox(buf, hd, yaw, hp, -0.26 * s, 0.26 * s, 0, 0.48 * s, -0.25 * s, 0.25 * s, [Y, Y, Y, K, TILE.rb_face, Y], fl);
+    drawBox(buf, hd, yaw, hp, -0.32 * s, 0.32 * s, 0.48 * s, 0.53 * s, -0.3 * s, 0.4 * s, six(TILE.rb_red), fl);
+    for (let i = 0; i < 6; i++) {
+      const r = (0.27 - i * 0.034) * s, y0 = (0.53 + i * 0.05) * s;
+      drawBox(buf, hd, yaw, hp, -r, r, y0, y0 + 0.05 * s, -r, r, six(TILE['rb_rain' + i]), fl);
+    }
+    drawBox(buf, hd, yaw, hp, -0.06 * s, 0.06 * s, 0.83 * s, 0.95 * s, -0.06 * s, 0.06 * s, six(Wt), fl);
   } else {
-    const H = TILE.player_head;
-    drawBox(buf, at(0, 1.5 * s), yaw, hp, -0.25 * s, 0.25 * s, 0, 0.5 * s, -0.25 * s, 0.25 * s, [H, H, TILE.player_hair, TILE.player_skin, TILE.player_face, H], fl);
+    const PANTS = A ? M : TILE.player_pants, SH = A ? M : TILE.player_shirt;
+    const SHF = A ? TILE.armor_chest : TILE.player_shirt_front, ARM = A ? M : TILE.player_arm;
+    drawBox(buf, at(-h, 0.75 * s), yaw, walk, -h, h, -0.75 * s, 0, -h, h, six(PANTS), fl);
+    drawBox(buf, at(h, 0.75 * s), yaw, -walk, -h, h, -0.75 * s, 0, -h, h, six(PANTS), fl);
+    const e = A ? 0.02 : 0;
+    drawBox(buf, base, yaw, 0, -0.25 * s - e, 0.25 * s + e, 0.75 * s, 1.5 * s + e, -h - e, h + e, [SH, SH, SH, SH, SHF, SH], fl);
+    drawBox(buf, at(0.375 * s, 1.45 * s), yaw, rArm, -h, h, -0.75 * s, 0, -h, h, six(ARM), fl);
+    drawBox(buf, at(-0.375 * s, 1.45 * s), yaw, lArm, -h, h, -0.75 * s, 0, -h, h, six(ARM), fl);
+    if (A) {
+      drawBox(buf, at(0, 1.5 * s), yaw, hp, -0.28 * s, 0.28 * s, 0, 0.56 * s, -0.28 * s, 0.28 * s, [M, M, M, M, TILE.armor_helmet, M], fl);
+      drawBox(buf, at(0, 1.5 * s), yaw, hp, -0.04, 0.04, 0.56 * s, 0.76 * s, -0.22 * s, 0.18 * s, six(TILE.plume), fl);
+    } else {
+      const H = TILE.player_head;
+      drawBox(buf, at(0, 1.5 * s), yaw, hp, -0.25 * s, 0.25 * s, 0, 0.5 * s, -0.25 * s, 0.25 * s, [H, H, TILE.player_hair, TILE.player_skin, TILE.player_face, H], fl);
+    }
   }
   if (P.shield) {
     const S = TILE.shield;

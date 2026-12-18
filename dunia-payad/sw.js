@@ -1,6 +1,6 @@
 // Service worker: simpan fail permainan supaya boleh main tanpa internet.
 // Cuba rangkaian dahulu (supaya versi baharu dimuat turun), guna simpanan jika luar talian.
-const CACHE = 'dunia-payad-v6';
+const CACHE = 'dunia-payad-v7';
 const FILES = [
   './', './index.html', './css/style.css', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
