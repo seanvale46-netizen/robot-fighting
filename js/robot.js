@@ -254,7 +254,7 @@ const Robot = (() => {
     // 🧟 jaket SWAT + jahitan zombie
     if (d.swat) {
       rr(ctx, -30, -102, 66, 46, 8); ctx.fillStyle = P.metal; ctx.fill(); ctx.lineWidth = 3 / bulk; ctx.strokeStyle = P.out; ctx.stroke();
-      ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = P.accent; ctx.fillText('SWAT', 3, -79);
+      ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = P.accent; textUp(ctx, 'SWAT', 3, -79, f);
       ctx.strokeStyle = P.out; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(-40, -66); ctx.lineTo(-32, -96); ctx.stroke();
       for (const k of [0.2, 0.5, 0.8]) { const x = -40 + 8 * k, y = -66 - 30 * k; ctx.beginPath(); ctx.moveTo(x - 4, y - 1); ctx.lineTo(x + 4, y + 1); ctx.stroke(); }
@@ -565,7 +565,13 @@ const Robot = (() => {
       ctx.fillStyle = P.metal; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
       rr(ctx, -30, -40, 66, 9, 4); ctx.fillStyle = P.metalD; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
       rr(ctx, -12, -62, 30, 7, 3); ctx.fillStyle = P.accent; ctx.fill();
-      ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; ctx.fillText('SWAT', 4, -49);
+      ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; textUp(ctx, 'SWAT', 4, -49, f);
+      // 👑 mahkota KING ZOMBIE di atas topi keledar
+      ctx.beginPath(); ctx.moveTo(-16, -62); ctx.lineTo(-18, -86); ctx.lineTo(-7, -72); ctx.lineTo(4, -92); ctx.lineTo(15, -72); ctx.lineTo(26, -86); ctx.lineTo(24, -62); ctx.closePath();
+      ctx.fillStyle = '#f5c518'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = P.out; ctx.stroke();
+      rr(ctx, -17, -67, 42, 7, 3); ctx.fillStyle = '#d9a400'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+      for (const [x, y, c] of [[-18, -86, '#ff3b5c'], [4, -92, '#7dff6b'], [26, -86, '#3bb2ff']]) circle(ctx, x, y, 3.6, c, P.out);
+      glowOn(); circle(ctx, 4, -64, 3.2, P.glow); glowOff();
     } else if (type === 'raksasa') {
       if (d.horns) {
         ctx.fillStyle = '#f4ecd8'; ctx.strokeStyle = P.out; ctx.lineWidth = 3.5;
@@ -606,6 +612,27 @@ const Robot = (() => {
       ctx.lineWidth = i % 2 ? 3.5 : 6; ctx.strokeStyle = i % 2 ? P.glow : P.main; ctx.stroke();
     }
     ctx.restore();
+  }
+  // tulisan yang tak terbalik walaupun robot menghadap kiri
+  function textUp(ctx, str, x, y, f) {
+    ctx.save(); ctx.translate(x, y); if (f && f.facing < 0) ctx.scale(-1, 1); ctx.fillText(str, 0, 0); ctx.restore();
+  }
+  // 👑 jubah raja (KING ZOMBIE): ungu dengan tepi emas & kolar bulu putih, berkibar di belakang
+  function drawCape(ctx, J, t) {
+    const sw = Math.sin(t * 2.2) * 10, top = { x: (J.shB.x + J.shF.x) / 2 - 10, y: (J.shB.y + J.shF.y) / 2 + 4 };
+    ctx.beginPath();
+    ctx.moveTo(top.x - 26, top.y);
+    ctx.quadraticCurveTo(top.x - 70, top.y + 110, J.hip.x - 96 + sw, -14);
+    ctx.quadraticCurveTo(J.hip.x - 50 + sw * 0.5, -4, J.hip.x - 6, -20);
+    ctx.quadraticCurveTo(top.x + 10, top.y + 120, top.x + 26, top.y);
+    ctx.closePath();
+    ctx.fillStyle = '#6a1b9a'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#141a2c'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(J.hip.x - 94 + sw, -18); ctx.quadraticCurveTo(J.hip.x - 50 + sw * 0.5, -8, J.hip.x - 8, -24);
+    ctx.lineWidth = 7; ctx.strokeStyle = '#f5c518'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(top.x - 16, top.y + 20); ctx.quadraticCurveTo(top.x - 46, top.y + 120, J.hip.x - 70 + sw * 0.8, -26);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(top.x, top.y, 32, 13, 0, 0, Math.PI * 2); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#141a2c'; ctx.stroke();
+    ctx.fillStyle = '#141a2c'; for (const dx of [-18, -4, 10, 22]) { ctx.beginPath(); ctx.ellipse(top.x + dx, top.y + (dx % 3), 2, 3.5, 0, 0, Math.PI * 2); ctx.fill(); }
   }
   function drawTail(ctx, J, P, t, kind) {
     const sway = Math.sin(t * 2.4) * 14;
@@ -681,6 +708,7 @@ const Robot = (() => {
     if (f.rot) { ctx.translate(0, -150); ctx.rotate(-f.rot); ctx.translate(0, 150); }
     if (f.koA) { ctx.translate(-20, 0); ctx.rotate(-f.koA); ctx.translate(20, 0); }
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (d.cape && !mode) drawCape(ctx, J, f.t || 0);
     if (d.tail) drawTail(ctx, J, pb, f.t, typeof d.tail === 'string' ? d.tail : null);
     if (d.tentacles || d.head === 'jelly') drawTentacles(ctx, J, pb, f.t);
     drawArm(ctx, J.shB, J.aB, pb, d, false, f);
@@ -928,7 +956,7 @@ const Robot = (() => {
       ctx.beginPath(); ctx.moveTo(-26, -184); ctx.lineTo(-4, -184); ctx.lineTo(-18, -162); ctx.lineTo(-40, -162); ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fill();
       // perisai SWAT di pintu & tulisan
       rr(ctx, -50, -146, 96, 40, 8); fillStroke(P.metal, 3);
-      ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = P.accent; ctx.fillText('SWAT', -2, -125);
+      ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = P.accent; textUp(ctx, 'SWAT', -2, -125, f);
       // jahitan zombie & tompok
       ctx.beginPath(); ctx.ellipse(-100, -126, 18, 12, 0.3, 0, Math.PI * 2); ctx.fillStyle = P.mainD; ctx.fill();
       ctx.strokeStyle = P.out; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(70, -144); ctx.lineTo(100, -108); ctx.stroke();
@@ -939,6 +967,7 @@ const Robot = (() => {
       rr(ctx, 120, -146, 18, 10, 3); glowShape();
       // lampu siren biru-merah di bumbung
       const blink = Math.floor(t * 6) % 2;
+      ctx.beginPath(); ctx.moveTo(-16, -208); ctx.lineTo(-18, -228); ctx.lineTo(-8, -217); ctx.lineTo(-2, -232); ctx.lineTo(4, -217); ctx.lineTo(14, -228); ctx.lineTo(12, -208); ctx.closePath(); fillStroke('#f5c518', 3);
       rr(ctx, -30, -210, 56, 14, 5); fillStroke('#20283a', 3);
       ctx.save(); ctx.shadowBlur = 16; ctx.shadowColor = blink ? '#ff3b3b' : '#3b8bff';
       rr(ctx, -26, -207, 22, 8, 3); ctx.fillStyle = blink ? '#ff5a5a' : '#7a2a2a'; ctx.fill();

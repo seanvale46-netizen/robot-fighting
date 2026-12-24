@@ -181,7 +181,7 @@ const Game = (() => {
   const mountPos = (f, key) => { const m = (MOUNT[f.veh] || MOUNT.car)[key]; return { x: f.x + f.facing * m[0] * f.size, y: f.y + m[1] * f.size }; };
   const bodyTop = tg => tg.vehicle ? tg.y - (VEHICLES[tg.veh] || VEHICLES.car).h * tg.size : tg.y - 330 * tg.size;
   const POWER_IDS = Object.keys(POWERS);
-  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa', api: 'Tinju Berapi Maksimum', jelly: 'Hentakan Erase Jellyfish', mega: 'Tumbukan Mega', apiais: 'Panawan Peti Maksimum', boostspike: 'Mega Spike', zombie: 'Serbuan Zombie Monster', belalai: 'Tsunami Gajah', cakar: 'Auman Harimau Malaya', madu: 'Hujan Madu', lompat: 'Lompatan Bulan' };
+  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa', api: 'Tinju Berapi Maksimum', jelly: 'Hentakan Erase Jellyfish', mega: 'Tumbukan Mega', apiais: 'Panawan Peti Maksimum', boostspike: 'Mega Spike', zombie: 'Serbuan King Zombie', belalai: 'Tsunami Gajah', cakar: 'Auman Harimau Malaya', madu: 'Hujan Madu', lompat: 'Lompatan Bulan' };
   for (const id of POWER_IDS) POWERS[id].sup = SUPER_INFO[id];
   // Sarung Tangan Kosmik (rekaan asli): 6 Teras Kosmik — satu untuk setiap kuasa robot
   POWERS.kosmik = { ikon: '🧤', nama: 'Sarung Tangan Kosmik', desc: '6 Teras Kosmik menyerang satu demi satu, kemudian Tinju Kosmik gergasi', harga: 0, wind: 0.75, act: 1.25, rec: 0.4, sup: 'Nova Kosmik' };
@@ -426,8 +426,8 @@ const Game = (() => {
       d: { main: '#c98a4b', metal: '#6b4a2e', accent: '#e63946', glow: '#ffe066', head: 'kanggaru', bulk: 1.0, tail: 'kanggaru', boxing: true },
       stat: { hp: 1.0, dmg: 1.05, spd: 1.15 }, fp: 'tinjukanggaru', fk: 'tendangkanggaru', sig: 'ekorkanggaru' },
     // 🧟 MONSTER SWAT — robot zombie super gergasi berperisai SWAT, tukar jadi kereta monster
-    { id: 'monsterswat', nama: 'MONSTER SWAT', ikon: '🧟', jenis: 'Robot zombie SUPER GERGASI berperisai SWAT! Tukar jadi 🛻 kereta monster, Tangan Zombie & SUPER SERBUAN ZOMBIE MONSTER', harga: 2000, unlockLevel: 10, power: 'zombie', size: 1.42, veh: 'monster',
-      d: { main: '#6fb35a', metal: '#2b3a55', accent: '#ffd23f', glow: '#b6ff3a', head: 'zombie', bulk: 1.3, swat: true, claws: true, leg: '#2b3a55', leg2: '#6fb35a' },
+    { id: 'monsterswat', nama: 'MONSTER SWAT', ikon: '🧟', jenis: 'KING ZOMBIE 👑 — raja zombie robot SUPER GERGASI berperisai SWAT! Tukar jadi 🛻 kereta monster, Tangan Zombie & SUPER SERBUAN KING ZOMBIE', harga: 2000, unlockLevel: 10, power: 'zombie', size: 1.42, veh: 'monster',
+      d: { main: '#6fb35a', metal: '#2b3a55', accent: '#ffd23f', glow: '#b6ff3a', head: 'zombie', bulk: 1.3, swat: true, cape: true, claws: true, leg: '#2b3a55', leg2: '#6fb35a' },
       stat: { hp: 1.35, dmg: 1.2, spd: 0.8 }, fp: 'perisaiswat', fk: 'hentakzombie', sig: 'cakarzombie' },
     { id: 'megabot', nama: 'ROBOT MEGA', ikon: '👊', jenis: 'Robot tinju gergasi dari Dunia Fayyadh: tumbukan besar & TUMBUKAN MEGA!', harga: 1600, unlockLevel: 33, power: 'mega', size: 1.08, veh: 'truck',
       d: { main: '#e8452c', metal: '#3a3f4b', accent: '#ffd23f', glow: '#ffb02e', head: 'visor', bulk: 1.3, gauntlet: true },
@@ -461,7 +461,7 @@ const Game = (() => {
     heads: [['visor', '🤖', 'Visor'], ['antena', '📡', 'Antena'], ['mahkota', '👑', 'Mahkota'], ['mono', '👁️', 'Mata Satu'], ['kotak', '📦', 'Kotak'],
       ['raksasa', '👹', 'Raksasa'], ['badak', '🦏', 'Badak'], ['kilat', '⚡', 'Kilat'], ['pendekar', '🥷', 'Pendekar'], ['kristal', '💎', 'Kristal'],
       ['helang', '🦅', 'Helang'], ['jerung', '🦈', 'Jerung'], ['gorila', '🦍', 'Gorila'], ['magnet', '🧲', 'Magnet'], ['gergaji', '⚙️', 'Gergaji'], ['jelly', '🪼', 'Jellyfish'], ['pelangi', '🌈', 'Topi Pelangi'],
-      ['zombie', '🧟', 'Zombie SWAT'], ['gajah', '🐘', 'Gajah'], ['harimau', '🐯', 'Harimau'], ['beruang', '🐻', 'Beruang'], ['kanggaru', '🦘', 'Kanggaru']],
+      ['zombie', '🧟', 'King Zombie SWAT'], ['gajah', '🐘', 'Gajah'], ['harimau', '🐯', 'Harimau'], ['beruang', '🐻', 'Beruang'], ['kanggaru', '🦘', 'Kanggaru']],
     bodies: {
       laju: { nama: 'Laju', ikon: '💨', desc: 'Ringan & pantas', bulk: 0.9, size: 0.96, stat: { hp: 0.9, dmg: 0.95, spd: 1.2 } },
       seimbang: { nama: 'Seimbang', ikon: '⚖️', desc: 'Sederhana semua', bulk: 1.05, size: 1, stat: { hp: 1, dmg: 1, spd: 1 } },
@@ -2366,7 +2366,7 @@ const Game = (() => {
     laser1000: { nama: 'HENTAKAN 1000 LASER', ikon: '💥', col: '#5ff6ff', desc: 'Hentak bumi, 1000 laser menembak musuh dari langit, kemudian HENTAKAN gergasi dengan tiang-tiang laser!' },
     gerhana1000: { nama: '1000 TUMBUKAN SUPER WARNA GERHANA', ikon: '👊', col: '#ff1744', desc: 'SUPER paling istimewa: gerhana di langit, 1000 tumbukan pelbagai warna, kemudian penumbuk gerhana gergasi!' },
     pedangkilat: { nama: 'PEDANG HALILINTAR', ikon: '⚡', col: '#9fe0ff', desc: 'SUPER khas: petir masuk ke pedang, 5 tetakan kilat, kemudian tetakan halilintar gergasi!' },
-    zombie: { nama: 'SERBUAN ZOMBIE MONSTER', ikon: '🧟', col: '#9dff3a', desc: 'GRRRR! Tangan zombie robot muncul dari tanah tangkap musuh, kemudian MONSTER SWAT jadi kereta monster & HENTAK dari langit!' },
+    zombie: { nama: 'SERBUAN KING ZOMBIE', ikon: '👑', col: '#9dff3a', desc: 'GRRRR! King Zombie panggil tangan zombie robot dari tanah untuk tangkap musuh, kemudian MONSTER SWAT jadi kereta monster & HENTAK dari langit!' },
     belalai: { nama: 'TSUNAMI GAJAH', ikon: '🐘', col: '#5fc8ff', desc: 'PRUUUT! Gajah panggil ombak air gergasi, kemudian TAPAK KAKI GAJAH GERGASI menghentak musuh!' },
     cakar: { nama: 'AUMAN HARIMAU MALAYA', ikon: '🐯', col: '#ff9f1c', desc: 'AUMMM! Harimau meluru sepantas kilat 6 kali, kemudian CAKARAN GERGASI!' },
     madu: { nama: 'HUJAN MADU', ikon: '🍯', col: '#ffb000', desc: 'Periuk madu gergasi tuang hujan madu — musuh melekit, kemudian HENTAKAN PERUT BERUANG — BOING!' },
@@ -3071,7 +3071,7 @@ const Game = (() => {
           S.stage = 3; S.truck.x = o.x; S.truck.z = 0; S.truck.tilt = 0; S.landT = 0;
           superFinal(S, 0.7, { launch: 1100, push: 620, sfx: 'boom', x: o.x, y: GROUND - 140 });
           if (!superSeq) return;
-          killSuperFloat(); animalStamp(S, 'SERBUAN ZOMBIE!', 'MONSTER SWAT! 🧟', '#b6ff3a', '#ffffff', '#16330c');
+          killSuperFloat(); animalStamp(S, 'KING ZOMBIE!', '👑 MONSTER SWAT! 🧟', '#b6ff3a', '#ffffff', '#16330c');
           Sfx.play('explode'); shake = Math.max(shake, 32); flash = Math.max(flash, 0.35);
           dust(o.x, GROUND, 28, 2.4); ring(o.x, GROUND - 6, 'rgba(180,255,90,', 540); ring(o.x, GROUND - 6, 'rgba(255,255,255,', 420);
         }
