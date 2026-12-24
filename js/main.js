@@ -433,7 +433,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 42;
+  const APP_V = 43;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {

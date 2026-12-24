@@ -121,6 +121,17 @@ Dalam bentuk kenderaan robot lebih laju, dan badannya rendah, jadi peluru tinggi
 | ⛏️ Jentera Gerudi | Peluru Gerudi | Terowong Gerudi | Kristal |
 | 🚁 Helikopter | Mesingan Helikopter | Roket Helikopter | Pusaran |
 
+#### 🐾 Tukar bentuk jadi haiwan (robot Haiwan Perkasa)
+
+Robot Haiwan Perkasa tidak bertukar jadi kenderaan. Bila tekan **🔄 Tukar**, ia bertukar jadi **haiwan robot** yang berjalan dengan empat kaki (kanggaru melompat-lompat). Bentuk haiwan ini juga boleh dipilih untuk robot sendiri di 🛠️ Bengkel (tab Kenderaan).
+
+| Bentuk haiwan | 👊 | 🦶 | ▶ + 👊 | Robot |
+|---|---|---|---|---|
+| 🐘 Gajah Robot | Semburan Air (dari belalai) | Hentakan Gajah (angkat kaki depan, hentak bumi) | Rempuhan Gading | Gajah Perkasa |
+| 🐯 Harimau Robot | Auman Harimau | Terkaman (lompat menerkam) | Cakaran Larian | Harimau Perkasa |
+| 🐻 Beruang Robot | Baling Madu | Tamparan Beruang (berdiri & tampar) | Gulingan Beruang (bergulung jadi bola) | Beruang Madu Perkasa |
+| 🦘 Kanggaru Robot | Tinju Kanggaru | Tendangan Berkembar (lompat tinggi) | Lompatan Laju | Kanggaru Perkasa |
+
 ### 🥊 Kombo & jurus semua robot
 
 | Butang | Jurus |

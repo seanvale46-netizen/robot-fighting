@@ -107,6 +107,19 @@ const Game = (() => {
     vlaser: { wind: 0.06, act: 0.4, rec: 0.16, noMelee: true, en: 6, veh: true },
     vmissile: { wind: 0.1, act: 0.25, rec: 0.3, noMelee: true, en: 7, veh: true, name: 'PELURU BERPANDU!' },
     vrocket: { wind: 0.1, act: 0.3, rec: 0.3, noMelee: true, en: 7, veh: true, name: 'PELANCAR ROKET!' },
+    // ── jurus bentuk haiwan robot ──
+    bsembur: { wind: 0.08, act: 0.5, rec: 0.2, noMelee: true, en: 6, veh: true, name: 'SEMBURAN AIR!' },
+    bhentak: { wind: 0.3, act: 0.1, rec: 0.36, noMelee: true, proj: 'quake', en: 7, veh: true, tilt: true, name: 'HENTAKAN GAJAH!' },
+    bgading: { wind: 0.1, act: 0.42, rec: 0.28, range: 190, dmg: 13, push: 640, launch: 420, en: 10, shake: 12, fx: 'punch', veh: true, dashV: 900, armorMove: true, name: 'REMPUHAN GADING!' },
+    baum: { wind: 0.14, act: 0.12, rec: 0.3, noMelee: true, en: 6, veh: true, name: 'AUMAN HARIMAU!' },
+    bterkam: { wind: 0.1, act: 0.5, rec: 0.24, range: 195, dmg: 12, push: 320, launch: 560, en: 9, shake: 10, fx: 'slash', veh: true, hold: true, name: 'TERKAMAN HARIMAU!' },
+    bcakar: { wind: 0.06, act: 0.45, rec: 0.26, range: 195, en: 10, fx: 'slash', veh: true, dashV: 1050, name: 'CAKARAN LARIAN!', multi: { times: [0.05, 0.16, 0.27], dmg: 3, push: 60, lastT: 0.36, last: { dmg: 6, push: 420, launch: 600 } } },
+    bmadu: { wind: 0.1, act: 0.3, rec: 0.3, noMelee: true, en: 7, veh: true, name: 'BALING MADU!' },
+    btampar: { wind: 0.32, act: 0.12, rec: 0.36, range: 220, dmg: 14, push: 460, launch: 520, en: 10, shake: 14, fx: 'punch', veh: true, tilt: true, name: 'TAMPARAN BERUANG!' },
+    bguling: { wind: 0.1, act: 0.48, rec: 0.26, range: 180, dmg: 12, push: 600, launch: 460, en: 10, shake: 11, fx: 'punch', veh: true, dashV: 980, armorMove: true, name: 'GULINGAN BERUANG!' },
+    btinju: { wind: 0.04, act: 0.46, rec: 0.2, range: 250, en: 8, fx: 'punch', veh: true, name: 'TINJU KANGGARU!', multi: { times: [0.02, 0.11, 0.2], dmg: 2.5, push: 30, lastT: 0.3, last: { dmg: 6, push: 380, launch: 420 } } },
+    blompat: { wind: 0.08, act: 0.5, rec: 0.24, range: 205, dmg: 13, push: 420, launch: 600, en: 9, shake: 10, fx: 'kick', veh: true, hold: true, name: 'TENDANGAN BERKEMBAR!' },
+    blaju: { wind: 0.06, act: 0.4, rec: 0.26, range: 185, dmg: 12, push: 620, launch: 440, en: 10, shake: 11, fx: 'kick', veh: true, dashV: 1050, name: 'LOMPATAN LAJU!' },
     vdrill: { wind: 0.16, act: 0.1, rec: 0.32, noMelee: true, proj: 'shell', drill: true, en: 7, veh: true, name: 'PELURU GERUDI!' },
   };
 
@@ -141,6 +154,11 @@ const Game = (() => {
     truck: { nama: 'Trak Gergasi', ikon: '🚛', spd: 1.6, h: 160, w1: 'vrocket', w2: 'bulldoze', dash: 'ram', n1: 'Pelancar Roket', n2: 'Jentolak', i1: '🚀', i2: '🚛', s1: 'Roket', s2: 'Jentolak' },
     bike: { nama: 'Motosikal Laju', ikon: '🏍️', spd: 2.3, h: 110, w1: 'vgun', w2: 'wheelie', dash: 'ram', n1: 'Mesingan Motosikal', n2: 'Lompatan Wheelie', i1: '💥', i2: '🏍️', s1: 'Tembak', s2: 'Wheelie' },
     drill: { nama: 'Jentera Gerudi', ikon: '⛏️', spd: 1.5, h: 115, w1: 'vdrill', w2: 'tunnel', dash: 'ram', n1: 'Peluru Gerudi', n2: 'Terowong Gerudi', i1: '⛏️', i2: '🕳️', s1: 'Gerudi', s2: 'Terowong' },
+    // 🐾 bentuk haiwan robot (robot Haiwan Perkasa bertukar jadi haiwan; boleh dipilih juga di Bengkel)
+    gajahv: { nama: 'Gajah Robot', ikon: '🐘', beast: true, spd: 1.5, h: 200, w1: 'bsembur', w2: 'bhentak', dash: 'bgading', n1: 'Semburan Air', n2: 'Hentakan Gajah', i1: '💦', i2: '🐘', s1: 'Sembur', s2: 'Hentak' },
+    harimauv: { nama: 'Harimau Robot', ikon: '🐯', beast: true, spd: 2.3, h: 150, w1: 'baum', w2: 'bterkam', dash: 'bcakar', n1: 'Auman Harimau', n2: 'Terkaman', i1: '🔊', i2: '🐯', s1: 'Aum', s2: 'Terkam' },
+    beruangv: { nama: 'Beruang Robot', ikon: '🐻', beast: true, spd: 1.7, h: 160, w1: 'bmadu', w2: 'btampar', dash: 'bguling', n1: 'Baling Madu', n2: 'Tamparan Beruang', i1: '🍯', i2: '🐾', s1: 'Madu', s2: 'Tampar' },
+    kanggaruv: { nama: 'Kanggaru Robot', ikon: '🦘', beast: true, spd: 2.1, h: 190, w1: 'btinju', w2: 'blompat', dash: 'blaju', n1: 'Tinju Kanggaru', n2: 'Tendangan Berkembar', i1: '🥊', i2: '🦘', s1: 'Tinju', s2: 'Tendang' },
     heli: { nama: 'Helikopter', ikon: '🚁', spd: 1.9, h: 130, w1: 'vgun', w2: 'rocketpods', dash: 'ram', n1: 'Mesingan Helikopter', n2: 'Roket Helikopter', i1: '💥', i2: '🚀', s1: 'Tembak', s2: 'Roket' },
   };
   for (const k in VEHICLES) VEHICLES[k].weapon = VEHICLES[k].w2;
@@ -148,6 +166,7 @@ const Game = (() => {
   const MOUNT = {
     car: { gun: [124, -67], pod: [22, -105] }, jet: { gun: [96, -22], pod: [0, -30] }, tank: { gun: [36, -129], pod: [162, -98] },
     truck: { gun: [-40, -126], pod: [-40, -126] }, bike: { gun: [102, -60], pod: [102, -60] }, drill: { gun: [176, -70], pod: [176, -70] }, heli: { gun: [100, -47], pod: [40, -45] },
+    gajahv: { gun: [206, -160], pod: [206, -160] }, harimauv: { gun: [146, -124], pod: [146, -124] }, beruangv: { gun: [146, -132], pod: [146, -132] }, kanggaruv: { gun: [150, -140], pod: [150, -140] },
   };
   const mountPos = (f, key) => { const m = (MOUNT[f.veh] || MOUNT.car)[key]; return { x: f.x + f.facing * m[0] * f.size, y: f.y + m[1] * f.size }; };
   const bodyTop = tg => tg.vehicle ? tg.y - (VEHICLES[tg.veh] || VEHICLES.car).h * tg.size : tg.y - 330 * tg.size;
@@ -384,16 +403,16 @@ const Game = (() => {
       d: { main: '#ffd21f', metal: '#1f1f27', accent: '#ff3d3d', glow: '#fff3a0', head: 'pelangi', bulk: 1.08, jet: true, leg: '#2f7de1', leg2: '#ffffff' },
       stat: { hp: 1.05, dmg: 1.05, spd: 1.08 }, fp: 'boosthoi', fk: 'spikemerah', sig: 'tinju' },
     // 🐾 HAIWAN PERKASA — robot haiwan gergasi
-    { id: 'gajah', nama: 'GAJAH PERKASA', ikon: '🐘', haiwan: true, jenis: 'Haiwan Perkasa! Gajah gergasi: semburan belalai, hentakan kaki & SUPER TSUNAMI GAJAH (HADIAH percuma)', harga: 0, power: 'belalai', size: 1.16, veh: 'truck',
+    { id: 'gajah', nama: 'GAJAH PERKASA', ikon: '🐘', haiwan: true, jenis: 'Haiwan Perkasa! Gajah gergasi: semburan belalai, hentakan kaki & SUPER TSUNAMI GAJAH (HADIAH percuma)', harga: 0, power: 'belalai', size: 1.16, veh: 'gajahv',
       d: { main: '#8d9bb0', metal: '#5b6576', accent: '#ffc83d', glow: '#7fe3ff', head: 'gajah', bulk: 1.35, leg: '#7d8aa0', leg2: '#ffc83d' },
       stat: { hp: 1.3, dmg: 1.15, spd: 0.82 }, fp: 'belalaihayun', fk: 'hentakgajah', sig: 'rempuhgajah' },
-    { id: 'harimau', nama: 'HARIMAU PERKASA', ikon: '🐯', haiwan: true, jenis: 'Haiwan Perkasa! Harimau Malaya yang pantas: cakar, auman & SUPER AUMAN HARIMAU', harga: 1200, power: 'cakar', size: 1.02, veh: 'bike',
+    { id: 'harimau', nama: 'HARIMAU PERKASA', ikon: '🐯', haiwan: true, jenis: 'Haiwan Perkasa! Harimau Malaya yang pantas: cakar, auman & SUPER AUMAN HARIMAU', harga: 1200, power: 'cakar', size: 1.02, veh: 'harimauv',
       d: { main: '#ff8c1a', metal: '#2b2b33', accent: '#fff3e0', glow: '#b6ff3a', head: 'harimau', bulk: 1.05, stripes: true, tail: 'belang', claws: true, leg2: '#1b1b22' },
       stat: { hp: 1.0, dmg: 1.1, spd: 1.22 }, fp: 'terkam', fk: 'aum', sig: 'cakarbelang' },
-    { id: 'beruang', nama: 'BERUANG MADU PERKASA', ikon: '🐻', haiwan: true, jenis: 'Haiwan Perkasa! Beruang madu yang kuat: pelukan beruang, bola madu & SUPER HUJAN MADU', harga: 900, power: 'madu', size: 1.08, veh: 'tank',
+    { id: 'beruang', nama: 'BERUANG MADU PERKASA', ikon: '🐻', haiwan: true, jenis: 'Haiwan Perkasa! Beruang madu yang kuat: pelukan beruang, bola madu & SUPER HUJAN MADU', harga: 900, power: 'madu', size: 1.08, veh: 'beruangv',
       d: { main: '#3a2f29', metal: '#6b5646', accent: '#ffb000', glow: '#ffd76a', head: 'beruang', bulk: 1.25, bearchest: true, claws: true },
       stat: { hp: 1.2, dmg: 1.08, spd: 0.92 }, fp: 'pelukberuang', fk: 'balingmadu', sig: 'tamparberuang' },
-    { id: 'kanggaru', nama: 'KANGGARU PERKASA', ikon: '🦘', haiwan: true, jenis: 'Haiwan Perkasa! Kanggaru peninju: sarung tinju, lompatan BOING & SUPER LOMPATAN BULAN', harga: 1000, power: 'lompat', size: 1.0, veh: 'car',
+    { id: 'kanggaru', nama: 'KANGGARU PERKASA', ikon: '🦘', haiwan: true, jenis: 'Haiwan Perkasa! Kanggaru peninju: sarung tinju, lompatan BOING & SUPER LOMPATAN BULAN', harga: 1000, power: 'lompat', size: 1.0, veh: 'kanggaruv',
       d: { main: '#c98a4b', metal: '#6b4a2e', accent: '#e63946', glow: '#ffe066', head: 'kanggaru', bulk: 1.0, tail: 'kanggaru', boxing: true },
       stat: { hp: 1.0, dmg: 1.05, spd: 1.15 }, fp: 'tinjukanggaru', fk: 'tendangkanggaru', sig: 'ekorkanggaru' },
     { id: 'megabot', nama: 'ROBOT MEGA', ikon: '👊', jenis: 'Robot tinju gergasi dari Dunia Fayyadh: tumbukan besar & TUMBUKAN MEGA!', harga: 1600, unlockLevel: 33, power: 'mega', size: 1.08, veh: 'truck',
@@ -1210,7 +1229,7 @@ const Game = (() => {
     if (f.state !== 'charge' && !(MOVES[f.state] && MOVES[f.state].armorMove)) f.armor = false;
     if (f.state !== 'tunnel') f.burrow = false;
     f.muzzle = Math.max(0, f.muzzle - dt);
-    if (f.state !== 'wheelie') f.vtilt *= Math.exp(-dt * 10);
+    if (f.state !== 'wheelie' && !(MOVES[f.state] && MOVES[f.state].tilt)) f.vtilt *= Math.exp(-dt * 10);
     if (f.vehicle) f.wheelA += (f.x - f.prevX) / 22;
     f.prevX = f.x;
     if (f.state !== 'teleport') f.vanish = 0;
@@ -1331,6 +1350,38 @@ const Game = (() => {
         if (Math.abs(o.x - f.x) < 110 * o.size && o.z < 120) applyHit(f, o, { dmg: m.dmg, push: 120, launch: 900, unblockable: true, shake: 12, x: o.x, y: GROUND - 80, sfx: 'boom', stop: 0.1, big: true, en: m.en, name: m.name });
       }
     },
+    // 🐾 jurus bentuk haiwan
+    bsembur(f, o, m, t, dt, ph) {
+      if (ph !== 'act') return;
+      const want = Math.min(8, Math.floor((t - m.wind) / 0.06) + 1);
+      while (f.pwCount < want) {
+        const i = f.pwCount++, mp = mountPos(f, 'gun');
+        shootWater(f, o, mp.x, mp.y + rnd(-5, 5), i === 7 ? 4 : 1.6, i === 7, i === 0 ? 'SEMBURAN AIR!' : null);
+        if (i % 3 === 0) Sfx.play('whoosh', 0.5);
+      }
+    },
+    bhentak(f, o, m, t, dt, ph) {
+      if (ph === 'wind') f.vtilt = Math.min(0.45, (t / m.wind) * 0.55);
+      else { f.vtilt = 0; if (!f.pwFired) { f.pwFired = true; dust(f.x + f.facing * 60 * f.size, GROUND, 10, 1.4); ring(f.x + f.facing * 60 * f.size, GROUND - 6, 'rgba(255,255,255,', 140); } }
+    },
+    baum(f, o, m, t, dt, ph) {
+      if (ph !== 'act' || f.pwCount) return;
+      f.pwCount = 1; const mp = mountPos(f, 'gun');
+      projs.push({ t: 'roar', x: mp.x, y: mp.y, vx: f.facing * 760, r: 34 * f.size, dmg: 9, owner: f, tgt: o, life: 0.9, name: m.name });
+      Sfx.play('swoosh'); shake += 5;
+    },
+    bmadu(f, o, m, t, dt, ph) {
+      if (ph !== 'act') return;
+      const want = Math.min(2, Math.floor((t - m.wind) / 0.14) + 1);
+      while (f.pwCount < want) { const i = f.pwCount++, mp = mountPos(f, 'gun'); shootHoney(f, o, mp.x, mp.y, 6, i === 0 ? m.name : null, i ? 1.3 : 1); }
+    },
+    btampar(f, o, m, t, dt, ph) {
+      if (ph === 'wind') f.vtilt = Math.min(0.85, (t / m.wind) * 1.0);
+      else if (ph === 'act') { f.vtilt = Math.max(0, 0.85 * (1 - (t - m.wind) / (m.act * 0.6))); if (!f.pwFired && f.vtilt < 0.1) { f.pwFired = true; shake += 8; dust(f.x + f.facing * 90 * f.size, GROUND, 12, 1.5); ring(f.x + f.facing * 100 * f.size, GROUND - 6, 'rgba(255,200,90,', 150); Sfx.play('kick'); } }
+      else f.vtilt = 0;
+    },
+    bguling(f, o, m, t, dt, ph) { if (ph === 'act' && Math.random() < 0.6) dust(f.x - f.facing * 40, GROUND, 1, 0.8); },
+    bcakar(f, o, m, t, dt, ph) { if (ph === 'act' && Math.random() < 0.6) dust(f.x - f.facing * 60, GROUND, 1, 0.8); },
     vgun(f, o, m, t, dt, ph) {
       if (ph !== 'act') return;
       const want = Math.min(6, Math.floor((t - m.wind) / 0.075) + 1);
@@ -1474,6 +1525,9 @@ const Game = (() => {
     if (s === 'talon') { f.vz = 950; f.vx = f.facing * 150; Sfx.play('jump'); }
     else if (s === 'bombrun') { f.vz = 900; f.vx = f.facing * 780; f.thrust = 1; Sfx.play('jump'); }
     else if (s === 'wheelie') { f.vz = 760; f.vx = f.facing * 620; Sfx.play('jump'); }
+    else if (s === 'bterkam') { f.vz = 680; f.vx = f.facing * 820; Sfx.play('jump'); }
+    else if (s === 'blompat') { f.vz = 820; f.vx = f.facing * 580; Sfx.play('jump'); dust(f.x, GROUND, 8, 1.2); }
+    else if (s === 'blaju') { f.vz = 380; Sfx.play('jump'); }
     else if (s === 'tunnel') { f.burrow = true; f.invuln = 0.6; dust(f.x, GROUND, 18, 1.6); Sfx.play('kick'); }
     else if (s === 'nitro') { Sfx.play('dodge'); boom(f.x - f.facing * 110 * f.size, f.y - 40, 0.4); }
     else if (s === 'ram') Sfx.play('swoosh');
