@@ -584,12 +584,17 @@ const Game = {
   },
   // kedudukan kamera: orang pertama, belakang, atau depan (tidak menembusi dinding)
   cameraFor(p) {
-    const ex = p.x, ey = p.eyeY(), ez = p.z, mode = this.camMode || 0;
+    const ex = p.x, ez = p.z, mode = this.camMode || 0;
+    let ey = p.eyeY();
     if (!mode) return { x: ex, y: ey, z: ez, yaw: p.yaw, pitch: p.pitch, fov: 1.22 };
     const d = p.lookDir(), sg = mode === 1 ? -1 : 1;
     const dx = d[0] * sg, dy = d[1] * sg, dz = d[2] * sg;
-    let dist = 4.2;
-    for (let t = 0.3; t <= 4.2; t += 0.1) {
+    // robot GERGASI: kamera lebih tinggi & jauh supaya seluruh robot nampak
+    const gk = this.skinNow() === 'custom' ? RobotBuild.sizeK(this.robotNow) * (RobotBuild.inVeh ? 0.8 : 1) : 1;
+    const maxD = 4.2 + (gk - 1) * 2.2 + (RobotBuild.inVeh ? 1.2 : 0);
+    ey += (gk - 1) * 1.0;
+    let dist = maxD;
+    for (let t = 0.3; t <= maxD; t += 0.1) {
       if (BK_SOLID[this.world.get(Math.floor(ex + dx * t), Math.floor(ey + dy * t), Math.floor(ez + dz * t))]) { dist = Math.max(0.3, t - 0.35); break; }
     }
     return { x: ex + dx * dist, y: ey + dy * dist, z: ez + dz * dist,
@@ -781,7 +786,7 @@ const Game = {
       p, armor: this.equip.armor, shield: this.equip.shield,
       item: (this.tridentOut && this.hotbar[this.sel] === B.TRIDENT) ? 0 : this.hotbar[this.sel],
       swing: this.swingT, walk: this.walkPhase, hurt: this.invuln > 0.3,
-      skin: this.skinNow(), rob: this.robotNow,
+      skin: this.skinNow(), rob: this.robotNow, inVeh: RobotBuild.inVeh,
     } : null;
     const playing = this.state === 'playing';
     const env = Object.assign({ R: this.R, underwater, time: this.time }, WinterStorm.tint(this.envNow));
@@ -840,6 +845,7 @@ const Game = {
     const wasWater = p.inWater, wasFlying = p.flying;
     p.update(dt, ctl, this.world);
     Mobs.update(dt, this);
+    RobotBuild.tick(dt, this);
     this.swingT = Math.max(0, this.swingT - dt);
     this.walkPhase += Math.hypot(p.vx, p.vz) * dt * 2.4;
     if (!wasWater && p.inWater && p.vy < -3) Sound.play('splash', 'water');
@@ -971,6 +977,9 @@ const Game = {
       else if (e.code === 'KeyQ') this.cancelBuild(true);
       else if (e.code === 'KeyV') this.cycleCamera();
       else if (e.code === 'KeyT') this.openRobot();
+      else if (e.code === 'KeyZ') RobotBuild.usePower(this);
+      else if (e.code === 'KeyX') RobotBuild.useSuper(this);
+      else if (e.code === 'KeyC') RobotBuild.toggleVeh(this);
       else if (e.code === 'KeyG') this.finishSite();
       else if (e.code === 'Enter') this.confirmBuild();
       else if (e.code === 'Escape') this.pause();

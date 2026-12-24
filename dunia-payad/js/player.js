@@ -76,6 +76,7 @@ class Player {
     const wl = Math.hypot(wx, wz);
     if (wl > 1) { wx /= wl; wz /= wl; }
     let speed = this.flying ? (ctl.sprint ? 18 : 10) : this.inWater ? 3 : (ctl.sprint ? 6.6 : 4.6);
+    speed *= this.speedMul || 1;
     const accel = this.flying ? 8 : this.onGround || this.inWater ? 14 : 6;
     const k = Math.min(1, dt * accel);
     this.vx += (wx * speed - this.vx) * k;

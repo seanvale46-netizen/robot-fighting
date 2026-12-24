@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -27,6 +27,12 @@
   <div id="flybadge" class="hidden" data-i18n="flying">🕊️ Terbang</div>
   <div id="nightbadge" class="hidden"></div>
   <div id="hearts" class="hidden"></div>
+  <div id="superflash"></div>
+  <div id="powerbar" class="hidden">
+    <button id="btn-pw" class="pbtn" aria-label="Kuasa"><span class="pi">⚡</span><kbd>Z</kbd></button>
+    <button id="btn-super" class="pbtn psuper" aria-label="SUPER"><span class="pi">⭐</span><kbd>X</kbd></button>
+    <button id="btn-veh" class="pbtn" aria-label="Kenderaan"><span class="pi">🛻</span><kbd>C</kbd></button>
+  </div>
   <button id="btn-robot" aria-label="Bina Robot" data-i18n-aria="robotBtnAria"><span data-i18n="robotBtn">🛠️ Bina Robot</span><kbd>T</kbd></button>
   <div id="gear"></div>
   <div id="offhand" class="hidden"><img alt=""></div>
@@ -167,10 +173,11 @@
 <!-- ===== 🛠️ Bina Robot ===== -->
 <div id="robotbuild" class="screen hidden">
   <div class="panel rb-panel">
-    <h2 data-i18n="rbTitle">🛠️ Bina Robot</h2>
+    <div class="rb-head"><h2 data-i18n="rbTitle">🛠️ Bina Robot</h2>
+    <div class="seg rb-tabs" id="rb-tabs"><button data-tab="rupa" data-i18n="rbTabLook">🎨 Rupa</button><button data-tab="kuasa" data-i18n="rbTabPower">⚡ Kuasa, Saiz &amp; 🔄 Kenderaan</button></div></div>
     <div class="rb-wrap">
       <div class="rb-left">
-        <canvas id="rb-canvas" width="264" height="300"></canvas>
+        <canvas id="rb-canvas" width="280" height="300"></canvas>
         <label class="rb-namelabel"><span data-i18n="rbName">📝 Nama robot</span>
           <input id="rb-name" type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
         <button class="btn green" id="rb-save" data-i18n="rbSave">✔ Simpan &amp; Main</button>
@@ -326,23 +333,23 @@
 <div id="fatal" class="hidden"></div>
 </div>
 
-<script src="js/config.js?v=3"></script>
+<script src="js/config.js?v=4"></script>
 <script src="js/i18n.js"></script>
-<script src="js/noise.js?v=3"></script>
-<script src="js/blocks.js?v=3"></script>
-<script src="js/world.js?v=3"></script>
-<script src="js/mesher.js?v=3"></script>
-<script src="js/renderer.js?v=3"></script>
-<script src="js/player.js?v=3"></script>
-<script src="js/audio.js?v=3"></script>
-<script src="js/buildings.js?v=3"></script>
-<script src="js/daynight.js?v=3"></script>
-<script src="js/mobs.js?v=3"></script>
-<script src="js/quran-data.js?v=3"></script>
-<script src="js/storage.js?v=3"></script>
-<script src="js/ui.js?v=3"></script>
-<script src="js/hafazan.js?v=3"></script>
-<script src="js/robotbuild.js?v=3"></script>
-<script src="js/main.js?v=3"></script>
+<script src="js/noise.js?v=4"></script>
+<script src="js/blocks.js?v=4"></script>
+<script src="js/world.js?v=4"></script>
+<script src="js/mesher.js?v=4"></script>
+<script src="js/renderer.js?v=4"></script>
+<script src="js/player.js?v=4"></script>
+<script src="js/audio.js?v=4"></script>
+<script src="js/buildings.js?v=4"></script>
+<script src="js/daynight.js?v=4"></script>
+<script src="js/mobs.js?v=4"></script>
+<script src="js/quran-data.js?v=4"></script>
+<script src="js/storage.js?v=4"></script>
+<script src="js/ui.js?v=4"></script>
+<script src="js/hafazan.js?v=4"></script>
+<script src="js/robotbuild.js?v=4"></script>
+<script src="js/main.js?v=4"></script>
 </body>
 </html>

@@ -452,7 +452,10 @@ const Mobs = {
           const T = MOB_TYPES[m.type];
           if (Math.abs(s.x - m.x) < T.hw + 0.2 && Math.abs(s.z - m.z) < T.hw + 0.2 && s.y > m.y - 0.2 && s.y < m.y + T.h + 0.2) {
             this.hit(m, s.dmg, s.vx, s.vz, game);
-            this.burst(s.x, s.y, s.z, TILE.star_proj, 6, 3);
+            if (!m.dead && s.burn && m.type !== 'dragon') m.burnT = s.burn;
+            if (!m.dead && s.freeze && !MOB_TYPES[m.type].boss && m.type !== 'snowling') m.freezeT = s.freeze;
+            if (s.rb && typeof RobotBuild !== 'undefined') RobotBuild.superE = Math.min(100, RobotBuild.superE + 4);
+            this.burst(s.x, s.y, s.z, s.tile || TILE.star_proj, 6, 3);
             s.life = 0;
             break;
           }
@@ -674,6 +677,7 @@ const Mobs = {
       drawBox(buf, rel(f.x, f.y, f.z), 0, 0, -f.s, f.s, -f.s, f.s, -f.s, f.s, Array(6).fill(TILE.snow), 0, true);
     }
     if (this.player) this.drawPlayer(buf, rel);
+    if (typeof RobotBuild !== 'undefined') RobotBuild.drawFx(buf, rel);
     for (const q of this.parts) {
       const h = q.s;
       drawBox(buf, rel(q.x, q.y, q.z), 0, 0, -h, h, -h, h, -h, h, Array(6).fill(q.tile), 0, !!q.glow);
@@ -700,7 +704,7 @@ Mobs.drawPlayer = function (buf, rel) {
   const hp = -p.pitch * 0.7;
   if (P.skin === 'custom' && P.rob && typeof RobotBuild !== 'undefined') {
     // 🛠️ robot buatan pemain sendiri
-    RobotBuild.draw3D(buf, P.rob, at, base, yaw, { walk, rArm, lArm, hp }, fl, s);
+    RobotBuild.draw3D(buf, P, at, base, yaw, { walk, rArm, lArm, hp }, fl);
   } else if (P.skin === 'robot') {
     // Robot TOPI ZEK YEAH: badan kuning-hitam, kaki biru-putih, topi pelangi
     const Y = TILE.rb_yellow, K = TILE.rb_black, L = TILE.rb_leg, Wt = TILE.rb_white;

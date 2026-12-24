@@ -360,7 +360,7 @@ kbd { display: inline-block; background: #f0f0f0; border: 1px solid #bbb; border
 #rb-save { width: 100%; }
 .rb-btns { display: flex; gap: 8px; }
 .rb-btns .btn { flex: 1; padding: 8px 6px; }
-#rb-canvas { width: 220px; height: 250px; border-radius: 16px; border: 3px solid #cfe2ff; background: #eef6ff; image-rendering: pixelated; }
+#rb-canvas { width: 220px; height: 236px; border-radius: 16px; border: 3px solid #cfe2ff; background: #eef6ff; image-rendering: pixelated; }
 .rb-namelabel { display: flex; flex-direction: column; gap: 3px; font-weight: bold; font-size: 14px; text-align: center; }
 #rb-name { font: inherit; font-size: 17px; font-weight: bold; text-align: center; width: 100%; padding: 6px 8px; border-radius: 12px; border: 3px solid #cfe2ff; text-transform: uppercase; user-select: text; -webkit-user-select: text; }
 .rb-right { display: flex; flex-direction: column; gap: 8px; min-width: min(420px, calc(var(--vw) * 86)); max-width: 580px; text-align: left; }
@@ -373,7 +373,7 @@ kbd { display: inline-block; background: #f0f0f0; border: 1px solid #bbb; border
 #app.short .rb-panel { padding: 10px 12px; }
 #app.short .rb-panel h2 { font-size: 20px; margin-bottom: 4px; }
 #app.short .rb-left { width: 160px; gap: 5px; }
-#app.short #rb-canvas { width: 141px; height: 160px; align-self: center; }
+#app.short #rb-canvas { width: 150px; height: 160px; align-self: center; }
 #app.short #rb-name { font-size: 14px; padding: 4px 6px; }
 #app.short #rb-save { padding: 8px 10px; font-size: 16px; }
 #app.short .rb-btns .btn { padding: 6px 4px; font-size: 14px; }
@@ -383,3 +383,37 @@ kbd { display: inline-block; background: #f0f0f0; border: 1px solid #bbb; border
 #app.short .rb-swatches { gap: 4px; }
 #app.short .rb-seg button { font-size: 12px; padding: 4px 7px; }
 #app.short .rb-right { gap: 4px; }
+
+/* ⚡ kuasa, ⭐ SUPER & 🔄 kenderaan robot */
+#powerbar { position: absolute; z-index: 12; right: calc(112px + env(safe-area-inset-right)); bottom: calc(96px + env(safe-area-inset-bottom)); display: flex; flex-direction: column-reverse; gap: 10px; }
+#app:not(.touchmode) #powerbar { right: calc(16px + env(safe-area-inset-right)); bottom: calc(110px + env(safe-area-inset-bottom)); }
+.pbtn {
+  pointer-events: auto; touch-action: none; position: relative; width: 62px; height: 62px; border-radius: 50%; padding: 0;
+  border: 3px solid rgba(255,255,255,0.7); background: rgba(20,30,60,0.45); color: #fff; font-size: 28px;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 rgba(0,0,0,0.25); cursor: pointer;
+}
+.pbtn .pi { position: relative; z-index: 1; }
+.pbtn kbd { position: absolute; right: -4px; bottom: -4px; z-index: 2; font: bold 12px sans-serif; background: #2a2a35; border-radius: 6px; padding: 1px 5px; }
+#app.touchmode .pbtn kbd { display: none; }
+.pbtn.cool { opacity: 0.55; }
+.pbtn.active { background: rgba(80,180,255,0.6); }
+.psuper { background: conic-gradient(#ffd23f var(--e, 0deg), rgba(20,30,60,0.45) 0); }
+.psuper::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: rgba(20,30,60,0.7); }
+.psuper.full { animation: superglow 0.8s infinite; border-color: #fff6b0; }
+.psuper.full::after { background: rgba(255,170,0,0.75); }
+@keyframes superglow { 50% { box-shadow: 0 0 22px 6px rgba(255,220,60,0.9); transform: scale(1.08); } }
+#app.short .pbtn { width: 52px; height: 52px; font-size: 23px; }
+#app.short #powerbar { right: calc(96px + env(safe-area-inset-right)); bottom: calc(70px + env(safe-area-inset-bottom)); gap: 7px; }
+#superflash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle, rgba(255,255,255,0.8), var(--sc, rgba(255,200,0,0.5)) 70%); }
+#superflash.show { animation: sflash 0.9s ease-out; }
+@keyframes sflash { 0% { opacity: 0.95; } 100% { opacity: 0; } }
+.rb-head { display: flex; align-items: center; justify-content: center; gap: 8px 18px; flex-wrap: wrap; margin-bottom: 10px; }
+.rb-head h2 { margin: 0 !important; }
+.rb-tabs { justify-content: center; margin: 0; }
+.rb-tabs button { font-size: 16px; padding: 8px 14px; }
+.rb-big button { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+.rb-big small { font-weight: normal; font-size: 12px; opacity: 0.8; }
+.rb-note { margin-top: 6px; font-size: 14px; color: #555; background: #fff6d8; border-radius: 10px; padding: 8px 10px; }
+#app.short .rb-head { margin-bottom: 5px; }
+#app.short .rb-tabs button { font-size: 13px; padding: 5px 10px; }
+#app.short .rb-note { font-size: 12px; padding: 5px 8px; }

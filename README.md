@@ -7,7 +7,7 @@ Tiada pemasangan diperlukan: game ini hanya HTML + JavaScript (tiada pelayan, ti
 
 > 🌳 **Dunia Payad** (permainan bina blok 3D) juga dihoskan di sini, dalam folder `dunia-payad/`, supaya boleh dikongsi:
 > `https://seanvale46-netizen.github.io/robot-fighting/dunia-payad/`.
-> Ia salinan daripada repo `minecraft-payad` (private), ditambah watak pemain 🌈 robot TOPI ZEK YEAH (pilih 🤖 Watak dalam ⚙️ Tetapan) dan butang **🛠️ Bina Robot** di atas kiri skrin (kekunci <kbd>T</kbd> di komputer, atau ⏸ Rehat → 🛠️ Bina Robot): pilih warna kepala, badan, tangan & kaki, topi (antena, topi pelangi, mahkota, topi keledar, tanduk), muka, corak dada dan nama — robot itu terus jadi watak kamu dalam dunia. Jika permainan itu dikemas kini di sana, gabungkan perubahan itu ke sini supaya robot tidak hilang.
+> Ia salinan daripada repo `minecraft-payad` (private), ditambah watak pemain 🌈 robot TOPI ZEK YEAH (pilih 🤖 Watak dalam ⚙️ Tetapan) dan butang **🛠️ Bina Robot** di atas kiri skrin (kekunci <kbd>T</kbd> di komputer, atau ⏸ Rehat → 🛠️ Bina Robot): tab 🎨 Rupa: kepala 🧟 Zombie SWAT atau kepala robot, warna badan, tangan & kaki, topi (antena, topi pelangi, mahkota, topi keledar, tanduk), muka, corak dada dan nama; tab ⚡ Kuasa: saiz (🏔️ Super Gergasi, Gergasi, Biasa), ⚡ kuasa (Tangan Zombie, Bola Api, Panahan Kilat, Semburan Ais — setiap satu dengan ⭐ SUPER sendiri yang mengalahkan raksasa sekeliling) dan 🔄 kenderaan (Kereta Monster, Kereta Laju, Jet Terbang). Semasa main tekan ⚡ / <kbd>Z</kbd> untuk kuasa, ⭐ / <kbd>X</kbd> untuk SUPER bila bulatan penuh, dan 🔄 / <kbd>C</kbd> untuk tukar jadi kenderaan. Robot itu terus jadi watak kamu dalam dunia. Jika permainan itu dikemas kini di sana, gabungkan perubahan itu ke sini supaya robot tidak hilang.
 
 ## ▶ Cara main
 

@@ -844,6 +844,62 @@ tile('rbch_hati', p => {
   }
 });
 
+// 🧟 kepala Zombie SWAT & 🔄 kenderaan robot (Bina Robot)
+const RBZ_NAVY = [43, 58, 85], RBZ_YEL = [255, 210, 63];
+tile('rbz_face', p => {
+  p.noise([111, 179, 90], 0.05);
+  for (let y = 9; y < 13; y++) for (let x = 2; x < 6; x++) p.set(x, y, p.jit([84, 140, 70], 0.05));
+  for (let y = 3; y < 8; y++) for (let x = 9; x < 14; x++) { const d = Math.hypot(x - 11, y - 5); if (d < 2.7) p.set(x, y, d < 1.2 ? [255, 255, 220] : [190, 255, 70]); }
+  for (let y = 4; y < 7; y++) for (let x = 3; x < 6; x++) p.set(x, y, (x === 4 && y === 5) ? [255, 255, 220] : [190, 255, 70]);
+  for (let x = 3; x < 13; x++) p.set(x, 11, [40, 20, 24]);
+  for (let x = 3; x < 13; x++) p.set(x, 12, [40, 20, 24]);
+  for (let x = 3; x < 13; x += 2) p.set(x, 11, [240, 240, 220]);
+  for (let x = 4; x < 13; x += 2) p.set(x, 12, [240, 240, 220]);
+  for (const [x, y] of [[1, 2], [2, 3], [3, 2], [2, 1], [2, 2]]) p.set(x, y, [50, 70, 40]);
+  for (let y = 8; y < 15; y++) p.set(14, y, [50, 70, 40]);
+  for (const y of [9, 11, 13]) { p.set(13, y, [50, 70, 40]); p.set(15, y, [50, 70, 40]); }
+});
+tile('rbz_helmet', p => {
+  p.noise(RBZ_NAVY, 0.05);
+  for (let x = 0; x < 16; x++) { p.set(x, 15, scaleC(RBZ_NAVY, 0.7)); p.set(x, 7, RBZ_YEL); p.set(x, 8, scaleC(RBZ_YEL, 0.85)); }
+  for (let x = 3; x < 7; x++) p.set(x, 2, scaleC(RBZ_NAVY, 1.5));
+});
+const RBZ_FONT = {
+  S: ['111', '100', '111', '001', '111'], W: ['10001', '10001', '10101', '10101', '01010'],
+  A: ['010', '101', '111', '101', '101'], T: ['111', '010', '010', '010', '010'],
+};
+function rbzLetters(p, txt) {
+  p.noise(RBZ_NAVY, 0.04);
+  let w = 0; for (const ch of txt) w += RBZ_FONT[ch][0].length + 1; w -= 1;
+  let x0 = Math.floor((16 - w) / 2);
+  for (const ch of txt) {
+    const g = RBZ_FONT[ch];
+    for (let y = 0; y < 5; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x] === '1') { p.set(x0 + x, 5 + y, RBZ_YEL); p.set(x0 + x, 6 + y, RBZ_YEL); }
+    x0 += g[0].length + 1;
+  }
+  for (let x = 0; x < 16; x++) p.set(x, 15, scaleC(RBZ_NAVY, 0.7));
+}
+tile('rbz_sw', p => rbzLetters(p, 'SW'));
+tile('rbz_at', p => rbzLetters(p, 'AT'));
+tile('rbv_wheel', p => {
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const d = Math.hypot(x - 7.5, y - 7.5);
+    p.set(x, y, d > 7.6 ? [26, 26, 32] : d > 4.6 ? p.jit([34, 34, 42], 0.06) : d > 2 ? [170, 176, 190] : [255, 210, 63]);
+  }
+  for (let a = 0; a < 8; a++) { const x = Math.round(7.5 + Math.cos(a * Math.PI / 4) * 6.2), y = Math.round(7.5 + Math.sin(a * Math.PI / 4) * 6.2); p.set(x, y, [70, 70, 80]); }
+});
+tile('rbv_tread', p => { p.noise([30, 30, 38], 0.05); for (let y = 1; y < 16; y += 3) for (let x = 0; x < 16; x++) p.set(x, y, [60, 60, 70]); });
+tile('rbv_glass', p => {
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p.set(x, y, (x === 0 || y === 0 || x === 15 || y === 15) ? [40, 44, 60] : p.jit([120, 190, 230], 0.03));
+  for (let i = 2; i < 8; i++) p.set(i + 2, 12 - i, [230, 250, 255]);
+});
+tile('rbv_light', p => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p.set(x, y, Math.hypot(x - 7.5, y - 7.5) < 6 ? [255, 255, 220] : [255, 220, 120]); });
+tile('rbv_blue', p => p.noise([60, 150, 255], 0.04));
+tile('rbv_grille', p => {
+  p.noise([40, 44, 56], 0.04);
+  for (let x = 1; x < 15; x += 3) for (let k = 0; k < 4; k++) { p.set(x + (k > 1 ? 1 : 0), 2 + k, [235, 235, 220]); p.set(x + (k > 1 ? 1 : 0), 13 - k, [235, 235, 220]); }
+});
+
 let ATLAS_CANVAS = null;
 function buildAtlas() {
   const canvas = document.createElement('canvas');
