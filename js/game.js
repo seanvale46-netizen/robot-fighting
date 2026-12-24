@@ -94,6 +94,10 @@ const Game = (() => {
     tinjukanggaru: { wind: 0.06, act: 0.56, rec: 0.3, range: 200, en: 12, fx: 'punch', name: 'TINJU KANGGARU!', multi: { times: [0, 0.08, 0.16, 0.24, 0.32], dmg: 3, push: 25, lastT: 0.45, last: { dmg: 8, launch: 900, push: 120 } } },
     tendangkanggaru: { wind: 0.12, act: 0.42, rec: 0.24, range: 210, dmg: 13, push: 480, launch: 560, en: 10, shake: 10, fx: 'kick', hold: true, name: 'TENDANGAN BERKEMBAR!' },
     ekorkanggaru: { wind: 0.2, act: 0.12, rec: 0.34, range: 230, dmg: 14, push: 720, launch: 420, en: 12, shake: 12, fx: 'kick', name: 'TENDANGAN EKOR!' },
+    // 🧟 MONSTER SWAT
+    perisaiswat: { wind: 0.12, act: 0.36, rec: 0.3, range: 205, dmg: 13, push: 680, launch: 380, en: 10, shake: 11, fx: 'punch', dashV: 700, armorMove: true, name: 'REMPUHAN SWAT!' },
+    hentakzombie: { wind: 0.3, act: 0.1, rec: 0.36, noMelee: true, proj: 'quake', en: 6, name: 'HENTAKAN GERGASI!' },
+    cakarzombie: { wind: 0.08, act: 0.56, rec: 0.3, range: 235, en: 12, fx: 'slash', name: 'CAKAR ZOMBIE!', multi: { times: [0, 0.1, 0.2, 0.3], dmg: 3.2, push: 30, lastT: 0.44, last: { dmg: 8, launch: 860, push: 160 }, arc: 'big' } },
     // ── jurus dalam bentuk kenderaan ──
     ram: { wind: 0.06, act: 0.3, rec: 0.24, range: 165, dmg: 10, push: 520, launch: 300, en: 8, shake: 9, fx: 'punch', veh: true, dashV: 900, name: 'REMPUHAN!' },
     nitro: { wind: 0.1, act: 0.45, rec: 0.26, range: 170, dmg: 13, push: 600, launch: 520, en: 10, shake: 12, fx: 'punch', veh: true, dashV: 1250, name: 'NITRO TURBO!' },
@@ -120,6 +124,10 @@ const Game = (() => {
     btinju: { wind: 0.04, act: 0.46, rec: 0.2, range: 250, en: 8, fx: 'punch', veh: true, name: 'TINJU KANGGARU!', multi: { times: [0.02, 0.11, 0.2], dmg: 2.5, push: 30, lastT: 0.3, last: { dmg: 6, push: 380, launch: 420 } } },
     blompat: { wind: 0.08, act: 0.5, rec: 0.24, range: 205, dmg: 13, push: 420, launch: 600, en: 9, shake: 10, fx: 'kick', veh: true, hold: true, name: 'TENDANGAN BERKEMBAR!' },
     blaju: { wind: 0.06, act: 0.4, rec: 0.26, range: 185, dmg: 12, push: 620, launch: 440, en: 10, shake: 11, fx: 'kick', veh: true, dashV: 1050, name: 'LOMPATAN LAJU!' },
+    // ── jurus kereta monster (MONSTER SWAT) ──
+    vlendir: { wind: 0.06, act: 0.4, rec: 0.18, noMelee: true, en: 6, veh: true, name: 'MERIAM LENDIR!' },
+    vmonsterjump: { wind: 0.1, act: 0.55, rec: 0.26, range: 230, dmg: 14, push: 420, launch: 640, en: 10, shake: 14, fx: 'punch', veh: true, hold: true, tilt: true, name: 'HENTAKAN MONSTER!' },
+    vmonsterram: { wind: 0.08, act: 0.42, rec: 0.28, range: 200, dmg: 14, push: 700, launch: 460, en: 10, shake: 12, fx: 'punch', veh: true, dashV: 1000, armorMove: true, name: 'REMPUHAN MONSTER!' },
     vdrill: { wind: 0.16, act: 0.1, rec: 0.32, noMelee: true, proj: 'shell', drill: true, en: 7, veh: true, name: 'PELURU GERUDI!' },
   };
 
@@ -143,6 +151,7 @@ const Game = (() => {
     cakar: { ikon: '🐯', nama: 'Cakar Harimau', desc: 'Harimau meluru & cakar musuh 3 kali sepantas kilat!', harga: 1000, wind: 0.3, act: 0.75, rec: 0.35 },
     madu: { ikon: '🍯', nama: 'Bola Madu', desc: 'Baling 3 periuk madu — musuh melekit tak boleh bergerak!', harga: 800, wind: 0.35, act: 0.7, rec: 0.35 },
     lompat: { ikon: '🦘', nama: 'Lompatan Kanggaru', desc: '3 lompatan BOING BOING BOING, kemudian tendangan berkembar!', harga: 900, wind: 0.25, act: 1.25, rec: 0.35 },
+    zombie: { ikon: '🧟', nama: 'Tangan Zombie', desc: 'Tangan zombie robot muncul dari tanah & tangkap musuh — 3 kali!', harga: 1200, wind: 0.35, act: 0.9, rec: 0.35 },
     api: { ikon: '🔥', nama: 'Kawal Api', desc: '3 tiang api meletus di bawah musuh, kemudian bola api gergasi', harga: 0, wind: 0.35, act: 1.25, rec: 0.35 },
   };
   // kenderaan (rekaan asli) — setiap robot boleh bertukar bentuk
@@ -154,6 +163,7 @@ const Game = (() => {
     truck: { nama: 'Trak Gergasi', ikon: '🚛', spd: 1.6, h: 160, w1: 'vrocket', w2: 'bulldoze', dash: 'ram', n1: 'Pelancar Roket', n2: 'Jentolak', i1: '🚀', i2: '🚛', s1: 'Roket', s2: 'Jentolak' },
     bike: { nama: 'Motosikal Laju', ikon: '🏍️', spd: 2.3, h: 110, w1: 'vgun', w2: 'wheelie', dash: 'ram', n1: 'Mesingan Motosikal', n2: 'Lompatan Wheelie', i1: '💥', i2: '🏍️', s1: 'Tembak', s2: 'Wheelie' },
     drill: { nama: 'Jentera Gerudi', ikon: '⛏️', spd: 1.5, h: 115, w1: 'vdrill', w2: 'tunnel', dash: 'ram', n1: 'Peluru Gerudi', n2: 'Terowong Gerudi', i1: '⛏️', i2: '🕳️', s1: 'Gerudi', s2: 'Terowong' },
+    monster: { nama: 'Kereta Monster', ikon: '🛻', spd: 1.7, h: 215, w1: 'vlendir', w2: 'vmonsterjump', dash: 'vmonsterram', n1: 'Meriam Lendir', n2: 'Hentakan Monster', i1: '🟢', i2: '🛻', s1: 'Lendir', s2: 'Hentak' },
     // 🐾 bentuk haiwan robot (robot Haiwan Perkasa bertukar jadi haiwan; boleh dipilih juga di Bengkel)
     gajahv: { nama: 'Gajah Robot', ikon: '🐘', beast: true, spd: 1.5, h: 200, w1: 'bsembur', w2: 'bhentak', dash: 'bgading', n1: 'Semburan Air', n2: 'Hentakan Gajah', i1: '💦', i2: '🐘', s1: 'Sembur', s2: 'Hentak' },
     harimauv: { nama: 'Harimau Robot', ikon: '🐯', beast: true, spd: 2.3, h: 150, w1: 'baum', w2: 'bterkam', dash: 'bcakar', n1: 'Auman Harimau', n2: 'Terkaman', i1: '🔊', i2: '🐯', s1: 'Aum', s2: 'Terkam' },
@@ -166,12 +176,12 @@ const Game = (() => {
   const MOUNT = {
     car: { gun: [124, -67], pod: [22, -105] }, jet: { gun: [96, -22], pod: [0, -30] }, tank: { gun: [36, -129], pod: [162, -98] },
     truck: { gun: [-40, -126], pod: [-40, -126] }, bike: { gun: [102, -60], pod: [102, -60] }, drill: { gun: [176, -70], pod: [176, -70] }, heli: { gun: [100, -47], pod: [40, -45] },
-    gajahv: { gun: [206, -160], pod: [206, -160] }, harimauv: { gun: [146, -124], pod: [146, -124] }, beruangv: { gun: [146, -132], pod: [146, -132] }, kanggaruv: { gun: [150, -140], pod: [150, -140] },
+    monster: { gun: [132, -166], pod: [132, -166] }, gajahv: { gun: [206, -160], pod: [206, -160] }, harimauv: { gun: [146, -124], pod: [146, -124] }, beruangv: { gun: [146, -132], pod: [146, -132] }, kanggaruv: { gun: [150, -140], pod: [150, -140] },
   };
   const mountPos = (f, key) => { const m = (MOUNT[f.veh] || MOUNT.car)[key]; return { x: f.x + f.facing * m[0] * f.size, y: f.y + m[1] * f.size }; };
   const bodyTop = tg => tg.vehicle ? tg.y - (VEHICLES[tg.veh] || VEHICLES.car).h * tg.size : tg.y - 330 * tg.size;
   const POWER_IDS = Object.keys(POWERS);
-  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa', api: 'Tinju Berapi Maksimum', jelly: 'Hentakan Erase Jellyfish', mega: 'Tumbukan Mega', apiais: 'Panawan Peti Maksimum', boostspike: 'Mega Spike', belalai: 'Tsunami Gajah', cakar: 'Auman Harimau Malaya', madu: 'Hujan Madu', lompat: 'Lompatan Bulan' };
+  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa', api: 'Tinju Berapi Maksimum', jelly: 'Hentakan Erase Jellyfish', mega: 'Tumbukan Mega', apiais: 'Panawan Peti Maksimum', boostspike: 'Mega Spike', zombie: 'Serbuan Zombie Monster', belalai: 'Tsunami Gajah', cakar: 'Auman Harimau Malaya', madu: 'Hujan Madu', lompat: 'Lompatan Bulan' };
   for (const id of POWER_IDS) POWERS[id].sup = SUPER_INFO[id];
   // Sarung Tangan Kosmik (rekaan asli): 6 Teras Kosmik — satu untuk setiap kuasa robot
   POWERS.kosmik = { ikon: '🧤', nama: 'Sarung Tangan Kosmik', desc: '6 Teras Kosmik menyerang satu demi satu, kemudian Tinju Kosmik gergasi', harga: 0, wind: 0.75, act: 1.25, rec: 0.4, sup: 'Nova Kosmik' };
@@ -415,6 +425,10 @@ const Game = (() => {
     { id: 'kanggaru', nama: 'KANGGARU PERKASA', ikon: '🦘', haiwan: true, jenis: 'Haiwan Perkasa! Kanggaru peninju: sarung tinju, lompatan BOING & SUPER LOMPATAN BULAN', harga: 1000, power: 'lompat', size: 1.0, veh: 'kanggaruv',
       d: { main: '#c98a4b', metal: '#6b4a2e', accent: '#e63946', glow: '#ffe066', head: 'kanggaru', bulk: 1.0, tail: 'kanggaru', boxing: true },
       stat: { hp: 1.0, dmg: 1.05, spd: 1.15 }, fp: 'tinjukanggaru', fk: 'tendangkanggaru', sig: 'ekorkanggaru' },
+    // 🧟 MONSTER SWAT — robot zombie super gergasi berperisai SWAT, tukar jadi kereta monster
+    { id: 'monsterswat', nama: 'MONSTER SWAT', ikon: '🧟', jenis: 'Robot zombie SUPER GERGASI berperisai SWAT! Tukar jadi 🛻 kereta monster, Tangan Zombie & SUPER SERBUAN ZOMBIE MONSTER', harga: 2000, unlockLevel: 10, power: 'zombie', size: 1.42, veh: 'monster',
+      d: { main: '#6fb35a', metal: '#2b3a55', accent: '#ffd23f', glow: '#b6ff3a', head: 'zombie', bulk: 1.3, swat: true, claws: true, leg: '#2b3a55', leg2: '#6fb35a' },
+      stat: { hp: 1.35, dmg: 1.2, spd: 0.8 }, fp: 'perisaiswat', fk: 'hentakzombie', sig: 'cakarzombie' },
     { id: 'megabot', nama: 'ROBOT MEGA', ikon: '👊', jenis: 'Robot tinju gergasi dari Dunia Fayyadh: tumbukan besar & TUMBUKAN MEGA!', harga: 1600, unlockLevel: 33, power: 'mega', size: 1.08, veh: 'truck',
       d: { main: '#e8452c', metal: '#3a3f4b', accent: '#ffd23f', glow: '#ffb02e', head: 'visor', bulk: 1.3, gauntlet: true },
       stat: { hp: 1.15, dmg: 1.18, spd: 0.92 }, fp: 'megapunch', fk: 'hammer', sig: 'tinju' },
@@ -447,7 +461,7 @@ const Game = (() => {
     heads: [['visor', '🤖', 'Visor'], ['antena', '📡', 'Antena'], ['mahkota', '👑', 'Mahkota'], ['mono', '👁️', 'Mata Satu'], ['kotak', '📦', 'Kotak'],
       ['raksasa', '👹', 'Raksasa'], ['badak', '🦏', 'Badak'], ['kilat', '⚡', 'Kilat'], ['pendekar', '🥷', 'Pendekar'], ['kristal', '💎', 'Kristal'],
       ['helang', '🦅', 'Helang'], ['jerung', '🦈', 'Jerung'], ['gorila', '🦍', 'Gorila'], ['magnet', '🧲', 'Magnet'], ['gergaji', '⚙️', 'Gergaji'], ['jelly', '🪼', 'Jellyfish'], ['pelangi', '🌈', 'Topi Pelangi'],
-      ['gajah', '🐘', 'Gajah'], ['harimau', '🐯', 'Harimau'], ['beruang', '🐻', 'Beruang'], ['kanggaru', '🦘', 'Kanggaru']],
+      ['zombie', '🧟', 'Zombie SWAT'], ['gajah', '🐘', 'Gajah'], ['harimau', '🐯', 'Harimau'], ['beruang', '🐻', 'Beruang'], ['kanggaru', '🦘', 'Kanggaru']],
     bodies: {
       laju: { nama: 'Laju', ikon: '💨', desc: 'Ringan & pantas', bulk: 0.9, size: 0.96, stat: { hp: 0.9, dmg: 0.95, spd: 1.2 } },
       seimbang: { nama: 'Seimbang', ikon: '⚖️', desc: 'Sederhana semua', bulk: 1.05, size: 1, stat: { hp: 1, dmg: 1, spd: 1 } },
@@ -506,6 +520,7 @@ const Game = (() => {
     megapunch: 'Meluru & tumbuk dengan penumbuk gergasi',
     boosthoi: 'Boost meluru dengan lutut roket — HOI!', spikemerah: 'Spike merah keluar dari tanah bawah musuh',
     apiseribu: 'Baling BOLA API 1000 yang menyala', aisseribu: 'Baling BOLA AIS 1000 — musuh beku!',
+    perisaiswat: 'Rempuh dengan perisai SWAT — tak goyah bila dipukul', hentakzombie: 'Hentak kaki gergasi, gelombang gegaran (lompat untuk elak)', cakarzombie: '4 cakaran zombie + pelancar',
     belalaihayun: 'Hayun belalai panjang — musuh tercampak', hentakgajah: 'Hentak kaki gajah, gelombang gegaran (lompat untuk elak)', rempuhgajah: 'Rempuh dengan badan gajah — tak goyah bila dipukul',
     terkam: 'Lompat menerkam musuh', aum: 'Auman kuat — musuh terkaku', cakarbelang: '4 cakaran laju + pelancar',
     pelukberuang: 'Peluk erat & hempas musuh (tembus perisai!)', balingmadu: 'Baling periuk madu — musuh melekit', tamparberuang: '4 tamparan kaki beruang + pelancar',
@@ -743,6 +758,25 @@ const Game = (() => {
     dust(f.x, GROUND, 8, 1.1); Sfx.play('step'); shake = Math.max(shake, 5);
     floatText(f.x, f.y - 300 * f.size, 'BOING!', '#ffe066', 30);
     if (Math.abs(o.x - f.x) < 220 * f.size && o.z < 100) applyHit(f, o, { dmg: 5, push: 160, stun: 0.45, blockMul: 0.3, shake: 5, x: o.x - f.facing * 30 * o.size, y: o.y - 90 * o.size, sfx: 'punch', stop: 0.03 });
+  }
+  // 🧟 tangan zombie robot keluar dari tanah (u: 0 = dalam tanah, 1 = keluar penuh)
+  function drawZHand(x, k, u, d) {
+    const h = 120 * k * u;
+    ctx.save(); ctx.translate(x, GROUND + 2); ctx.lineJoin = 'round';
+    if (h > 4) {
+      ctx.lineWidth = 4; ctx.strokeStyle = '#141a2c';
+      Robot.rr(ctx, -14 * k, -h, 28 * k, h, 8 * k); ctx.fillStyle = d.main; ctx.fill(); ctx.stroke();
+      if (h > 50 * k) { Robot.rr(ctx, -17 * k, -h * 0.5, 34 * k, 14 * k, 5 * k); ctx.fillStyle = d.metal; ctx.fill(); ctx.stroke(); }
+      for (const [fx, a, L] of [[-13, -0.55, 24], [-5, -0.18, 30], [5, 0.16, 30], [13, 0.5, 24]]) {
+        ctx.save(); ctx.translate(fx * k, -h - 6 * k); ctx.rotate(a + Math.sin(time * 9 + fx) * 0.12);
+        Robot.rr(ctx, -5 * k, -L * k, 10 * k, L * k, 5 * k); ctx.fillStyle = d.main; ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+      ctx.beginPath(); ctx.ellipse(0, -h - 4 * k, 19 * k, 15 * k, 0, 0, Math.PI * 2); ctx.fillStyle = d.main; ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#141a2c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-8 * k, -h * 0.75); ctx.lineTo(8 * k, -h * 0.7); ctx.stroke();
+    }
+    ctx.fillStyle = '#6b5a48'; ctx.strokeStyle = '#141a2c'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, 0, 44 * k, 12 * k, 0, Math.PI, 0); ctx.fill(); ctx.stroke();
+    ctx.restore();
   }
   function drawDrop(x, y, r, vx, vy) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(vy, vx));
@@ -1385,6 +1419,24 @@ const Game = (() => {
     },
     bguling(f, o, m, t, dt, ph) { if (ph === 'act' && Math.random() < 0.6) dust(f.x - f.facing * 40, GROUND, 1, 0.8); },
     bcakar(f, o, m, t, dt, ph) { if (ph === 'act' && Math.random() < 0.6) dust(f.x - f.facing * 60, GROUND, 1, 0.8); },
+    // 🛻 kereta monster
+    vlendir(f, o, m, t, dt, ph) {
+      if (ph !== 'act') return;
+      const want = Math.min(4, Math.floor((t - m.wind) / 0.09) + 1);
+      while (f.pwCount < want) {
+        const i = f.pwCount++, mp = mountPos(f, 'gun');
+        projs.push({ t: 'ball', x: mp.x, y: mp.y, vx: f.facing * 900, r: 13, c: '#9dff3a', dmg: 3, push: 60, stun: 0.35, owner: f, tgt: o, life: 1.3, name: i === 0 ? m.name : undefined });
+        Sfx.play('shoot', 0.6);
+      }
+    },
+    vmonsterjump(f, o, m, t, dt, ph) {
+      if (ph === 'act' && f.z > 1) f.vtilt = 0.22;
+      else f.vtilt = 0;
+      if (ph === 'act' && !f.pwFired && t > m.wind + 0.12 && f.z <= 0.5) {
+        f.pwFired = true; shake += 14; dust(f.x, GROUND, 22, 2.2); ring(f.x, GROUND - 6, 'rgba(180,255,90,', 240); Sfx.play('boom');
+        if (Math.abs(o.x - f.x) < 240 * f.size && o.z < 80 && !f.hitDone) { f.hitDone = true; applyHit(f, o, { dmg: m.dmg, push: m.push, launch: m.launch, blockMul: 0.3, shake: 12, x: o.x, y: o.y - 120 * o.size, sfx: 'boom', stop: 0.08, big: true, en: m.en, name: m.name }); }
+      }
+    },
     vgun(f, o, m, t, dt, ph) {
       if (ph !== 'act') return;
       const want = Math.min(6, Math.floor((t - m.wind) / 0.075) + 1);
@@ -1531,6 +1583,7 @@ const Game = (() => {
     else if (s === 'bterkam') { f.vz = 680; f.vx = f.facing * 820; Sfx.play('jump'); }
     else if (s === 'blompat') { f.vz = 820; f.vx = f.facing * 580; Sfx.play('jump'); dust(f.x, GROUND, 8, 1.2); }
     else if (s === 'blaju') { f.vz = 380; Sfx.play('jump'); }
+    else if (s === 'vmonsterjump') { f.vz = 900; f.vx = f.facing * 520; Sfx.play('jump'); dust(f.x, GROUND, 10, 1.4); }
     else if (s === 'tunnel') { f.burrow = true; f.invuln = 0.6; dust(f.x, GROUND, 18, 1.6); Sfx.play('kick'); }
     else if (s === 'nitro') { Sfx.play('dodge'); boom(f.x - f.facing * 110 * f.size, f.y - 40, 0.4); }
     else if (s === 'ram') Sfx.play('swoosh');
@@ -1820,6 +1873,18 @@ const Game = (() => {
             shootEball(f, o, hand.x + f.facing * 40, hand.y - 10, 'ice', 6, 'BOLA AIS GERGASI!', 720, 1.0);
             const b = projs[projs.length - 1]; b.r *= 2.3; shake = Math.max(shake, 8);
           } else shootEball(f, o, hand.x + f.facing * 20, hand.y + rnd(-10, 10), fire ? 'fire' : 'ice', fire ? 4.5 : 3, i === 0 ? 'BOLA API 1000!' : i === 1 ? 'BOLA AIS 1000!' : null, 880, 0.6);
+        }
+      }
+      return;
+    }
+    if (id === 'zombie') {
+      // 🧟 TANGAN ZOMBIE: 3 tangan robot muncul dari tanah di bawah musuh
+      if (f.phaseA === 'act') {
+        const times = [0.05, 0.32, 0.6];
+        while (f.pwCount < times.length && at >= times[f.pwCount]) {
+          const i = f.pwCount++, last = i === 2;
+          projs.push({ t: 'zhand', x: clamp(o.x + rnd(-20, 20), LEFT, RIGHT), age: 0, life: 0.85, big: last, dmg: last ? 9 : 6, owner: f, tgt: o, hit: false, name: i === 0 ? 'TANGAN ZOMBIE!' : last ? 'TANGKAPAN ZOMBIE!' : null });
+          Sfx.play('step'); shake = Math.max(shake, 5);
         }
       }
       return;
@@ -2146,6 +2211,19 @@ const Game = (() => {
           if (tg.state !== 'ko' && !(tg.invuln > 0) && Math.abs(p.x - tg.x) < 52 * tg.size && p.y > bodyTop(tg) && p.y < tg.y + 5) jellyHit(p, tg);
           else if (p.y > GROUND - 8) { p.life = 0; sparks(p.x, GROUND - 8, p.col, 8, 300); ring(p.x, GROUND - 8, 'rgba(255,255,255,', 50); Sfx.play('zap', 0.35); }
         }
+      } else if (p.t === 'zhand') {
+        p.age += dt; p.life -= dt;
+        if (p.age < 0.15 && Math.random() < 0.8) parts.push({ t: 'debris', x: p.x + rnd(-40, 40), y: GROUND - 4, vx: rnd(-160, 160), vy: rnd(-420, -160), a: rnd(0, 6), va: rnd(-10, 10), s: rnd(5, 10), life: 0.7, max: 0.7, c: '#6b5a48' });
+        const tg = p.tgt;
+        if (!p.hit && p.age > 0.1 && tg.state !== 'ko') {
+          p.hit = true;
+          if (Math.abs(tg.x - p.x) < 85 * tg.size && tg.z < 140) {
+            applyHit(p.owner, tg, p.big
+              ? { dmg: p.dmg, push: 120, launch: 760, blockMul: 0.3, shake: 10, x: p.x, y: GROUND - 120, sfx: 'kick', stop: 0.08, big: true, en: 4, name: p.name }
+              : { dmg: p.dmg, push: 60, stun: 0.55, blockMul: 0.3, shake: 6, x: p.x, y: GROUND - 90, sfx: 'punch', stop: 0.05, en: 3, name: p.name });
+            sparks(p.x, GROUND - 100, '#b6ff3a', 10, 360);
+          }
+        }
       } else if (p.t === 'water') {
         p.vy += 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
         if (Math.random() < 0.7) parts.push({ t: 'spark', x: p.x - Math.sign(p.vx) * p.r, y: p.y + rnd(-5, 5), vx: -p.vx * 0.1, vy: rnd(-40, 40), life: 0.25, max: 0.25, c: '#bfeaff', w: 3 });
@@ -2288,6 +2366,7 @@ const Game = (() => {
     laser1000: { nama: 'HENTAKAN 1000 LASER', ikon: '💥', col: '#5ff6ff', desc: 'Hentak bumi, 1000 laser menembak musuh dari langit, kemudian HENTAKAN gergasi dengan tiang-tiang laser!' },
     gerhana1000: { nama: '1000 TUMBUKAN SUPER WARNA GERHANA', ikon: '👊', col: '#ff1744', desc: 'SUPER paling istimewa: gerhana di langit, 1000 tumbukan pelbagai warna, kemudian penumbuk gerhana gergasi!' },
     pedangkilat: { nama: 'PEDANG HALILINTAR', ikon: '⚡', col: '#9fe0ff', desc: 'SUPER khas: petir masuk ke pedang, 5 tetakan kilat, kemudian tetakan halilintar gergasi!' },
+    zombie: { nama: 'SERBUAN ZOMBIE MONSTER', ikon: '🧟', col: '#9dff3a', desc: 'GRRRR! Tangan zombie robot muncul dari tanah tangkap musuh, kemudian MONSTER SWAT jadi kereta monster & HENTAK dari langit!' },
     belalai: { nama: 'TSUNAMI GAJAH', ikon: '🐘', col: '#5fc8ff', desc: 'PRUUUT! Gajah panggil ombak air gergasi, kemudian TAPAK KAKI GAJAH GERGASI menghentak musuh!' },
     cakar: { nama: 'AUMAN HARIMAU MALAYA', ikon: '🐯', col: '#ff9f1c', desc: 'AUMMM! Harimau meluru sepantas kilat 6 kali, kemudian CAKARAN GERGASI!' },
     madu: { nama: 'HUJAN MADU', ikon: '🍯', col: '#ffb000', desc: 'Periuk madu gergasi tuang hujan madu — musuh melekit, kemudian HENTAKAN PERUT BERUANG — BOING!' },
@@ -2300,6 +2379,12 @@ const Game = (() => {
     magnetUp: { lean: -0.12, head: -0.3, fs: 2.75, fe: 0.3, bs: 2.65, be: 0.3, fh: 0.45, fk: -0.6, bh: -0.5, bk: -0.15 },
     kilatW: { lean: -0.1, head: -0.25, fs: 2.05, fe: 0.15, bs: 0.3, be: 1.8, fh: 0.45, fk: -0.6, bh: -0.45, bk: -0.15 },
     tolakA: { lean: 0.22, head: -0.05, fs: 1.5, fe: 0.06, bs: 1.4, be: 0.1, fh: 0.55, fk: -0.65, bh: -0.6, bk: -0.12, dx: 14 },
+  });
+  // 🧟 pose MONSTER SWAT
+  Object.assign(POSE, {
+    zombieW: POSE.superUp, zombieA: POSE.stompA, perisaiswatW: POSE.chargeW, perisaiswatA: POSE.chargeA,
+    hentakzombieW: POSE.stompW, hentakzombieA: POSE.stompA,
+    cakarzombieW: POSE.pedangW, cakarzombieA: POSE.pedangA, cakarzombieB: POSE.pedangB, cakarzombieL: POSE.upperA,
   });
   // 🐾 pose HAIWAN PERKASA
   Object.assign(POSE, {
@@ -2948,6 +3033,56 @@ const Game = (() => {
         S.stamp = Math.max(0, S.stamp - dt);
         S.pose = tt > 2.2 ? 'win' : 'superUp';
         if (tt > 3.1) { superEnd(); return; }
+      }
+    },
+    // 🧟 SERBUAN ZOMBIE MONSTER: GRRRR! tangan zombie tangkap musuh, kemudian kereta monster hentak dari langit
+    zombie(S, tt, dt) {
+      const f = S.f, o = S.o;
+      if (!S.init) { S.init = 1; S.F = f.facing; S.stampT = 0; S.hands = []; S.truck = null; S.fx0 = f.x; S.landT = 0; }
+      const F = S.F;
+      S.stampT = Math.max(0, S.stampT - dt);
+      if (o.state !== 'ko' && S.stage < 3) { o.vx = 0; if (o.state === 'hurt') o.stun = Math.max(o.stun, o.stateT + 0.3); }
+      for (const h of S.hands) h.age += dt;
+      if (tt < 0.6) {
+        S.pose = 'superUp'; dark = Math.max(dark, 0.5);
+        if (S.stage === 0) { S.stage = 1; floatText(clamp(f.x, 160, W - 160), Math.max(150, f.y - 400 * f.size), 'GRRRR!', '#b6ff3a', 56); Sfx.play('thunder'); }
+        if (Math.random() < 0.6) smoke(f.x + rnd(-160, 160), GROUND - 10, 1, '150,255,90', 1.6);
+      } else if (tt < 1.6) {
+        S.pose = 'stompA'; shake = Math.max(shake, 3);
+        const want = Math.min(6, Math.floor((tt - 0.6) / 0.15) + 1);
+        while (S.n1 < want) {
+          const i = S.n1++;
+          S.hands.push({ x: clamp(o.x + (i % 2 ? 1 : -1) * (26 + i * 16) * o.size, LEFT, RIGHT), age: 0, k: rnd(0.95, 1.25) });
+          dust(o.x, GROUND, 6, 1); Sfx.play('step');
+          if (i < 5) { superHit(S, 0.06, { push: 0, stun: 0.6, sfx: 'punch', stop: 0.02, shake: 5, x: o.x + rnd(-30, 30), y: o.y - rnd(60, 160) * o.size }); if (!superSeq) return; }
+        }
+      } else if (tt < 2.4) {
+        if (S.stage === 1) {
+          S.stage = 2;
+          while (S.n1 < 6) { const i = S.n1++; if (i < 5) { superHit(S, 0.06, { push: 0, stun: 0.6, stop: 0, shake: 2 }); if (!superSeq) return; } }
+          S.hideF = f; S.truck = { x: f.x, z: 0, tilt: 0.3 };
+          sparks(f.x, f.y - 200 * f.size, f.d.glow, 22, 520); ring(f.x, f.y - 200 * f.size, 'rgba(180,255,90,', 220); Sfx.play('transform'); Sfx.play('jump');
+        }
+        const u = (tt - 1.6) / 0.8;
+        S.truck.x = S.fx0 + (o.x - S.fx0) * u; S.truck.z = Math.sin(u * Math.PI) * 230; S.truck.tilt = 0.3 - u * 0.55;
+        if (Math.random() < 0.5) smoke(S.truck.x - F * 120, GROUND - S.truck.z - 150, 1, '150,255,90', 1);
+      } else {
+        if (S.stage === 2) {
+          S.stage = 3; S.truck.x = o.x; S.truck.z = 0; S.truck.tilt = 0; S.landT = 0;
+          superFinal(S, 0.7, { launch: 1100, push: 620, sfx: 'boom', x: o.x, y: GROUND - 140 });
+          if (!superSeq) return;
+          killSuperFloat(); animalStamp(S, 'SERBUAN ZOMBIE!', 'MONSTER SWAT! 🧟', '#b6ff3a', '#ffffff', '#16330c');
+          Sfx.play('explode'); shake = Math.max(shake, 32); flash = Math.max(flash, 0.35);
+          dust(o.x, GROUND, 28, 2.4); ring(o.x, GROUND - 6, 'rgba(180,255,90,', 540); ring(o.x, GROUND - 6, 'rgba(255,255,255,', 420);
+        }
+        S.landT += dt;
+        if (S.truck) S.truck.z = Math.sin(Math.min(1, S.landT / 0.45) * Math.PI) * 70;
+        if (tt > 3.0 && S.hideF) {
+          S.hideF = null; f.x = clamp(S.truck.x, LEFT + 30, RIGHT - 30); f.facing = o.x >= f.x ? 1 : -1; S.truck = null;
+          sparks(f.x, f.y - 200 * f.size, f.d.glow, 18, 460); ring(f.x, f.y - 200 * f.size, 'rgba(180,255,90,', 200); Sfx.play('transform');
+        }
+        S.pose = tt > 3.1 ? 'win' : 'superUp';
+        if (tt > 3.7) { superEnd(); return; }
       }
     },
     // 🐘 TSUNAMI GAJAH: PRUUUT! ombak air gergasi, kemudian tapak kaki gajah gergasi
@@ -4429,7 +4564,7 @@ const Game = (() => {
     ctx.save(); ctx.globalAlpha = a; ctx.drawImage(shadowSpr, x - rx * 1.25, y - ry * 1.6, rx * 2.5, ry * 3.2); ctx.restore();
   }
   function drawShadow(f) {
-    if (f.burrow) return;
+    if (f.burrow || (superSeq && superSeq.hideF === f)) return;
     const lift = Math.min(0.65, (f.z || 0) / 450);
     if (f.vehicle && f.state !== 'transform') {
       softShadow(f.x, GROUND + 3, 125 * f.size * (1 - lift), 12, 0.5 * (1 - lift * 0.6));
@@ -4632,6 +4767,7 @@ const Game = (() => {
     }
   }
   function drawFighter(f) {
+    if (superSeq && superSeq.hideF === f) return;
     for (const g of f.trail) {
       ctx.globalAlpha = Math.max(0, g.life / 0.25) * 0.35;
       const gf = { x: g.x, y: g.y, facing: g.facing, size: f.size, pose: g.pose, d: f.d, t: f.t, energy: 0, thrust: 0, koA: 0, rot: g.rot, veh: g.veh };
@@ -4779,6 +4915,7 @@ const Game = (() => {
         else { const u = clamp(p.life / p.max, 0, 1), grow = u > 0.75 ? (1 - u) / 0.25 : u < 0.3 ? u / 0.3 : 1; drawRedSpike(p.x, p.h * grow, p.w); }
         continue;
       }
+      if (p.t === 'zhand') { const u = p.age < 0.15 ? p.age / 0.15 : p.life < 0.25 ? p.life / 0.25 : 1; drawZHand(p.x, (p.big ? 1.35 : 1) * p.owner.size, u, p.owner.d); continue; }
       if (p.t === 'water') { drawDrop(p.x, p.y, p.r, p.vx, p.vy); continue; }
       if (p.t === 'honey') { drawHoneyPot(p.x, p.y, p.r, p.a); continue; }
       if (p.t === 'roar') { drawRoar(p.x, p.y, p.r, Math.sign(p.vx), p.life * 2.5); continue; }
@@ -5522,6 +5659,10 @@ const Game = (() => {
   }
   function drawSuperExtras(S, f, o) {
     const tt = S.t - 0.9;
+    if (S.type === 'zombie') {
+      for (const h of S.hands || []) { const u = S.stage >= 3 ? Math.max(0, 1 - S.landT / 0.35) : Math.min(1, h.age / 0.15); if (u > 0) drawZHand(h.x, h.k * 1.1, u, f.d); }
+      if (S.truck) Robot.drawVehicle(ctx, { x: S.truck.x, y: GROUND - S.truck.z, facing: S.F, d: f.d, t: f.t, veh: 'monster', wheelA: S.truck.x / 22, vtilt: S.truck.tilt, thrust: 1, state: 'idle', size: f.size * 0.85 });
+    }
     if (S.type === 'belalai') {
       if (S.wave && tt < 2.1) drawWave(S.wave.x, S.wave.h * (tt > 1.9 ? Math.max(0, 1 - (tt - 1.9) / 0.2) : 1), S.F);
       if (S.foot && S.foot.y > -60) drawElephantFoot(S.foot.x, S.foot.y, f.d);
@@ -5751,11 +5892,13 @@ const Game = (() => {
     const S = superSeq, f = S.f, o = S.o;
     // aura berwarna pada robot
     if (!f._supD || f._supD.src !== f.d || f._supD.glow !== S.col) f._supD = Object.assign({}, f.d, { glow: S.col, _p: null, src: f.d });
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.28 + 0.14 * Math.sin(time * 25);
-    Robot.draw(ctx, Object.assign({}, f, { d: f._supD }), 'ghost');
-    ctx.restore();
+    if (S.hideF !== f) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.28 + 0.14 * Math.sin(time * 25);
+      Robot.draw(ctx, Object.assign({}, f, { d: f._supD }), 'ghost');
+      ctx.restore();
+    }
     ctx.globalAlpha = 1;
     // laser hiper
     if (S.type === 'laser' && S.beam > 0) {

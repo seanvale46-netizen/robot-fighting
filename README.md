@@ -78,6 +78,7 @@ Setiap robot ada rupa, kekuatan, kuasa ⚡, SUPER ⭐ dan **jurus khas sendiri**
 | 🐯 HARIMAU PERKASA | 1200 🪙 (🐾 Haiwan Perkasa) | Harimau Malaya berbelang, paling pantas | Terkaman Harimau | Auman Harimau (musuh terkaku) | Cakar Belang | **Cakar Harimau** (meluru + 3 cakaran) / **Auman Harimau Malaya** (6 lintasan kilat + cakaran gergasi) |
 | 🐻 BERUANG MADU PERKASA | 900 🪙 (🐾 Haiwan Perkasa) | Beruang madu kuat, tanda kuning di dada | Pelukan Beruang (tembus perisai) | Baling Madu (musuh melekit) | Tamparan Beruang | **Bola Madu** (3 periuk madu) / **Hujan Madu** (periuk madu gergasi + hentakan perut — BOING!) |
 | 🦘 KANGGARU PERKASA | 1000 🪙 (🐾 Haiwan Perkasa) | Kanggaru peninju, sarung tinju merah, ekor tebal | Tinju Kanggaru | Tendangan Berkembar | Tendangan Ekor | **Lompatan Kanggaru** (BOING ×3 + tendangan berkembar) / **Lompatan Bulan** (lompat sampai ke bulan, jatuh menendang) |
+| 🧟 MONSTER SWAT | 2000 🪙, atau percuma selepas kalahkan Peringkat 10 | Robot zombie **SUPER GERGASI** berperisai SWAT (topi keledar & jaket SWAT, jahitan, mata bercahaya); 🔄 tukar jadi **🛻 Kereta Monster** beroda gergasi (👊 Meriam Lendir, 🦶 Hentakan Monster, ▶👊 Rempuhan Monster) | Rempuhan SWAT | Hentakan Gergasi (gelombang gegaran) | Cakar Zombie | **Tangan Zombie** (3 tangan robot muncul dari tanah) / **Serbuan Zombie Monster** (tangan zombie tangkap musuh, kemudian kereta monster hentak dari langit) |
 | 👊 ROBOT MEGA | 1600 🪙 atau kalahkan Peringkat 33 (Dunia Fayyadh) | Robot tinju gergasi | **Tumbukan Besar** (meluru & tumbuk dengan penumbuk gergasi) | Tukul Gergasi | Tinju Bertubi-tubi | **Tumbukan Besar** (penumbuk jadi gergasi + gelombang kejutan) / **Tumbukan Mega** (satu tumbukan gergasi — KEPUM!) |
 | 🪼 JELLYFISH | 1500 🪙 atau kalahkan Peringkat 35 | Robot obor-obor, sengat elektrik | **Tembak Ke Atas** (jellyfish naik, kemudian jatuh atas musuh) | Tendangan Terbang | Tendangan Kilat Seribu | **Tembak Ke Atas** (5 jellyfish naik & jatuh menyengat) / **Hentakan Erase Jellyfish** (jellyfish gergasi menghentak & "erase" musuh sekejap) |
 | 🔥 BARA | **Hadiah percuma** | Pengawal api, penumbuk menyala | Bola Api | Hentakan Api (gelombang api) | Tinju Berapi (7 tumbukan + uppercut) | Kawal Api (3 tiang api + bola api gergasi) / **Tinju Berapi Maksimum** |
@@ -120,6 +121,7 @@ Dalam bentuk kenderaan robot lebih laju, dan badannya rendah, jadi peluru tinggi
 | 🏍️ Motosikal Laju | Mesingan Motosikal | Lompatan Wheelie | Pendekar, Gergaji |
 | ⛏️ Jentera Gerudi | Peluru Gerudi | Terowong Gerudi | Kristal |
 | 🚁 Helikopter | Mesingan Helikopter | Roket Helikopter | Pusaran |
+| 🛻 Kereta Monster | Meriam Lendir | Hentakan Monster (lompat tinggi & hentak) | Monster SWAT |
 
 #### 🐾 Tukar bentuk jadi haiwan (robot Haiwan Perkasa)
 

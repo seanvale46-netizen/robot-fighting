@@ -251,6 +251,14 @@ const Robot = (() => {
         ctx.beginPath(); ctx.moveTo(50, y - 7); ctx.lineTo(28 * s2, y + 2); ctx.lineTo(50, y + 8); ctx.closePath(); ctx.fill();
       }
     }
+    // 🧟 jaket SWAT + jahitan zombie
+    if (d.swat) {
+      rr(ctx, -30, -102, 66, 46, 8); ctx.fillStyle = P.metal; ctx.fill(); ctx.lineWidth = 3 / bulk; ctx.strokeStyle = P.out; ctx.stroke();
+      ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = P.accent; ctx.fillText('SWAT', 3, -79);
+      ctx.strokeStyle = P.out; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(-40, -66); ctx.lineTo(-32, -96); ctx.stroke();
+      for (const k of [0.2, 0.5, 0.8]) { const x = -40 + 8 * k, y = -66 - 30 * k; ctx.beginPath(); ctx.moveTo(x - 4, y - 1); ctx.lineTo(x + 4, y + 1); ctx.stroke(); }
+    }
     // 🐻 tanda bulan sabit kuning di dada beruang madu
     if (d.bearchest) {
       ctx.beginPath(); ctx.moveTo(-26, -100); ctx.quadraticCurveTo(4, -76, 36, -100); ctx.quadraticCurveTo(4, -86, -26, -100); ctx.closePath();
@@ -537,6 +545,27 @@ const Robot = (() => {
       ctx.beginPath(); ctx.moveTo(10, -6); ctx.quadraticCurveTo(28, -14, 44, -12); ctx.quadraticCurveTo(42, -2, 30, -2); ctx.lineTo(10, 0); ctx.closePath(); ctx.fillStyle = '#f3c9a4'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
       ctx.beginPath(); ctx.ellipse(44, -18, 5, 4, 0, 0, Math.PI * 2); ctx.fillStyle = '#1b1b22'; ctx.fill();
       circle(ctx, 14, -30, 5.5, '#ffffff', P.out); glowOn(); circle(ctx, 15.5, -30, 2.8, P.glow); glowOff();
+    } else if (type === 'zombie') {
+      // 🧟 MONSTER SWAT: kepala zombie robot (hijau, jahitan, mata tak sama) bertopi keledar SWAT
+      rr(ctx, -22, -46, 50, 48, 14);
+      ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      rr(ctx, -16, -12, 16, 12, 4); ctx.fillStyle = P.mainD; ctx.fill();
+      // jahitan
+      ctx.lineWidth = 2.5; ctx.strokeStyle = P.out;
+      ctx.beginPath(); ctx.moveTo(-18, -30); ctx.lineTo(4, -24); ctx.stroke();
+      for (const x of [-14, -8, -2]) { const y = -30 + (x + 18) * 0.27; ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 1, y + 4); ctx.stroke(); }
+      // mulut gigi bergerigi
+      rr(ctx, 6, -13, 22, 9, 3); ctx.fillStyle = '#20283a'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(7, -12); for (let i = 0; i < 5; i++) { ctx.lineTo(9 + i * 4, -8); ctx.lineTo(11 + i * 4, -12); } ctx.closePath(); ctx.fillStyle = '#f4f0dc'; ctx.fill();
+      // mata: satu besar bercahaya, satu kecil
+      circle(ctx, 16, -26, 7.5, '#ffffff', P.out); glowOn(); circle(ctx, 17.5, -26, 4.2, P.glow); glowOff();
+      circle(ctx, 3, -25, 4.5, '#ffffff', P.out); circle(ctx, 3.5, -24.5, 2.2, '#20283a');
+      // topi keledar SWAT
+      ctx.beginPath(); ctx.moveTo(-28, -34); ctx.quadraticCurveTo(-26, -66, 4, -66); ctx.quadraticCurveTo(32, -66, 34, -36); ctx.closePath();
+      ctx.fillStyle = P.metal; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      rr(ctx, -30, -40, 66, 9, 4); ctx.fillStyle = P.metalD; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
+      rr(ctx, -12, -62, 30, 7, 3); ctx.fillStyle = P.accent; ctx.fill();
+      ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff'; ctx.fillText('SWAT', 4, -49);
     } else if (type === 'raksasa') {
       if (d.horns) {
         ctx.fillStyle = '#f4ecd8'; ctx.strokeStyle = P.out; ctx.lineWidth = 3.5;
@@ -887,6 +916,49 @@ const Robot = (() => {
       ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y - w); ctx.lineTo(x - L, y); ctx.lineTo(x, y + w); ctx.closePath(); ctx.fill();
     };
     if (BEASTS[type]) drawBeast(ctx, f, P, type, mode);
+    else if (type === 'monster') {
+      // 🧟 KERETA MONSTER (MONSTER SWAT): roda gergasi, perisai SWAT, lampu siren, gril gigi zombie
+      const bounce = Math.sin((f.wheelA || 0) * 1.3) * 3;
+      for (const x of [-86, 88]) { ctx.beginPath(); ctx.moveTo(x - 18, -60); ctx.lineTo(x, -112 + bounce); ctx.moveTo(x + 18, -60); ctx.lineTo(x, -112 + bounce); ctx.lineWidth = 9; ctx.strokeStyle = P.out; ctx.stroke(); ctx.lineWidth = 4; ctx.strokeStyle = P.metal; ctx.stroke(); }
+      ctx.save(); ctx.translate(0, bounce);
+      flame(-128, -132, 50, 8);
+      ctx.beginPath(); ctx.moveTo(-132, -100); ctx.lineTo(136, -100); ctx.lineTo(142, -126); ctx.lineTo(112, -150); ctx.lineTo(52, -152);
+      ctx.lineTo(34, -196); ctx.lineTo(-44, -196); ctx.lineTo(-58, -152); ctx.lineTo(-132, -150); ctx.closePath(); fillStroke(P.main, 5);
+      ctx.beginPath(); ctx.moveTo(-34, -188); ctx.lineTo(26, -188); ctx.lineTo(40, -156); ctx.lineTo(-48, -156); ctx.closePath(); fillStroke('#1b2340', 3);
+      ctx.beginPath(); ctx.moveTo(-26, -184); ctx.lineTo(-4, -184); ctx.lineTo(-18, -162); ctx.lineTo(-40, -162); ctx.closePath(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fill();
+      // perisai SWAT di pintu & tulisan
+      rr(ctx, -50, -146, 96, 40, 8); fillStroke(P.metal, 3);
+      ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = P.accent; ctx.fillText('SWAT', -2, -125);
+      // jahitan zombie & tompok
+      ctx.beginPath(); ctx.ellipse(-100, -126, 18, 12, 0.3, 0, Math.PI * 2); ctx.fillStyle = P.mainD; ctx.fill();
+      ctx.strokeStyle = P.out; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(70, -144); ctx.lineTo(100, -108); ctx.stroke();
+      for (const k of [0.2, 0.5, 0.8]) { const x = 70 + 30 * k, y = -144 + 36 * k; ctx.beginPath(); ctx.moveTo(x - 6, y + 4); ctx.lineTo(x + 6, y - 4); ctx.stroke(); }
+      // gril gigi zombie di depan
+      rr(ctx, 126, -128, 18, 26, 4); fillStroke('#20283a', 3);
+      ctx.beginPath(); ctx.moveTo(128, -126); for (let i = 0; i < 4; i++) { ctx.lineTo(140, -122 + i * 6); ctx.lineTo(128, -119 + i * 6); } ctx.closePath(); ctx.fillStyle = '#f4f0dc'; ctx.fill();
+      rr(ctx, 120, -146, 18, 10, 3); glowShape();
+      // lampu siren biru-merah di bumbung
+      const blink = Math.floor(t * 6) % 2;
+      rr(ctx, -30, -210, 56, 14, 5); fillStroke('#20283a', 3);
+      ctx.save(); ctx.shadowBlur = 16; ctx.shadowColor = blink ? '#ff3b3b' : '#3b8bff';
+      rr(ctx, -26, -207, 22, 8, 3); ctx.fillStyle = blink ? '#ff5a5a' : '#7a2a2a'; ctx.fill();
+      rr(ctx, 0, -207, 22, 8, 3); ctx.fillStyle = blink ? '#28406e' : '#5aa8ff'; ctx.fill();
+      ctx.restore();
+      // meriam lendir di atas bonet
+      rr(ctx, 62, -170, 30, 20, 6); fillStroke(P.metalD, 3);
+      rr(ctx, 80, -172, 46, 12, 6); fillStroke(P.metal, 3);
+      circle(ctx, 126, -166, 6, P.glow, P.out);
+      // ekzos
+      rr(ctx, -120, -176, 12, 30, 4); fillStroke(P.metalD, 3);
+      if (Math.random() < 0.3) { ctx.fillStyle = 'rgba(160,255,90,.5)'; ctx.beginPath(); ctx.arc(-114, -184 - Math.random() * 10, 6 + Math.random() * 5, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+      // roda gergasi berbunga
+      for (const x of [-86, 88]) {
+        wheel(x, -48, 48);
+        ctx.save(); ctx.setLineDash([9, 8]); ctx.lineDashOffset = -(f.wheelA || 0) * 20; ctx.beginPath(); ctx.arc(x, -48, 46, 0, Math.PI * 2); ctx.lineWidth = 7; ctx.strokeStyle = '#141824'; ctx.stroke(); ctx.restore();
+        circle(ctx, x, -48, 11, P.accent, P.out);
+      }
+    }
     else if (type === 'car') {
       flame(-114, -40, 70, 9);
       ctx.beginPath(); ctx.moveTo(-115, -22); ctx.lineTo(118, -22); ctx.quadraticCurveTo(130, -40, 112, -52); ctx.lineTo(48, -62);
