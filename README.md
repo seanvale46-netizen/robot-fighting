@@ -94,7 +94,7 @@ Cipta robot sendiri! Ada **dua** robot ciptaan, masing-masing dengan butang send
 | Tab | Pilihan |
 |---|---|
 | 🤖 Kepala | 15 jenis kepala (Visor, Antena, Mahkota, Mata Satu, Kotak, Raksasa, Badak, Kilat, Pendekar, Kristal, Helang, Jerung, Gorila, Magnet, Gergaji) |
-| 💪 Badan | 💨 Laju (pantas, nyawa kurang), ⚖️ Seimbang, 🛡️ Kebal (besar & kuat, tapi perlahan); saiz 🐭 Kecil, 🙂 Biasa, 🐘 Besar atau 🦖 Gergasi (rupa sahaja); aksesori (boleh pasang semua): Jet, Pod Roket, Pedang, Duri, Cakar, Ekor, Sarung Tinju |
+| 💪 Badan | 💨 Laju (pantas, nyawa kurang), ⚖️ Seimbang, 🛡️ Kebal (besar & kuat, tapi perlahan); saiz 🐭 Kecil, 🙂 Biasa, 🐘 Besar atau 🦖 Gergasi (rupa sahaja), atau **🏔️ Super Gergasi** (hadiah pemain level tinggi, terbuka selepas kalahkan Peringkat 10: robot hampir setinggi skrin, nyawa +15%, kuasa +5%, sedikit perlahan); aksesori (boleh pasang semua): Jet, Pod Roket, Pedang, Duri, Cakar, Ekor, Sarung Tinju |
 | 🎨 Warna | Warna badan, besi, hiasan dan cahaya mata. Tekan 🌈 untuk pilih apa-apa warna sendiri |
 | 🔄 Kenderaan | Kereta Sport, Jet, Kereta Kebal, Trak, Motosikal, Gerudi atau Helikopter (dengan senjatanya) |
 | ⚡ Kuasa | Kuasa ⚡ dan SUPER ⭐ mana-mana robot yang kamu sudah ada (beli robot lain untuk buka kuasanya; Raja Gerhana atau Super Takkan 1000 Pendekar buka semua). Jurus khas ikut kuasa yang dipilih. SUPER ⭐ boleh dicampur: pilih SUPER mana-mana robot yang kamu ada (Serangan 1000 Pendekar perlu Super Takkan 1000 Pendekar). |

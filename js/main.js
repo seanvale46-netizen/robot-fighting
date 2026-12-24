@@ -433,7 +433,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 43;
+  const APP_V = 44;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -462,6 +462,8 @@
   const SLOTS = [{ id: 'custom', label: 'Robot Syahmi', ikon: '🛠️' }, { id: 'custom2', label: 'Robot Pemain 2', ikon: '🔧' }];
   let draft = null, bdTab = 'head', bdSlot = 'custom';
   const previewDraft = (d, veh, fx) => Game.previewCustom(d, veh, fx, bdSlot);
+  // saiz istimewa (🏔️ Super Gergasi) terbuka selepas kalahkan peringkat tertentu
+  const szOpen = z => !z.lvl || Save.d.maxLevel > z.lvl;
   const clone = o => JSON.parse(JSON.stringify(o));
   const powerOpen = pw => Save.d.chars.includes(Game.powerOwner(pw).id) || Save.d.chars.includes('gerhana') || Save.d.chars.includes('superduper');
   const owns = id => Save.d.chars.includes(id);
@@ -516,7 +518,7 @@
       h = '<div class="bd-h">Jenis badan:</div><div class="bd-grid c3">' +
         Object.entries(B.bodies).map(([id, b]) => `<button class="bd-opt${draft.body === id ? ' on' : ''}" data-body="${id}"><span>${b.ikon}</span><small><b>${b.nama}</b><br>${b.desc}<br>❤️ ${bar(b.stat.hp)}<br>💪 ${bar(b.stat.dmg)}<br>🚀 ${bar(b.stat.spd)}</small></button>`).join('') + '</div>' +
         '<div class="bd-h">📏 Saiz robot:</div><div class="bd-grid c4">' +
-        Object.entries(B.sizes).map(([id, z]) => opt((draft.sz || 'biasa') === id, z.ikon, z.nama, `data-sz="${id}"`)).join('') + '</div>' +
+        Object.entries(B.sizes).map(([id, z]) => opt((draft.sz || 'biasa') === id, z.ikon, z.nama + (szOpen(z) ? '' : `<br>🔒 Kalahkan Peringkat ${z.lvl}`), `data-sz="${id}"`)).join('') + '</div>' +
         '<div class="bd-h">Aksesori (tekan untuk pasang / tanggal, boleh pasang semua!):</div><div class="bd-grid c4">' +
         B.gear.map(([id, ik, nm]) => opt(draft.gear && draft.gear[id], ik, nm + (draft.gear && draft.gear[id] ? ' ✔' : ''), `data-gear="${id}"`)).join('') + '</div>';
     } else if (bdTab === 'color') {
@@ -554,7 +556,12 @@
     const ds = t.dataset;
     if (ds.head) draft.head = ds.head;
     else if (ds.body) draft.body = ds.body;
-    else if (ds.sz) draft.sz = ds.sz;
+    else if (ds.sz) {
+      const z = B.sizes[ds.sz];
+      if (z && !szOpen(z)) { Sfx.play('wrong'); toast(`🔒 ${z.ikon} ${z.nama} terbuka selepas kamu kalahkan Peringkat ${z.lvl}!`); return; }
+      draft.sz = ds.sz;
+      if (z && z.lvl) toast(`${z.ikon} ${z.nama.toUpperCase()}! Robot kamu hampir setinggi skrin!`);
+    }
     else if (ds.sup != null) {
       if (ds.sup && !supOpen(ds.sup)) { Sfx.play('wrong'); const o = SUP_LIST.find(x => x.t === ds.sup); if (!o || !o.owner) return; toast(`🔒 Beli ${o.owner.ikon} ${o.owner.nama} dulu untuk guna SUPER ini`); return; }
       if (ds.sup) draft.sup = ds.sup; else delete draft.sup;
@@ -602,7 +609,7 @@
     for (const k of ['main', 'metal', 'accent', 'glow']) draft[k] = rpick(B.colors[k]);
     draft.gear = {}; for (const [g] of B.gear) if (Math.random() < 0.3) draft.gear[g] = true;
     draft.veh = rpick(Object.keys(Game.VEHICLES)); draft.power = rpick(open);
-    draft.sz = rpick(Object.keys(B.sizes));
+    draft.sz = rpick(Object.keys(B.sizes).filter(k => szOpen(B.sizes[k])));
     const sups = SUP_LIST.filter(o => supOpen(o.t));
     if (Math.random() < 0.5 && sups.length) draft.sup = rpick(sups).t; else delete draft.sup;
     draft.nama = randName(); showName();

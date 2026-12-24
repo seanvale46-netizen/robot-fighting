@@ -455,7 +455,9 @@ const Game = (() => {
     },
     gear: [['jet', '🚀', 'Jet'], ['pods', '🎯', 'Pod Roket'], ['sword', '🗡️', 'Pedang'], ['spikes', '🦔', 'Duri'], ['claws', '🦀', 'Cakar'], ['tail', '🦎', 'Ekor'], ['gauntlet', '🥊', 'Sarung Tinju']],
     // saiz hanya ubah rupa & besar badan (bukan kekuatan)
-    sizes: { kecil: { nama: 'Kecil', ikon: '🐭', k: 0.85 }, biasa: { nama: 'Biasa', ikon: '🙂', k: 1 }, besar: { nama: 'Besar', ikon: '🐘', k: 1.1 }, gergasi: { nama: 'Gergasi', ikon: '🦖', k: 1.18 } },
+    sizes: { kecil: { nama: 'Kecil', ikon: '🐭', k: 0.85 }, biasa: { nama: 'Biasa', ikon: '🙂', k: 1 }, besar: { nama: 'Besar', ikon: '🐘', k: 1.1 }, gergasi: { nama: 'Gergasi', ikon: '🦖', k: 1.18 },
+      // 🏔️ hadiah pemain level tinggi: terbuka selepas kalahkan Peringkat 10 (saiz dihadkan supaya kepala masih dalam skrin)
+      supergergasi: { nama: 'Super Gergasi', ikon: '🏔️', k: 1.38, lvl: 10, st: { hp: 1.15, dmg: 1.05, spd: 0.92 } } },
     maxNama: 50,
     colors: {
       main: ['#2f7de1', '#e63946', '#3fa34d', '#8e2bd6', '#ff7a1a', '#f5c400', '#ff4fa3', '#14b8a6', '#6d7f8f', '#2a2a3e', '#f2f4f8', '#7a4b2a'],
@@ -483,7 +485,8 @@ const Game = (() => {
     return {
       id, custom: true, nama: String(c.nama || 'ROBOT SAYA').toUpperCase().slice(0, BUILD.maxNama), ikon: '🛠️', harga: 0,
       jenis: `Robot ciptaan kamu sendiri! Badan ${b.ikon} ${b.nama.toLowerCase()}, saiz ${sz.ikon} ${sz.nama.toLowerCase()}`,
-      power: pw, sup: SUPERS[c.sup] ? c.sup : undefined, size: b.size * sz.k, veh: VEHICLES[c.veh] ? c.veh : 'car', d, stat: b.stat, fp: src.fp, fk: src.fk, sig: src.sig
+      power: pw, sup: SUPERS[c.sup] ? c.sup : undefined, size: Math.min(1.46, b.size * sz.k), veh: VEHICLES[c.veh] ? c.veh : 'car', d,
+      stat: sz.st ? { hp: b.stat.hp * sz.st.hp, dmg: b.stat.dmg * sz.st.dmg, spd: b.stat.spd * sz.st.spd } : b.stat, fp: src.fp, fk: src.fk, sig: src.sig
     };
   }
   // 'ANY' = boleh guna jurus mana-mana robot (dipilih secara rawak setiap kali)
@@ -5213,7 +5216,13 @@ const Game = (() => {
     ctx.fillStyle = '#3a4560'; ctx.beginPath(); ctx.ellipse(250, GROUND + 6, 160, 26, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = P ? P.d.glow : '#5ff6ff'; ctx.lineWidth = 3; ctx.globalAlpha = 0.6 + Math.sin(time * 3) * 0.3;
     ctx.beginPath(); ctx.ellipse(250, GROUND + 6, 150, 22, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
-    if (P) { drawShadow(P); if (P.vehicle) Robot.drawVehicle(ctx, P); else Robot.draw(ctx, P); }
+    if (P) {
+      // robot 🏔️ super gergasi dikecilkan sedikit dalam garaj supaya kepala tidak terpotong
+      const gk = P.vehicle ? 1 : Math.min(1, 1.26 / P.size);
+      ctx.save(); if (gk < 1) { ctx.translate(P.x, GROUND); ctx.scale(gk, gk); ctx.translate(-P.x, -GROUND); }
+      drawShadow(P); if (P.vehicle) Robot.drawVehicle(ctx, P); else Robot.draw(ctx, P);
+      ctx.restore();
+    }
     drawParts();
   }
 
