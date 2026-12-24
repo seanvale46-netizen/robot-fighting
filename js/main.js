@@ -433,7 +433,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 40;
+  const APP_V = 41;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -450,6 +450,8 @@
   checkVersion(true);
   // 🌈 HADIAH: robot TOPI PELANGI (lukisan Syahmi) percuma untuk semua pemain
   if (!Save.d.chars.includes('topipelangi')) { Save.d.chars.push('topipelangi'); Save.save(); setTimeout(() => toast('🌈 HADIAH! Robot lukisan Syahmi, TOPI ZEK YEAH, kini milik kamu. Pilih di ▶ MAIN!'), 2600); }
+  // 🐘 HADIAH: GAJAH PERKASA (Haiwan Perkasa) percuma untuk semua pemain
+  if (!Save.d.chars.includes('gajah')) { Save.d.chars.push('gajah'); Save.save(); setTimeout(() => toast('🐘 HADIAH! GAJAH PERKASA kini milik kamu! Haiwan Perkasa lain: 🐯 Harimau, 🐻 Beruang Madu & 🦘 Kanggaru. Pilih di ▶ MAIN!'), 3700); }
   // 🔥 HADIAH: robot BARA (kawal api) percuma untuk semua pemain
   if (!Save.d.chars.includes('bara')) { Save.d.chars.push('bara'); Save.save(); setTimeout(() => toast('🔥 HADIAH! Robot BARA (Kawal Api) kini milik kamu. Pilih di MAIN!'), 1500); }
   setInterval(() => { if (Game.scene !== 'fight') checkVersion(false); }, 180000);

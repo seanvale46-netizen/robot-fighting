@@ -159,7 +159,14 @@ const Robot = (() => {
         ctx.fill(); ctx.stroke();
       }
     }
-    if (glove) {
+    if (d.boxing) {
+      // 🥊 sarung tinju kanggaru
+      rr(ctx, -20, -15, 12, 30, 5); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = P.out; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(8, 0, 19, 20, 0, 0, Math.PI * 2);
+      ctx.fillStyle = shade(ctx, 'box', d.boxing === true ? '#e63946' : d.boxing, 0, -20, 0, 20, 0.3, 0.3); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(2, -14, 9, 6, -0.4, 0, Math.PI * 2); ctx.fillStyle = d.boxing === true ? '#e63946' : d.boxing; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(10, -6, 6, 4, -0.5, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fill();
+    } else if (glove) {
       // Sarung Tangan Kosmik: krom dengan cincin 6 teras
       const base = ctx.globalAlpha, lit = f && f.coreLit != null ? f.coreLit : 6, gl = (f && f.coreGlow) || 0;
       rr(ctx, -21, -22, 46, 44, 12);
@@ -236,6 +243,19 @@ const Robot = (() => {
     ctx.beginPath();
     ctx.moveTo(-26, -60); ctx.lineTo(0, -50); ctx.lineTo(30, -60); ctx.lineTo(30, -66); ctx.lineTo(0, -56); ctx.lineTo(-26, -66); ctx.closePath();
     ctx.fillStyle = P.accent; ctx.fill(); ctx.lineWidth = 2.5 / bulk; ctx.stroke();
+    // 🐯 belang harimau
+    if (d.stripes) {
+      ctx.fillStyle = '#1b1b22';
+      for (const [y, s2] of [[-102, 1], [-86, 1.15], [-70, 1]]) {
+        ctx.beginPath(); ctx.moveTo(-46, y - 7); ctx.lineTo(-18 * s2, y); ctx.lineTo(-46, y + 7); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(50, y - 7); ctx.lineTo(28 * s2, y + 2); ctx.lineTo(50, y + 8); ctx.closePath(); ctx.fill();
+      }
+    }
+    // 🐻 tanda bulan sabit kuning di dada beruang madu
+    if (d.bearchest) {
+      ctx.beginPath(); ctx.moveTo(-26, -100); ctx.quadraticCurveTo(4, -76, 36, -100); ctx.quadraticCurveTo(4, -86, -26, -100); ctx.closePath();
+      ctx.fillStyle = '#ffc84a'; ctx.fill(); ctx.lineWidth = 2.5 / bulk; ctx.strokeStyle = P.out; ctx.stroke();
+    }
     // leher
     rr(ctx, -18, -122, 36, 16, 6);
     ctx.fillStyle = P.metal; ctx.fill(); ctx.lineWidth = 3.5 / bulk; ctx.stroke();
@@ -450,6 +470,73 @@ const Robot = (() => {
       rr(ctx, -22, -42, 46, 44, 14);
       ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
       glowOn(); ctx.beginPath(); ctx.moveTo(2, -30); ctx.lineTo(26, -26); ctx.lineTo(24, -18); ctx.lineTo(4, -20); ctx.closePath(); ctx.fillStyle = P.glow; ctx.fill(); glowOff();
+    } else if (type === 'gajah') {
+      // 🐘 gajah: telinga lebar, belalai panjang, gading & hiasan emas di dahi
+      const flap = Math.sin(f.t * 3) * 0.08;
+      ctx.save(); ctx.translate(-10, -30); ctx.rotate(flap);
+      ctx.beginPath(); ctx.moveTo(4, -22); ctx.bezierCurveTo(-30, -40, -62, -18, -54, 14); ctx.bezierCurveTo(-48, 40, -14, 40, 2, 18); ctx.closePath();
+      ctx.fillStyle = P.mainD; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-2, -14); ctx.bezierCurveTo(-26, -28, -50, -12, -44, 10); ctx.bezierCurveTo(-38, 28, -16, 28, -4, 12); ctx.closePath();
+      ctx.fillStyle = '#f3a6b8'; ctx.fill();
+      ctx.restore();
+      rr(ctx, -22, -50, 52, 52, 22);
+      ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      rr(ctx, -14, -44, 26, 8, 4); ctx.fillStyle = P.mainL; ctx.fill();
+      // belalai (berayun sedikit)
+      const sw = Math.sin(f.t * 2.2) * 6;
+      ctx.beginPath(); ctx.moveTo(22, -26); ctx.bezierCurveTo(48, -26, 60, -10, 62 + sw * 0.5, 8); ctx.quadraticCurveTo(64 + sw, 24, 78 + sw, 18); ctx.quadraticCurveTo(86 + sw, 12, 84 + sw, 2);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 22; ctx.strokeStyle = P.out; ctx.stroke();
+      ctx.lineWidth = 15; ctx.strokeStyle = P.main; ctx.stroke();
+      ctx.strokeStyle = P.mainD; ctx.lineWidth = 2.5;
+      for (const [x, y, a] of [[40, -22, 1.92], [52, -13, 2.36], [59, -1, 2.8], [62, 11, 3.05]]) { const c = Math.cos(a) * 6.5, sn = Math.sin(a) * 6.5; ctx.beginPath(); ctx.moveTo(x - c, y - sn); ctx.lineTo(x + c, y + sn); ctx.stroke(); }
+      circle(ctx, 84 + sw, 1, 4, P.mainD);
+      // gading
+      ctx.beginPath(); ctx.moveTo(18, -8); ctx.quadraticCurveTo(30, 6, 48, 2); ctx.quadraticCurveTo(32, -4, 24, -12); ctx.closePath();
+      ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = P.out; ctx.stroke();
+      // mata & hiasan emas
+      circle(ctx, 12, -30, 6.5, '#ffffff', P.out); glowOn(); circle(ctx, 13.5, -30, 3.4, P.glow); glowOff();
+      rr(ctx, -12, -58, 36, 11, 5); ctx.fillStyle = P.accent; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = P.out; ctx.stroke();
+      glowOn(); circle(ctx, 6, -53, 4.5, '#ff3d7f', P.out); glowOff();
+    } else if (type === 'harimau') {
+      // 🐯 harimau: telinga bulat, belang hitam, muncung putih & misai
+      for (const x of [-12, 12]) { circle(ctx, x, -46, 10, P.main, P.out); circle(ctx, x, -45, 5, '#fff3e0'); }
+      rr(ctx, -22, -48, 50, 50, 18);
+      ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      ctx.fillStyle = '#1b1b22';
+      for (const [x, w] of [[-4, 5], [6, 4], [-14, 4]]) { ctx.beginPath(); ctx.moveTo(x - w, -48); ctx.lineTo(x, -34); ctx.lineTo(x + w, -48); ctx.closePath(); ctx.fill(); }
+      for (const y of [-30, -18]) { ctx.beginPath(); ctx.moveTo(-22, y - 4); ctx.lineTo(-8, y); ctx.lineTo(-22, y + 4); ctx.closePath(); ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(20, -12, 15, 11, 0, 0, Math.PI * 2); ctx.fillStyle = '#fff8ee'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = P.out; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(26, -22); ctx.lineTo(36, -22); ctx.lineTo(31, -15); ctx.closePath(); ctx.fillStyle = '#ff7a9a'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(31, -15); ctx.lineTo(31, -9); ctx.moveTo(24, -6); ctx.quadraticCurveTo(31, -2, 37, -7); ctx.stroke();
+      ctx.lineWidth = 2; for (const dy of [-4, 2]) { ctx.beginPath(); ctx.moveTo(36, -12 + dy); ctx.lineTo(52, -15 + dy * 1.8); ctx.stroke(); }
+      glowOn(); ctx.beginPath(); ctx.moveTo(6, -34); ctx.lineTo(22, -32); ctx.lineTo(10, -26); ctx.closePath(); ctx.fillStyle = P.glow; ctx.fill(); glowOff();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = P.out; ctx.stroke();
+    } else if (type === 'beruang') {
+      // 🐻 beruang madu: telinga bulat kecil & muncung perang muda
+      for (const x of [-14, 8]) { circle(ctx, x, -44, 10, P.main, P.out); circle(ctx, x, -43, 5, P.accent); }
+      rr(ctx, -22, -46, 50, 48, 22);
+      ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      rr(ctx, -14, -40, 24, 7, 3.5); ctx.fillStyle = P.mainL; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(20, -14, 16, 12, 0, 0, Math.PI * 2); ctx.fillStyle = '#e9b97a'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = P.out; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(31, -20, 6.5, 5, 0, 0, Math.PI * 2); ctx.fillStyle = '#1b1b22'; ctx.fill();
+      circle(ctx, 29, -22, 1.8, 'rgba(255,255,255,.8)');
+      ctx.beginPath(); ctx.moveTo(31, -15); ctx.lineTo(31, -10); ctx.moveTo(22, -8); ctx.quadraticCurveTo(30, -2, 37, -8); ctx.lineWidth = 2.5; ctx.strokeStyle = P.out; ctx.stroke();
+      circle(ctx, 10, -30, 5.5, '#ffffff', P.out); glowOn(); circle(ctx, 11.5, -30, 2.8, P.glow); glowOff();
+    } else if (type === 'kanggaru') {
+      // 🦘 kanggaru: telinga panjang tegak & muncung
+      const tw = Math.sin(f.t * 4) * 0.06;
+      for (const [x, a] of [[-10, -0.25], [4, 0.05]]) {
+        ctx.save(); ctx.translate(x, -38); ctx.rotate(a + tw);
+        ctx.beginPath(); ctx.ellipse(0, -22, 9, 24, 0, 0, Math.PI * 2); ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = P.out; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, -22, 4.5, 16, 0, 0, Math.PI * 2); ctx.fillStyle = '#f3c9a4'; ctx.fill();
+        ctx.restore();
+      }
+      ctx.beginPath(); ctx.moveTo(-20, -4); ctx.quadraticCurveTo(-26, -40, 0, -44); ctx.quadraticCurveTo(22, -46, 34, -30); ctx.quadraticCurveTo(48, -22, 46, -12);
+      ctx.quadraticCurveTo(44, -2, 30, -2); ctx.lineTo(4, 2); ctx.closePath();
+      ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(10, -6); ctx.quadraticCurveTo(28, -14, 44, -12); ctx.quadraticCurveTo(42, -2, 30, -2); ctx.lineTo(10, 0); ctx.closePath(); ctx.fillStyle = '#f3c9a4'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(44, -18, 5, 4, 0, 0, Math.PI * 2); ctx.fillStyle = '#1b1b22'; ctx.fill();
+      circle(ctx, 14, -30, 5.5, '#ffffff', P.out); glowOn(); circle(ctx, 15.5, -30, 2.8, P.glow); glowOff();
     } else if (type === 'raksasa') {
       if (d.horns) {
         ctx.fillStyle = '#f4ecd8'; ctx.strokeStyle = P.out; ctx.lineWidth = 3.5;
@@ -491,18 +578,20 @@ const Robot = (() => {
     }
     ctx.restore();
   }
-  function drawTail(ctx, J, P, t) {
+  function drawTail(ctx, J, P, t, kind) {
     const sway = Math.sin(t * 2.4) * 14;
-    const p0 = { x: J.hip.x - 24, y: J.hip.y + 4 };
-    const p1 = { x: J.hip.x - 100, y: J.hip.y + 20 + sway * 0.5 };
-    const p2 = { x: J.hip.x - 160, y: J.hip.y + 70 + sway };
+    let p0 = { x: J.hip.x - 24, y: J.hip.y + 4 }, p1 = { x: J.hip.x - 100, y: J.hip.y + 20 + sway * 0.5 }, p2 = { x: J.hip.x - 160, y: J.hip.y + 70 + sway };
+    let R = 19, r0 = 5;
+    if (kind === 'belang') { p1 = { x: J.hip.x - 96, y: J.hip.y + 10 + sway * 0.4 }; p2 = { x: J.hip.x - 128 + sway * 0.6, y: J.hip.y - 96 }; R = 7; r0 = 6; }
+    else if (kind === 'kanggaru') { p1 = { x: J.hip.x - 80, y: J.hip.y + 60 }; p2 = { x: J.hip.x - 170, y: -10 + sway * 0.2 }; R = 22; r0 = 6; }
     const pts = [];
     for (let i = 0; i <= 14; i++) {
       const u = i / 14, a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u;
-      pts.push({ x: a * p0.x + b * p1.x + c * p2.x, y: a * p0.y + b * p1.y + c * p2.y, r: 19 * (1 - u) + 5 });
+      pts.push({ x: a * p0.x + b * p1.x + c * p2.x, y: a * p0.y + b * p1.y + c * p2.y, r: R * (1 - u) + r0 });
     }
     for (const q of pts) circle(ctx, q.x, q.y, q.r + 3, P.out);
-    for (const q of pts) circle(ctx, q.x, q.y, q.r, P.main);
+    pts.forEach((q, i) => circle(ctx, q.x, q.y, q.r, kind === 'belang' && i % 3 === 1 ? '#1b1b22' : kind === 'belang' && i === pts.length - 1 ? '#1b1b22' : P.main));
+    if (kind) return;
     for (let i = 2; i < pts.length - 1; i += 3) circle(ctx, pts[i].x, pts[i].y - pts[i].r * 0.4, pts[i].r * 0.35, P.accent);
   }
 
@@ -563,7 +652,7 @@ const Robot = (() => {
     if (f.rot) { ctx.translate(0, -150); ctx.rotate(-f.rot); ctx.translate(0, 150); }
     if (f.koA) { ctx.translate(-20, 0); ctx.rotate(-f.koA); ctx.translate(20, 0); }
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    if (d.tail) drawTail(ctx, J, pb, f.t);
+    if (d.tail) drawTail(ctx, J, pb, f.t, typeof d.tail === 'string' ? d.tail : null);
     if (d.tentacles || d.head === 'jelly') drawTentacles(ctx, J, pb, f.t);
     drawArm(ctx, J.shB, J.aB, pb, d, false, f);
     drawPad(ctx, J.shB, J.aB, J.L, pb, d, false);
