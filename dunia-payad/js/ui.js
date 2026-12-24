@@ -116,7 +116,13 @@ const UI = {
     }, true);
 
     for (const b of $('set-lang').children) b.onclick = () => { Sound.play('click'); this.setLang(b.dataset.lang); };
-    for (const b of $('set-skin').children) b.onclick = () => { Sound.play('click'); Game.settings.skin = b.dataset.skin; saveSettings(Game.settings); this.syncSettings(); };
+    for (const b of $('set-skin').children) b.onclick = () => {
+      Sound.play('click'); Game.settings.skin = b.dataset.skin;
+      if (b.dataset.skin === 'custom' && !Game.settings.robot) Game.settings.robot = RobotBuild.clean(null);
+      saveSettings(Game.settings); this.syncSettings();
+    };
+    $('btn-robot-pause').onclick = () => Game.openRobot();
+    RobotBuild.init();
     $('btn-lang-main').onclick = () => { Sound.unlock(); Sound.play('click'); this.setLang(LANG === 'en' ? 'ms' : 'en'); };
 
     this.buildHotbar();
@@ -152,7 +158,7 @@ const UI = {
   },
 
   show(id) {
-    for (const s of ['menu', 'newworld', 'confirm', 'loading', 'pause', 'inventory', 'buildings', 'settings', 'help', 'faint']) {
+    for (const s of ['menu', 'newworld', 'confirm', 'loading', 'pause', 'inventory', 'buildings', 'robotbuild', 'settings', 'help', 'faint']) {
       $(s).classList.toggle('hidden', s !== id);
     }
     this.current = id;
@@ -172,7 +178,7 @@ const UI = {
     const s = Game.settings;
     for (const b of $('set-dist').children) b.classList.toggle('on', +b.dataset.r === Game.R);
     $('set-sens').value = s.sens;
-    for (const b of $('set-skin').children) b.classList.toggle('on', b.dataset.skin === (s.skin === 'kid' ? 'kid' : 'robot'));
+    for (const b of $('set-skin').children) b.classList.toggle('on', b.dataset.skin === (s.skin === 'kid' ? 'kid' : s.skin === 'custom' && s.robot ? 'custom' : 'robot'));
     const tog = (el, on) => { el.textContent = on ? t('on') : t('off'); el.className = 'toggle ' + (on ? 'on' : 'off'); };
     tog($('set-sound'), s.sound);
     tog($('set-autojump'), Game.autoJump());

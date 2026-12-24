@@ -91,7 +91,7 @@ const Game = {
   },
 
   autoJump() { return this.settings.autoJump === null ? this.touchMode : this.settings.autoJump; },
-  overlay() { return this.state === 'inventory' || this.state === 'buildings'; },
+  overlay() { return this.state === 'inventory' || this.state === 'buildings' || this.state === 'robotbuild'; },
   nightOn() { return this.settings.night !== false; },
   monstersOn() { return this.settings.monsters !== false; },
   inWorld() { return this.state === 'playing' || this.overlay(); },
@@ -104,6 +104,7 @@ const Game = {
     Sound.enabled = s.sound;
     saveSettings(s);
     $('touch').classList.toggle('hidden', !this.touchMode || this.overlay());
+    $('app').classList.toggle('touchmode', !!this.touchMode);
     $('crosshair').classList.toggle('hidden', this.overlay());
     $('bb-hint').classList.toggle('hidden', this.touchMode);
     $('hearts').classList.toggle('hidden', !this.monstersOn() || this.state === 'menu');
@@ -223,7 +224,7 @@ const Game = {
     if (Hafazan.enabled() && Hafazan.st.due) { this.startHafazan(); return; }
     if (this.touchMode) UI.toast(t('startTouch'), 4000);
     else UI.toast((Input.locked ? '' : t('clickToStart')) + t('pressB'), 3500);
-    if (this.settings.skin !== 'kid') setTimeout(() => { if (this.state === 'playing') UI.toast(t('robotHello'), 4500); }, this.touchMode ? 4100 : 3600);
+    if (this.settings.skin !== 'kid') setTimeout(() => { if (this.state === 'playing') UI.toast(this.skinNow() === 'custom' ? t('rbHello', { n: RobotBuild.nameOf(this.robotNow) }) : t('robotHello'), 4500); }, this.touchMode ? 4100 : 3600);
   },
 
   save() {
@@ -310,6 +311,22 @@ const Game = {
   },
 
   openInventory() { this.openOverlay('inventory'); },
+  // 🛠️ Bina Robot (butang atas kiri, kekunci T, atau menu Rehat)
+  openRobot() {
+    if (this.state === 'paused') { this.state = 'playing'; UI.show(null); }
+    if (this.state !== 'playing') return;
+    this.openOverlay('robotbuild');
+    RobotBuild.open();
+  },
+  skinNow() {
+    const s = this.settings;
+    if (s.skin === 'kid') return 'kid';
+    if (s.skin === 'custom' && s.robot) {
+      if (this._robSrc !== s.robot) { this._robSrc = s.robot; this.robotNow = RobotBuild.clean(s.robot); }
+      return 'custom';
+    }
+    return 'robot';
+  },
   openBuildings() { this.cancelBuild(); this.openOverlay('buildings'); },
 
   selectSlot(i) {
@@ -764,7 +781,7 @@ const Game = {
       p, armor: this.equip.armor, shield: this.equip.shield,
       item: (this.tridentOut && this.hotbar[this.sel] === B.TRIDENT) ? 0 : this.hotbar[this.sel],
       swing: this.swingT, walk: this.walkPhase, hurt: this.invuln > 0.3,
-      skin: this.settings.skin === 'kid' ? 'kid' : 'robot',
+      skin: this.skinNow(), rob: this.robotNow,
     } : null;
     const playing = this.state === 'playing';
     const env = Object.assign({ R: this.R, underwater, time: this.time }, WinterStorm.tint(this.envNow));
@@ -934,6 +951,10 @@ const Game = {
         if (e.code === 'KeyB' || e.code === 'Escape') { e.preventDefault(); this.closeOverlay(); }
         return;
       }
+      if (st === 'robotbuild') {
+        if (e.code === 'Escape') { e.preventDefault(); this.closeOverlay(); }
+        return;
+      }
       if (st === 'paused' && e.code === 'Escape' && performance.now() - this.pausedAt > 500) { this.resume(); return; }
       if (st !== 'playing') return;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
@@ -949,6 +970,7 @@ const Game = {
       else if (e.code === 'KeyR') this.spinBuilding();
       else if (e.code === 'KeyQ') this.cancelBuild(true);
       else if (e.code === 'KeyV') this.cycleCamera();
+      else if (e.code === 'KeyT') this.openRobot();
       else if (e.code === 'KeyG') this.finishSite();
       else if (e.code === 'Enter') this.confirmBuild();
       else if (e.code === 'Escape') this.pause();

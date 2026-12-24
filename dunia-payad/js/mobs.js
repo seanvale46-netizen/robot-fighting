@@ -698,7 +698,10 @@ Mobs.drawPlayer = function (buf, rel) {
   const rArm = -walk * 0.8 + sw - (P.item ? 0.35 : 0);
   const lArm = walk * 0.8 - (P.shield ? 0.6 : 0);
   const hp = -p.pitch * 0.7;
-  if (P.skin === 'robot') {
+  if (P.skin === 'custom' && P.rob && typeof RobotBuild !== 'undefined') {
+    // 🛠️ robot buatan pemain sendiri
+    RobotBuild.draw3D(buf, P.rob, at, base, yaw, { walk, rArm, lArm, hp }, fl, s);
+  } else if (P.skin === 'robot') {
     // Robot TOPI ZEK YEAH: badan kuning-hitam, kaki biru-putih, topi pelangi
     const Y = TILE.rb_yellow, K = TILE.rb_black, L = TILE.rb_leg, Wt = TILE.rb_white;
     for (const [lx, a] of [[-h, walk], [h, -walk]]) {

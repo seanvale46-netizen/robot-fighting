@@ -222,7 +222,7 @@ kbd { display: inline-block; background: #f0f0f0; border: 1px solid #bbb; border
 #hearts.low { animation: beat 0.6s infinite; }
 @keyframes beat { 50% { transform: translateX(-50%) scale(1.12); } }
 #nightbadge {
-  position: absolute; left: calc(10px + env(safe-area-inset-left)); top: calc(10px + env(safe-area-inset-top));
+  position: absolute; left: calc(10px + env(safe-area-inset-left)); top: calc(66px + env(safe-area-inset-top));
   background: rgba(10, 20, 60, 0.55); padding: 4px 12px; border-radius: 12px; font-weight: bold;
 }
 #held { position: absolute; right: 9%; bottom: 14%; width: 22%; max-width: 190px; transform: rotate(-12deg); transform-origin: 80% 100%; }
@@ -337,3 +337,49 @@ kbd { display: inline-block; background: #f0f0f0; border: 1px solid #bbb; border
 #app.short .bb-btns .btn { padding: 7px 12px; font-size: 15px; }
 #app.short .tbtn { width: 50px; height: 50px; font-size: 21px; }
 #app.short .tbtn.big-t { width: 64px; height: 64px; }
+
+/* ---------- 🛠️ Bina Robot ---------- */
+#btn-robot {
+  position: absolute; z-index: 12; left: calc(10px + env(safe-area-inset-left)); top: calc(10px + env(safe-area-inset-top));
+  pointer-events: auto; touch-action: none; display: flex; align-items: center; gap: 8px;
+  border: 3px solid rgba(255,255,255,0.75); border-radius: 16px; padding: 8px 14px;
+  background: linear-gradient(#ffb13b, #f0782b); color: #fff; font: inherit; font-weight: bold; font-size: 18px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.35); box-shadow: 0 4px 0 rgba(0,0,0,0.25); cursor: pointer;
+}
+#btn-robot:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+#btn-robot kbd { font: inherit; font-size: 12px; background: rgba(0,0,0,0.25); border-radius: 6px; padding: 1px 6px; }
+#app.touchmode #btn-robot kbd { display: none; }
+#app.short #btn-robot { font-size: 15px; padding: 6px 10px; border-radius: 13px; }
+#app.short #nightbadge { top: calc(54px + env(safe-area-inset-top)); }
+.screen#robotbuild { z-index: 31; }
+.rb-panel { touch-action: pan-y; max-width: min(860px, calc(var(--vw) * 96)); padding: 14px 18px; }
+.rb-panel * { touch-action: pan-y; }
+.rb-panel h2 { margin: 0 0 8px; color: #c25a12; }
+.rb-wrap { display: flex; gap: 16px; align-items: flex-start; justify-content: center; flex-wrap: wrap; }
+.rb-left { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 220px; }
+#rb-save { width: 100%; }
+.rb-btns { display: flex; gap: 8px; }
+.rb-btns .btn { flex: 1; padding: 8px 6px; }
+#rb-canvas { width: 220px; height: 250px; border-radius: 16px; border: 3px solid #cfe2ff; background: #eef6ff; image-rendering: pixelated; }
+.rb-namelabel { display: flex; flex-direction: column; gap: 3px; font-weight: bold; font-size: 14px; text-align: center; }
+#rb-name { font: inherit; font-size: 17px; font-weight: bold; text-align: center; width: 100%; padding: 6px 8px; border-radius: 12px; border: 3px solid #cfe2ff; text-transform: uppercase; user-select: text; -webkit-user-select: text; }
+.rb-right { display: flex; flex-direction: column; gap: 8px; min-width: min(420px, calc(var(--vw) * 86)); max-width: 580px; text-align: left; }
+.rb-row { display: flex; align-items: center; gap: 8px; }
+.rb-label { font-weight: bold; font-size: 15px; color: #3a5ba0; min-width: 92px; flex: none; }
+.rb-swatches { display: flex; gap: 5px; flex-wrap: wrap; }
+.rb-sw { width: 31px; height: 31px; border-radius: 50%; border: 3px solid rgba(0,0,0,0.18); padding: 0; cursor: pointer; box-shadow: inset 0 -4px 0 rgba(0,0,0,0.15); }
+.rb-sw.on { border: 4px solid #2a2a35; transform: scale(1.15); box-shadow: 0 0 0 3px #ffd23f; }
+.rb-seg button { font-size: 14px; padding: 6px 9px; }
+#app.short .rb-panel { padding: 10px 12px; }
+#app.short .rb-panel h2 { font-size: 20px; margin-bottom: 4px; }
+#app.short .rb-left { width: 160px; gap: 5px; }
+#app.short #rb-canvas { width: 141px; height: 160px; align-self: center; }
+#app.short #rb-name { font-size: 14px; padding: 4px 6px; }
+#app.short #rb-save { padding: 8px 10px; font-size: 16px; }
+#app.short .rb-btns .btn { padding: 6px 4px; font-size: 14px; }
+#app.short .rb-label { min-width: 74px; font-size: 13px; }
+#app.short .rb-wrap { gap: 10px; }
+#app.short .rb-sw { width: 25px; height: 25px; }
+#app.short .rb-swatches { gap: 4px; }
+#app.short .rb-seg button { font-size: 12px; padding: 4px 7px; }
+#app.short .rb-right { gap: 4px; }

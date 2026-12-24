@@ -1,11 +1,11 @@
 // Service worker: simpan fail permainan supaya boleh main tanpa internet.
 // Cuba rangkaian dahulu (supaya versi baharu dimuat turun), guna simpanan jika luar talian.
-const CACHE = 'dunia-payad-v7';
+const CACHE = 'dunia-payad-v8';
 const FILES = [
   './', './index.html', './css/style.css', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
   './js/config.js', './js/noise.js', './js/blocks.js', './js/world.js', './js/mesher.js',
-  './js/renderer.js', './js/player.js', './js/audio.js', './js/buildings.js', './js/daynight.js', './js/mobs.js', './js/quran-data.js', './js/hafazan.js', './fonts/noto-naskh-arabic.woff2', './js/i18n.js', './js/storage.js', './js/ui.js', './js/main.js',
+  './js/renderer.js', './js/player.js', './js/audio.js', './js/buildings.js', './js/daynight.js', './js/mobs.js', './js/quran-data.js', './js/hafazan.js', './fonts/noto-naskh-arabic.woff2', './js/i18n.js', './js/storage.js', './js/ui.js', './js/robotbuild.js', './js/main.js',
 ];
 
 self.addEventListener('install', e => {

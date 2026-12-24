@@ -770,6 +770,80 @@ tile('rb_red', p => p.noise(RBR, 0.04));
 const RB_RAINBOW = [[255, 61, 61], [255, 150, 40], [255, 222, 50], [70, 200, 90], [60, 140, 240], [150, 80, 220]];
 RB_RAINBOW.forEach((c, i) => tile('rb_rain' + i, p => { p.noise(c, 0.04); for (let x = 0; x < 16; x++) p.set(x, 15, scaleC(c, 0.82)); }));
 
+// ---------- 🛠️ Bina Robot: warna, muka & corak dada untuk robot buatan sendiri ----------
+const RBC_COLORS = [[255, 210, 31], [255, 61, 61], [255, 140, 30], [70, 200, 90], [47, 125, 225], [60, 200, 230],
+  [150, 80, 220], [255, 120, 190], [244, 246, 250], [150, 156, 170], [31, 31, 39], [140, 90, 50]];
+RBC_COLORS.forEach((c, i) => tile('rbc' + i, p => {
+  p.noise(c, 0.035);
+  for (let x = 0; x < 16; x++) { p.set(x, 15, scaleC(c, 0.8)); p.set(x, 0, scaleC(c, 1.08)); }
+  for (const [x, y] of [[2, 2], [13, 2], [2, 13], [13, 13]]) p.set(x, y, scaleC(c, 0.62));
+}));
+const RBF_EDGE = [40, 44, 60];
+function rbScreen(p, bg) {
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p.set(x, y, (x === 0 || y === 0 || x === 15 || y === 15) ? RBF_EDGE : p.jit(bg, 0.02));
+}
+tile('rbf_senyum', p => {
+  rbScreen(p, [255, 244, 204]);
+  for (const ox of [4, 10]) for (let y = 5; y < 9; y++) for (let x = ox; x < ox + 2; x++) p.set(x, y, [24, 24, 32]);
+  p.set(4, 5, [255, 255, 255]); p.set(10, 5, [255, 255, 255]);
+  for (const [x, y] of [[4, 11], [5, 12], [6, 12], [7, 12], [8, 12], [9, 12], [10, 12], [11, 11]]) p.set(x, y, [60, 30, 30]);
+  for (const [x, y] of [[2, 10], [13, 10]]) { p.set(x, y, [255, 150, 160]); p.set(x, y + 1, [255, 150, 160]); }
+});
+tile('rbf_gembira', p => {
+  rbScreen(p, [255, 244, 204]);
+  for (const ox of [3, 9]) for (const [x, y] of [[0, 7], [1, 6], [2, 5], [3, 6], [4, 7]]) p.set(ox + x - 0, y, [24, 24, 32]);
+  for (let y = 10; y < 14; y++) for (let x = 5 + (y - 10 > 1 ? 1 : 0); x < 11 - (y - 10 > 1 ? 1 : 0); x++) p.set(x, y, y === 13 ? [255, 110, 120] : [60, 30, 30]);
+  for (const [x, y] of [[2, 10], [13, 10]]) { p.set(x, y, [255, 150, 160]); p.set(x, y + 1, [255, 150, 160]); }
+});
+tile('rbf_garang', p => {
+  rbScreen(p, [30, 34, 52]);
+  for (const [ox, d] of [[3, 1], [9, -1]]) for (let i = 0; i < 4; i++) { const x = ox + i, y = 6 + (d > 0 ? i >> 1 : (3 - i) >> 1); p.set(x, y, [255, 70, 70]); p.set(x, y + 1, [255, 140, 120]); }
+  for (let x = 5; x < 11; x++) p.set(x, 12, [200, 210, 230]);
+});
+tile('rbf_visor', p => {
+  rbScreen(p, [30, 34, 52]);
+  for (let y = 5; y < 9; y++) for (let x = 2; x < 14; x++) p.set(x, y, y === 5 ? [190, 250, 255] : [60, 210, 240]);
+  for (let x = 5; x < 11; x += 2) { p.set(x, 11, [150, 160, 180]); p.set(x, 12, [150, 160, 180]); }
+});
+tile('rbf_satumata', p => {
+  rbScreen(p, [30, 34, 52]);
+  for (let y = 3; y < 11; y++) for (let x = 4; x < 12; x++) {
+    const d = Math.hypot(x - 7.5, y - 6.5);
+    if (d < 4) p.set(x, y, d < 1.6 ? [20, 40, 20] : d < 2.9 ? [110, 255, 90] : [230, 255, 230]);
+  }
+  p.set(6, 5, [255, 255, 255]);
+  for (let x = 6; x < 10; x++) p.set(x, 13, [150, 160, 180]);
+});
+function rbPlate(p) { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) p.set(x, y, (x === 0 || y === 0 || x === 15 || y === 15) ? [70, 74, 92] : p.jit([36, 38, 50], 0.04)); }
+tile('rbch_teras', p => {
+  rbPlate(p);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const d = Math.hypot(x - 7.5, y - 7.5); if (d < 4.6) p.set(x, y, d < 2 ? [255, 236, 200] : d < 3.5 ? [255, 61, 61] : [120, 30, 40]); }
+});
+tile('rbch_bintang', p => {
+  rbPlate(p);
+  const V = [];
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 2.6 : 6.2; V.push([7.5 + Math.cos(a) * r, 8.3 + Math.sin(a) * r]); }
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    let inside = false;
+    for (let i = 0, j = V.length - 1; i < V.length; j = i++) {
+      const [xi, yi] = V[i], [xj, yj] = V[j];
+      if ((yi > y + 0.5) !== (yj > y + 0.5) && x + 0.5 < (xj - xi) * (y + 0.5 - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    if (inside) p.set(x, y, Math.hypot(x - 7.5, y - 8.3) < 1.6 ? [255, 250, 200] : [255, 214, 40]);
+  }
+});
+tile('rbch_kilat', p => {
+  rbPlate(p);
+  for (const [x, y] of [[9, 2], [8, 3], [9, 3], [7, 4], [8, 4], [6, 5], [7, 5], [5, 6], [6, 6], [5, 7], [6, 7], [7, 7], [8, 7], [9, 7], [10, 7], [8, 8], [9, 8], [7, 9], [8, 9], [6, 10], [7, 10], [5, 11], [6, 11], [5, 12]]) p.set(x, y, [255, 220, 40]);
+});
+tile('rbch_hati', p => {
+  rbPlate(p);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const X = (x - 7.5) / 5, Y = (8 - y) / 5 + 0.2, q = X * X + Y * Y - 1;
+    if (q * q * q - X * X * Y * Y * Y < 0) p.set(x, y, [255, 100, 160]);
+  }
+});
+
 let ATLAS_CANVAS = null;
 function buildAtlas() {
   const canvas = document.createElement('canvas');
