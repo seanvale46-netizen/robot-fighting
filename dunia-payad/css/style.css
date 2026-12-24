@@ -417,3 +417,51 @@ kbd { display: inline-block; background: #f0f0f0; border: 1px solid #bbb; border
 #app.short .rb-head { margin-bottom: 5px; }
 #app.short .rb-tabs button { font-size: 13px; padding: 5px 10px; }
 #app.short .rb-note { font-size: 12px; padding: 5px 8px; }
+
+/* Bina Robot di telefon/tablet (sentuh): panel penuh skrin, gambar robot & butang lebih besar */
+#app.touchmode .screen#robotbuild { padding: 0; }
+#app.touchmode .rb-panel {
+  --rbh: calc(var(--vh) * 100 - 10px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  position: relative; display: flex; flex-direction: column; overflow: hidden;
+  width: calc(var(--vw) * 100 - 10px - env(safe-area-inset-left) - env(safe-area-inset-right)); max-width: none;
+  height: var(--rbh); max-height: none; padding: 10px 14px; border-radius: 18px;
+}
+#app.touchmode .rb-head { justify-content: flex-start; padding-right: 200px; margin-bottom: 8px; flex: none; }
+#app.touchmode .rb-btns { position: absolute; top: 10px; right: 14px; width: 190px; }
+#app.touchmode .rb-wrap { flex: 1; min-height: 0; flex-wrap: nowrap; align-items: stretch; gap: 16px; }
+#app.touchmode .rb-left { width: auto; min-width: 200px; flex: none; gap: 8px; }
+#app.touchmode #rb-canvas { height: min(calc(var(--rbh) - 150px), 470px); width: auto; aspect-ratio: 280 / 300; align-self: center; }
+#app.touchmode .rb-namelabel > span { display: none; }
+#app.touchmode .rb-right { flex: 1; min-width: 0; max-width: none; overflow-y: auto; gap: 10px; padding: 2px 4px 10px 0; }
+#app.touchmode .rb-label { font-size: 17px; min-width: 110px; }
+#app.touchmode .rb-swatches { gap: 7px; }
+#app.touchmode .rb-seg button { font-size: 17px; padding: 9px 13px; }
+#app.touchmode .rb-big small { font-size: 13px; }
+#app.touchmode .rb-tabs button { font-size: 18px; padding: 9px 16px; }
+#app.touchmode .rb-note { font-size: 15px; }
+#app.touchmode.short .rb-panel { padding: 6px 10px; }
+#app.touchmode.short .rb-head { margin-bottom: 5px; padding-right: 180px; }
+#app.touchmode.short .rb-panel h2 { font-size: 19px; }
+#app.touchmode.short .rb-btns { top: 6px; right: 10px; width: 172px; }
+#app.touchmode.short .rb-btns .btn { padding: 6px 4px; font-size: 15px; }
+#app.touchmode.short .rb-tabs button { font-size: 14px; padding: 6px 11px; }
+#app.touchmode.short .rb-wrap { gap: 12px; }
+#app.touchmode.short .rb-left { gap: 6px; min-width: 170px; }
+#app.touchmode.short #rb-canvas { height: calc(var(--rbh) - 128px); }
+#app.touchmode.short #rb-name { font-size: 15px; padding: 4px 6px; }
+#app.touchmode.short #rb-save { padding: 8px 10px; font-size: 17px; }
+#app.touchmode.short .rb-right { gap: 7px; }
+#app.touchmode.short .rb-label { font-size: 14px; min-width: 84px; }
+#app.touchmode.short .rb-swatches { gap: 5px; }
+#app.touchmode.short .rb-seg button { font-size: 14px; padding: 6px 10px; }
+#app.touchmode.short .rb-big small { font-size: 11px; }
+#app.touchmode.short .rb-note { font-size: 13px; }
+#app.touchmode .rb-head { flex-wrap: nowrap; }
+#app.touchmode .rb-head h2 { flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#app.touchmode .rb-tabs { flex: none; }
+#app.touchmode .rb-seg { flex: 1; min-width: 0; }
+#app.touchmode .rb-swatches { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(32px, 1fr)); gap: 6px; }
+#app.touchmode .rb-sw, #app.touchmode.short .rb-sw { width: 100%; max-width: 46px; height: auto; aspect-ratio: 1; }
+#app.touchmode.short .rb-swatches { gap: 4px; }
+#app.touchmode.short .rb-label { min-width: 78px; }
+#app.touchmode.short #rb-canvas { height: calc(var(--rbh) - 134px); }

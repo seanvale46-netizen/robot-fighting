@@ -220,6 +220,7 @@ const RobotBuild = {
     $('rb-random').onclick = () => { Sound.play('click'); this.randomize(); };
     $('rb-cancel').onclick = () => { Game.closeOverlay(); };
     $('rb-save').onclick = () => this.save();
+    if (typeof enableTouchScroll === 'function') enableTouchScroll($('rb-opts')); // skrol pilihan dengan jari
     const nm = $('rb-name');
     nm.addEventListener('input', () => { this.draft.name = nm.value.replace(/[<>]/g, '').slice(0, 18); });
     nm.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') nm.blur(); });
