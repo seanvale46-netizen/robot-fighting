@@ -29,7 +29,7 @@ Tiada pemasangan diperlukan: game ini hanya HTML + JavaScript (tiada pelayan, ti
 | ❄️ Pelindung Ais (beli 🪙 1200) | `G` (atau `F`) | ❄️ Pelindung |
 | 🌐 Pelindung Kawasan Besar (beli 🪙 1050) | `H` (atau `Y`) | 🌐 Kawasan |
 | Kuasa khas ⚡ (bila tenaga penuh) | `Spasi` | ⚡ |
-| Serangan SUPER ⭐ (bila bar emas penuh) | `B` | ⭐ SUPER |
+| Serangan HYPER ⭐ (bila bar emas penuh) | `B` | ⭐ HYPER |
 | Jeda | `P` / `Esc` | ⏸ |
 
 Di telefon, main secara **melintang**. Kalau telefon dipegang tegak (atau kunci putaran hidup), game dipaparkan melintang: pusingkan telefon ke kiri dan main seperti biasa. Senarai yang panjang (contohnya maklumat robot) boleh ditatal dengan jari.
@@ -43,7 +43,7 @@ Beli dulu di **🔧 Garaj → 🛡️ Pelindung** dengan harga **🪙 1200**. Le
 - Kalau musuh memecahkannya, serpihan ais **membekukan musuh** yang dekat. Masa itulah peluang untuk membalas.
 - Kubah bertahan 6 saat dan berkelip bila hampir habis. Lepas itu butang perlu menunggu (bulatan gelap dan kiraan saat) sebelum boleh guna lagi.
 - Robot ais seperti ❄️ KRISTAL dapat kubah yang lebih kuat dan lebih lama (8 saat).
-- Serangan ⭐ SUPER memecahkan kubah terus.
+- Serangan ⭐ HYPER memecahkan kubah terus.
 - Musuh ais (Ratu Ais, Sotong Neon) dan Penyu Perisai juga pandai guna pelindung ais. Pecahkan kubah mereka!
 
 ### 🌐 Pelindung Kawasan Besar
@@ -55,15 +55,15 @@ Beli dulu di **🔧 Garaj → 🛡️ Pelindung** dengan harga **🪙 1050**. Le
 - Peluru dan kuasa ⚡ musuh hancur bila sampai di dinding kubah.
 - Kamu boleh keluar dari kubah bila-bila masa, tapi di luar kamu tidak dilindungi.
 - Kubah bertahan 7 saat. Bar emas nipis di atas bar nyawa menunjukkan baki masa. Lepas itu butang perlu menunggu 22 saat (dikira dari mula tekan).
-- Serangan ⭐ SUPER memecahkan kubah terus.
+- Serangan ⭐ HYPER memecahkan kubah terus.
 
 ### 🤖 Pilih robot
 
-Setiap robot ada rupa, kekuatan, kuasa ⚡, SUPER ⭐ dan **jurus khas sendiri**:
+Setiap robot ada rupa, kekuatan, kuasa ⚡, HYPER ⭐ dan **jurus khas sendiri**:
 
-| Robot | Harga | Gaya | ▶ + 👊 | ▶ + 🦶 | Kombo khas 🦶 👊 | Kuasa ⚡ / SUPER ⭐ |
+| Robot | Harga | Gaya | ▶ + 👊 | ▶ + 🦶 | Kombo khas 🦶 👊 | Kuasa ⚡ / HYPER ⭐ |
 |---|---|---|---|---|---|---|
-| 🤖 PERKASA | percuma | Seimbang | Bola Plasma | Tendangan Terbang | Tinju Bertubi-tubi | Meriam Laser / Meriam Hiper |
+| 🤖 PERKASA | percuma | Seimbang | Bola Plasma | Tendangan Terbang | Tinju Bertubi-tubi | Meriam Laser / Meriam Laser |
 | 🚀 ROKETA | 400 🪙 | Serangan jauh | Tembakan Meriam | Lutut Roket | Serangan Udara | Roket Berpandu / Hujan Roket |
 | 🦏 BADAK BESI | 600 🪙 | Paling kuat, perlahan | Rempuhan Badak (tak goyah bila dipukul) | Hentak Bumi | Hempasan Badak | Hentakan Gempa / Gempa Gergasi |
 | 🗡️ PENDEKAR | 800 🪙 | Ahli pedang | Tetakan Bulan Sabit | Langkah Bayang | Tarian Pedang | Pedang Tenaga / Tetakan Seribu |
@@ -98,7 +98,7 @@ Cipta robot sendiri! Ada **dua** robot ciptaan, masing-masing dengan butang send
 | 💪 Badan | 💨 Laju (pantas, nyawa kurang), ⚖️ Seimbang, 🛡️ Kebal (besar & kuat, tapi perlahan); saiz 🐭 Kecil, 🙂 Biasa, 🐘 Besar atau 🦖 Gergasi (rupa sahaja), atau **🏔️ Super Gergasi** (hadiah pemain level tinggi, terbuka selepas kalahkan Peringkat 10: robot hampir setinggi skrin, nyawa +15%, kuasa +5%, sedikit perlahan); aksesori (boleh pasang semua): Jet, Pod Roket, Pedang, Duri, Cakar, Ekor, Sarung Tinju |
 | 🎨 Warna | Warna badan, besi, hiasan dan cahaya mata. Tekan 🌈 untuk pilih apa-apa warna sendiri |
 | 🔄 Kenderaan | Kereta Sport, Jet, Kereta Kebal, Trak, Motosikal, Gerudi atau Helikopter (dengan senjatanya) |
-| ⚡ Kuasa | Kuasa ⚡ dan SUPER ⭐ mana-mana robot yang kamu sudah ada (beli robot lain untuk buka kuasanya; Raja Gerhana atau Super Takkan 1000 Pendekar buka semua). Jurus khas ikut kuasa yang dipilih. SUPER ⭐ boleh dicampur: pilih SUPER mana-mana robot yang kamu ada (Serangan 1000 Pendekar perlu Super Takkan 1000 Pendekar). |
+| ⚡ Kuasa | Kuasa ⚡ dan HYPER ⭐ mana-mana robot yang kamu sudah ada (beli robot lain untuk buka kuasanya; Raja Gerhana atau Super Takkan 1000 Pendekar buka semua). Jurus khas ikut kuasa yang dipilih. HYPER ⭐ boleh dicampur: pilih HYPER mana-mana robot yang kamu ada (Serangan 1000 Pendekar perlu Super Takkan 1000 Pendekar). |
 
 Tekan kotak nama **✏️ Tukar nama** untuk menaip nama, boleh panjang sampai 50 huruf (atau tekan **🎲 Nama**), tekan **🎲 Rawak** untuk robot rawak, kemudian butang hijau **✔ SIMPAN** di bahagian atas kanan. Robot ciptaan terus dipilih untuk bertarung. Tekan **🛠️ Ubah** di skrin Pilih Robot untuk mengubahnya bila-bila masa. Cat dari Garaj tidak menukar warna robot ciptaan (warnanya dipilih di bengkel).
 
@@ -166,16 +166,16 @@ Kumpul **6 Teras Kosmik** (Laser, Roket, Gempa, Pedang, Petir, Ais):
 - **1 teras** setiap kali habis 📚 **Masa Rehat** (termasuk butang Belajar & Dapat 🪙), atau
 - beli di **🔧 Garaj → 🧤 Sarung Tangan** dengan 400 🪙 setiap teras.
 
-Bila lengkap, tekan **🧤 Pakai Sarung Tangan**. Serangan ⚡: keenam-enam teras menyala dan menyerang satu demi satu, kemudian **Tinju Kosmik** gergasi. SUPER ⭐ kekal SUPER khas robot kamu sendiri.
+Bila lengkap, tekan **🧤 Pakai Sarung Tangan**. Serangan ⚡: keenam-enam teras menyala dan menyerang satu demi satu, kemudian **Tinju Kosmik** gergasi. HYPER ⭐ kekal HYPER khas robot kamu sendiri.
 
-### ⭐ Serangan SUPER
+### ⭐ Serangan HYPER
 
-Serangan paling hebat. **Bar emas ⭐** penuh perlahan-lahan apabila kamu memukul musuh, buat kombo atau dipukul. Bila penuh, tekan **⭐ SUPER**:
-skrin jadi gelap, kamera zum, robot bercahaya, kemudian keluar SUPER robot itu. **Setiap robot ada SUPER sendiri yang berlainan:**
+Serangan paling hebat. **Bar emas ⭐** penuh perlahan-lahan apabila kamu memukul musuh, buat kombo atau dipukul. Bila penuh, tekan **⭐ HYPER**:
+skrin jadi gelap, kamera zum, robot bercahaya, kemudian keluar HYPER robot itu. **Setiap robot ada HYPER sendiri yang berlainan:**
 
-| Robot | SUPER ⭐ | Apa berlaku |
+| Robot | HYPER ⭐ | Apa berlaku |
 |---|---|---|
-| 🤖 Perkasa | ⚡ Meriam Hiper | Laser gergasi berterusan menolak musuh ke dinding |
+| 🤖 Perkasa | ⚡ Meriam Laser | Laser gergasi berterusan menolak musuh ke dinding |
 | 🚀 Roketa | 🚀 Hujan Roket | 15 roket jatuh dari langit, kemudian roket gergasi |
 | 🦏 Badak Besi | 🌋 Gempa Gergasi | Hentakan dari langit, tiang batu meletus dari tanah |
 | 🗡️ Pendekar | 🗡️ Tetakan Seribu | Tetak dari semua arah, kemudian pedang gergasi |
@@ -188,16 +188,16 @@ skrin jadi gelap, kamera zum, robot bercahaya, kemudian keluar SUPER robot itu. 
 | 🔥 Bara | 🔥 Tinju Berapi Maksimum | Penumbuk menyala, 10 tumbukan api, uppercut api, kemudian penumbuk api gergasi HENTAKAN API dengan tiang-tiang api |
 | 👑 Raja Gerhana | 🌑 Gerhana Penuh | Bulan tutup matahari, 10 bayang robot menyerang, kemudian sinar gerhana |
 | 🌟 Super Takkan 1000 Pendekar Kuasa Super Duper | 🌟 Serangan 1000 Pendekar | Pendekar mini pelangi menyerbu musuh sambil kiraan naik ke 1000, kemudian Tumbukan SUPER DUPER pelangi |
-| 🛠️ Robot ciptaan sahaja (Bengkel) | 🔥 1000 Kawal Api | SUPER khas: langit jadi merah, bola api jatuh sambil kiraan naik ke 1000, kemudian BOLA API GERGASI & tiang-tiang api |
-| 🛠️ Robot ciptaan sahaja (Bengkel) | ❄️ 1200 Pelindung Ais | SUPER khas: kubah ais gergasi, perisai ais terbang ke musuh sambil kiraan naik ke 1200, musuh beku, kemudian PERISAI AIS GERGASI dibaling. Lepas itu robot dapat ❄️ Pelindung Ais percuma |
-| 🛠️ Robot ciptaan sahaja (Bengkel) | 💥 Hentakan 1000 Laser | SUPER khas: hentak bumi, laser menembak musuh dari langit sambil kiraan naik ke 1000, kemudian HENTAKAN gergasi dengan tiang-tiang laser |
-| 🛠️ Robot ciptaan sahaja (Bengkel) | 👊 1000 Tumbukan Super Warna Gerhana | SUPER paling istimewa: gerhana di langit, 1000 tumbukan pelbagai warna (kiraan naik ke 1000), kemudian penumbuk gerhana gergasi |
-| 🛠️ Robot ciptaan sahaja (Bengkel) | ⚡ Pedang Halilintar | SUPER khas: petir masuk ke pedang, 5 tetakan kilat, pedang petir gergasi, kemudian tetakan HALILINTAR |
+| 🛠️ Robot ciptaan sahaja (Bengkel) | 🔥 1000 Kawal Api | HYPER khas: langit jadi merah, bola api jatuh sambil kiraan naik ke 1000, kemudian BOLA API GERGASI & tiang-tiang api |
+| 🛠️ Robot ciptaan sahaja (Bengkel) | ❄️ 1200 Pelindung Ais | HYPER khas: kubah ais gergasi, perisai ais terbang ke musuh sambil kiraan naik ke 1200, musuh beku, kemudian PERISAI AIS GERGASI dibaling. Lepas itu robot dapat ❄️ Pelindung Ais percuma |
+| 🛠️ Robot ciptaan sahaja (Bengkel) | 💥 Hentakan 1000 Laser | HYPER khas: hentak bumi, laser menembak musuh dari langit sambil kiraan naik ke 1000, kemudian HENTAKAN gergasi dengan tiang-tiang laser |
+| 🛠️ Robot ciptaan sahaja (Bengkel) | 👊 1000 Tumbukan Super Warna Gerhana | HYPER paling istimewa: gerhana di langit, 1000 tumbukan pelbagai warna (kiraan naik ke 1000), kemudian penumbuk gerhana gergasi |
+| 🛠️ Robot ciptaan sahaja (Bengkel) | ⚡ Pedang Halilintar | HYPER khas: petir masuk ke pedang, 5 tetakan kilat, pedang petir gergasi, kemudian tetakan HALILINTAR |
 
-SUPER khas Bengkel (🔥 1000 Kawal Api, ❄️ 1200 Pelindung Ais, 💥 Hentakan 1000 Laser, 👊 1000 Tumbukan Super Warna Gerhana & ⚡ Pedang Halilintar) ada terus di bawah Serangan 1000 Pendekar, di hujung senarai ⭐ SUPER dalam tab ⚡ Kuasa, dan terbuka untuk semua tanpa perlu beli robot.
+HYPER khas Bengkel (🔥 1000 Kawal Api, ❄️ 1200 Pelindung Ais, 💥 Hentakan 1000 Laser, 👊 1000 Tumbukan Super Warna Gerhana & ⚡ Pedang Halilintar) ada terus di bawah Serangan 1000 Pendekar, di hujung senarai ⭐ HYPER dalam tab ⚡ Kuasa, dan terbuka untuk semua tanpa perlu beli robot.
 
 Musuh biasa hilang lebih kurang separuh nyawa. Serangan ini tak boleh ditahan atau dielak.
-Bermula peringkat 3, musuh juga boleh guna Serangan SUPER mereka sendiri.
+Bermula peringkat 3, musuh juga boleh guna Serangan HYPER mereka sendiri.
 
 ## ⏰ Masa Rehat (setiap 10 minit)
 
@@ -235,7 +235,7 @@ Tekan **Ibu Bapa** di menu dan jawab soalan sifir (untuk menghalang kanak-kanak 
   🏙️ Bandar Robot (bos Gergasi Batu) → 🌙 Kota Malam (bos Raja Gerhana) → 🏜️ Gurun Pasir (bos Maharaja Pasir) → 🌊 Dasar Laut (bos Raksasa Laut) → 🌋 Gunung Berapi (bos Naga Lahar) → 🚀 Angkasa Lepas (bos Maharaja Omega) → 🪼 **Dunia Fayyadh – Ke Angkasa** (bos akhir ⚠️ Infected Sky, yang bertukar jadi **Infected Sky 2** bila nyawanya separuh).
   ⭐ **Bintang**: menang = ⭐, nyawa tinggal 40% = ⭐⭐, nyawa tinggal 70% = ⭐⭐⭐. Bintang terbaik setiap peringkat ditunjuk di peta.
   🎁 **Peti harta**: selepas kalahkan bos dunia, tekan 🎁 BUKA! di peta untuk syiling (300 + 150 setiap dunia).
-  🤫 **Robot rahsia**: kumpul 30 ⭐ untuk buka 🌠 KESATRIA BINTANG (pedang petir, SUPER Pedang Halilintar).
+  🤫 **Robot rahsia**: kumpul 30 ⭐ untuk buka 🌠 KESATRIA BINTANG (pedang petir, HYPER Pedang Halilintar).
   Setiap dunia ada latar belakang sendiri (piramid & kaktus, rumpai laut & ikan & buih, gunung berapi & lahar, planet & permukaan bulan, lagun jellyfish bercahaya dengan puting beliung (twister), langit "dijangkiti" urat hijau, dan papan tanda neon DUNIA FAYYADH – KE ANGKASA). Tekan mana-mana peringkat yang sudah terbuka untuk lawan semula. Kalahkan bos untuk +150 🪙 dan buka dunia seterusnya.
 - 35 musuh asli (robot & raksasa), setiap satu dengan rupa, kelajuan, kekuatan dan kuasa khas berbeza. 12 musuh baharu untuk peringkat 19–30: Maharaja Pasir, Ketam Besi, Sotong Neon, Penyu Perisai, Raksasa Laut, Salamander Api, Badak Lahar, Naga Lahar, Angkasawan X, Batu Meteor, Makhluk Zorg dan Pengawal Bintang. 🪼 **Dunia Fayyadh** (peringkat 31–35, **terbuka terus** — tekan butang 🪼 Fayyadh di peta, atau buka link khas `https://seanvale46-netizen.github.io/robot-fighting/?dunia=fayyadh` untuk terus lawan tanpa tekan apa-apa; link `?bina=1` pula terus buka 🛠️ Bina Robot — kini ada kepala 🌈 Topi Pelangi dan warna 🦵 Kaki sendiri): Ubur Neon, Kuda Laut Kilat, Twister, Pari Elektrik dan 👑 Infected Sky (bos 2 fasa: jellyfish + pelindung ais, kemudian Infected Sky 2 dengan kuasa puting beliung). Kalahkan Twister (Peringkat 33) untuk dapat 👊 ROBOT MEGA percuma, dan Infected Sky (Peringkat 35) untuk robot 🪼 JELLYFISH percuma! Ramai musuh boleh bertukar jadi kenderaan. Selepas peringkat 35, pusingan baharu bermula dan musuh lebih kuat.
 - 6 kombo (uppercut, backflip, hentakan meteor dan lain-lain) dengan lambungan ke udara, perisai, elakan dengan kesan bayang, dan 6 kuasa khas.

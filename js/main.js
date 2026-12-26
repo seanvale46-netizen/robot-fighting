@@ -256,7 +256,7 @@
       <div class="glove-cores">${Game.CORES.map((c, i) => `<div class="core ${i < n ? 'on' : ''}" style="--c:${c.c}"><span></span><small>${c.nama}</small></div>`).join('')}</div>
       <p class="glove-txt">${done ? '🧤 <b>Sarung Tangan Kosmik</b> sudah lengkap! Pakai untuk tukar kuasa ⚡ mana-mana robot.'
         : `Kumpul <b>6 Teras Kosmik</b> (${n}/6). Dapat <b>1 teras</b> setiap kali habis 📚 Masa Rehat, atau beli dengan 🪙.`}</p>
-      <p class="glove-txt small">Serangan ⚡: 6 teras menyala &amp; menyerang satu demi satu, kemudian <b>Tinju Kosmik</b> gergasi. SUPER ⭐ kekal SUPER khas robot kamu sendiri.</p>`;
+      <p class="glove-txt small">Serangan ⚡: 6 teras menyala &amp; menyerang satu demi satu, kemudian <b>Tinju Kosmik</b> gergasi. HYPER ⭐ kekal HYPER khas robot kamu sendiri.</p>`;
     const btn = $('glove-btn');
     btn.disabled = false;
     if (!done) { btn.innerHTML = `💎 Beli 1 Teras — 🪙 ${CORE_PRICE}`; btn.className = 'btn ' + (Save.d.coins >= CORE_PRICE ? 'primary' : 'locked'); }
@@ -409,7 +409,7 @@
         <span class="mk">▶ + 🦶</span><span><b>${ci.fkName}</b> ${ci.fkDesc}</span>
         <span class="mk">🦶 👊</span><span><b>${ci.sigName}</b> ${ci.sigDesc}</span>
         <span class="mk">⚡ Kuasa</span><span>${gloveOn() ? '<b>🧤 Sarung Tangan Kosmik</b> (dipakai, ganti ' + ci.powerIkon + ' ' + ci.powerName + ')' : `<b>${ci.powerIkon} ${ci.powerName}</b> ${ci.powerDesc}`}</span>
-        <span class="mk">⭐ SUPER</span><span><b>${ci.superIkon} ${ci.superName}</b> ${ci.superDesc}</span>
+        <span class="mk">⭐ HYPER</span><span><b>${ci.superIkon} ${ci.superName}</b> ${ci.superDesc}</span>
         <span class="mk">🔄 Tukar</span><span><b>${ci.vehIkon} ${ci.vehName}</b> 👊 ${ci.vehGun}, 🦶 ${ci.vehWeapon}, ▶👊 rempuh</span>
       </div>`;
     const act = $('sel-action');
@@ -433,7 +433,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 46;
+  const APP_V = 47;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -478,7 +478,7 @@
       out.push({ t, owner: c, nama: i.superName, ikon: i.superIkon });
     }
     // SUPER khas Bengkel (di bawah sekali) — terbuka untuk semua
-    for (const [t, tag] of [['api1000', '🔥 SUPER KHAS'], ['ais1200', '❄️ SUPER KHAS'], ['laser1000', '💥 SUPER KHAS'], ['gerhana1000', '👑 PALING ISTIMEWA'], ['pedangkilat', '⚡ SUPER KHAS']]) {
+    for (const [t, tag] of [['api1000', '🔥 HYPER KHAS'], ['ais1200', '❄️ HYPER KHAS'], ['laser1000', '💥 HYPER KHAS'], ['gerhana1000', '👑 PALING ISTIMEWA'], ['pedangkilat', '⚡ HYPER KHAS']]) {
       if (!Game.SUPERS[t] || seen.has(t)) continue;
       seen.add(t); out.push({ t, owner: null, tag, nama: Game.SUPERS[t].nama, ikon: Game.SUPERS[t].ikon });
     }
@@ -535,13 +535,13 @@
         Object.entries(Game.VEHICLES).map(([id, v]) => opt(draft.veh === id, v.ikon, `<b>${v.nama}</b><br>👊 ${v.n1}<br>🦶 ${v.n2}`, `data-veh="${id}"`)).join('') + '</div>';
     } else if (bdTab === 'power') {
       const ci = Game.charInfo(Game.powerOwner(draft.power).id);
-      h = '<div class="bd-h">Kuasa ⚡ &amp; SUPER ⭐ (kuasa robot yang kamu ada):</div><div class="bd-grid c2">' +
+      h = '<div class="bd-h">Kuasa ⚡ &amp; HYPER ⭐ (kuasa robot yang kamu ada):</div><div class="bd-grid c2">' +
         Game.POWER_IDS.map(pw => {
           const P = Game.POWERS[pw], open = powerOpen(pw), own = Game.powerOwner(pw);
           return `<button class="bd-opt wide${draft.power === pw ? ' on' : ''}${open ? '' : ' lock'}" data-power="${pw}"><span>${open ? P.ikon : '🔒'}</span><small><b>${P.nama}</b>${open ? '⭐ ' + P.sup : 'Beli ' + own.ikon + ' ' + own.nama + ' dulu'}</small></button>`;
         }).join('') + '</div>' +
         `<div class="bd-moves">Jurus ikut kuasa: ▶👊 <b>${ci.fpName}</b> • ▶🦶 <b>${ci.fkName}</b> • 🦶👊 <b>${ci.sigName}</b></div>` +
-        '<div class="bd-h">⭐ SUPER: campur dengan SUPER robot lain!</div><div class="bd-grid c2">' +
+        '<div class="bd-h">⭐ HYPER: campur dengan HYPER robot lain!</div><div class="bd-grid c2">' +
         opt(!draft.sup, '⚡', `<b>Ikut kuasa ⚡</b>⭐ ${Game.POWERS[draft.power].sup}`, 'data-sup=""', 'wide') +
         SUP_LIST.map(o => {
           const open = supOpen(o.t);
@@ -563,7 +563,7 @@
       if (z && z.lvl) toast(`${z.ikon} ${z.nama.toUpperCase()}! Robot kamu hampir setinggi skrin!`);
     }
     else if (ds.sup != null) {
-      if (ds.sup && !supOpen(ds.sup)) { Sfx.play('wrong'); const o = SUP_LIST.find(x => x.t === ds.sup); if (!o || !o.owner) return; toast(`🔒 Beli ${o.owner.ikon} ${o.owner.nama} dulu untuk guna SUPER ini`); return; }
+      if (ds.sup && !supOpen(ds.sup)) { Sfx.play('wrong'); const o = SUP_LIST.find(x => x.t === ds.sup); if (!o || !o.owner) return; toast(`🔒 Beli ${o.owner.ikon} ${o.owner.nama} dulu untuk guna HYPER ini`); return; }
       if (ds.sup) draft.sup = ds.sup; else delete draft.sup;
     }
     else if (ds.gear) { draft.gear = draft.gear || {}; draft.gear[ds.gear] = !draft.gear[ds.gear]; }
@@ -638,8 +638,8 @@
     const ci = Game.charInfo(Save.d.char);
     $('char-moves-title').textContent = `⭐ Jurus Khas ${ci.nama}`;
     $('char-moves').innerHTML = item('▶ + 👊', ci.fpName, ci.fpDesc) + item('▶ + 🦶', ci.fkName, ci.fkDesc) + item('🦶 👊', ci.sigName, ci.sigDesc) +
-      (gloveOn() ? item('🧤', 'Sarung Tangan Kosmik', '6 teras menyerang + Tinju Kosmik') + item('⭐', ci.superIkon + ' SUPER ' + ci.superName, ci.superDesc + ' (bila bar emas ⭐ penuh)')
-        : item('⚡', ci.powerName, ci.powerDesc) + item('⭐', ci.superIkon + ' SUPER ' + ci.superName, ci.superDesc + ' (bila bar emas ⭐ penuh)')) +
+      (gloveOn() ? item('🧤', 'Sarung Tangan Kosmik', '6 teras menyerang + Tinju Kosmik') + item('⭐', ci.superIkon + ' HYPER ' + ci.superName, ci.superDesc + ' (bila bar emas ⭐ penuh)')
+        : item('⚡', ci.powerName, ci.powerDesc) + item('⭐', ci.superIkon + ' HYPER ' + ci.superName, ci.superDesc + ' (bila bar emas ⭐ penuh)')) +
       item('🔄 ➜ 👊', ci.vehGun, `Senjata tembak ${ci.vehIkon} ${ci.vehName}`) + item('🔄 ➜ 🦶', ci.vehWeapon, `Senjata berat ${ci.vehName}`) + item('🔄 ➜ ▶👊', 'Rempuhan', 'Rempuh musuh dengan kenderaan');
     $('combo-list').innerHTML = Game.COMBOS.map(c => item(c.keys, c.nama, c.desc)).join('');
     show('scr-combos');

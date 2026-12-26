@@ -181,7 +181,7 @@ const Game = (() => {
   const mountPos = (f, key) => { const m = (MOUNT[f.veh] || MOUNT.car)[key]; return { x: f.x + f.facing * m[0] * f.size, y: f.y + m[1] * f.size }; };
   const bodyTop = tg => tg.vehicle ? tg.y - (VEHICLES[tg.veh] || VEHICLES.car).h * tg.size : tg.y - 330 * tg.size;
   const POWER_IDS = Object.keys(POWERS);
-  const SUPER_INFO = { laser: 'Meriam Hiper', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa', api: 'Tinju Berapi Maksimum', jelly: 'Hentakan Erase Jellyfish', mega: 'Tumbukan Mega', apiais: 'Panawan Peti Maksimum', boostspike: 'Mega Spike', zombie: 'Serbuan King Zombie', belalai: 'Tsunami Gajah', cakar: 'Auman Harimau Malaya', madu: 'Hujan Madu', lompat: 'Lompatan Bulan' };
+  const SUPER_INFO = { laser: 'Meriam Laser', roket: 'Hujan Roket', gempa: 'Gempa Gergasi', pedang: 'Tetakan Seribu', petir: 'Ribut Petir', ais: 'Zaman Ais', gatling: 'Serbuan Helang', tornado: 'Taufan Gergasi', magnet: 'Medan Magnet', cakera: 'Gergaji Raksasa', api: 'Tinju Berapi Maksimum', jelly: 'Hentakan Erase Jellyfish', mega: 'Tumbukan Mega', apiais: 'Panawan Peti Maksimum', boostspike: 'Mega Spike', zombie: 'Serbuan King Zombie', belalai: 'Tsunami Gajah', cakar: 'Auman Harimau Malaya', madu: 'Hujan Madu', lompat: 'Lompatan Bulan' };
   for (const id of POWER_IDS) POWERS[id].sup = SUPER_INFO[id];
   // Sarung Tangan Kosmik (rekaan asli): 6 Teras Kosmik — satu untuk setiap kuasa robot
   POWERS.kosmik = { ikon: '🧤', nama: 'Sarung Tangan Kosmik', desc: '6 Teras Kosmik menyerang satu demi satu, kemudian Tinju Kosmik gergasi', harga: 0, wind: 0.75, act: 1.25, rec: 0.4, sup: 'Nova Kosmik' };
@@ -206,7 +206,7 @@ const Game = (() => {
     { keys: '⬆ ➜ 👊 / 🦶', nama: 'Serangan Udara', desc: 'Lompat, kemudian tumbuk atau tendang menjunam' },
     { keys: '🌀 + 👊', nama: 'Kombo Udara', desc: 'Musuh terapung? Terus pukul sebelum dia jatuh!' },
   ];
-  const TIPS = ['👊 👊 👊 = UPPERCUT GERGASI!', '🦶 🦶 = BACKFLIP KICK!', '👊 👊 🦶 = TENDANG PUTING BELIUNG!', '👊 👊 👊 🦶 = HENTAKAN METEOR!', '💨 lepas itu 👊 = TUMBUKAN JET!', 'Pukul musuh di udara untuk KOMBO UDARA!', 'Beli kuasa ⚡ baharu di 🔧 Garaj!', 'Bar emas ⭐ penuh? Tekan ⭐ SUPER!', '▶ + 👊 serentak = jurus khas robot kamu!', '🦶 👊 = kombo khas robot kamu!', '◀ + 👊 dekat musuh = HEMPAS GERGASI!', '⬆ lompat, kemudian 🦶 = Tendangan Junam!', '🦶 🦶 🦶 = TENDANGAN HELIKOPTER!', '🔄 = TUKAR BENTUK jadi kenderaan!', 'Dalam bentuk kenderaan, peluru tinggi terlepas atas kepala!', '❄️ PELINDUNG AIS (🔧 Garaj, 🪙 1200): kubah ais tahan pukulan musuh!', '🌐 PELINDUNG KAWASAN BESAR (🔧 Garaj, 🪙 1050): musuh terpelanting keluar!'];
+  const TIPS = ['👊 👊 👊 = UPPERCUT GERGASI!', '🦶 🦶 = BACKFLIP KICK!', '👊 👊 🦶 = TENDANG PUTING BELIUNG!', '👊 👊 👊 🦶 = HENTAKAN METEOR!', '💨 lepas itu 👊 = TUMBUKAN JET!', 'Pukul musuh di udara untuk KOMBO UDARA!', 'Beli kuasa ⚡ baharu di 🔧 Garaj!', 'Bar emas ⭐ penuh? Tekan ⭐ HYPER!', '▶ + 👊 serentak = jurus khas robot kamu!', '🦶 👊 = kombo khas robot kamu!', '◀ + 👊 dekat musuh = HEMPAS GERGASI!', '⬆ lompat, kemudian 🦶 = Tendangan Junam!', '🦶 🦶 🦶 = TENDANGAN HELIKOPTER!', '🔄 = TUKAR BENTUK jadi kenderaan!', 'Dalam bentuk kenderaan, peluru tinggi terlepas atas kepala!', '❄️ PELINDUNG AIS (🔧 Garaj, 🪙 1200): kubah ais tahan pukulan musuh!', '🌐 PELINDUNG KAWASAN BESAR (🔧 Garaj, 🪙 1050): musuh terpelanting keluar!'];
 
   const BASE = { lean: 0.04, head: 0, fs: 0.45, fe: 2.1, bs: 0.15, be: 2.25, fh: 0.3, fk: -0.5, bh: -0.3, bk: -0.2, dx: 0 };
   const CROUCH = { lean: 0.3, fs: 0.0, fe: 2.7, bs: 0.4, be: 2.0, fh: 0.75, fk: -1.35, bh: -0.45, bk: -0.9, dx: 4 };
@@ -409,24 +409,24 @@ const Game = (() => {
     { id: 'bara', nama: 'BARA', ikon: '🔥', jenis: 'Pengawal api: tinju berapi & hentakan api! (HADIAH percuma)', harga: 0, power: 'api', size: 1.04, veh: 'car',
       d: { main: '#e8401c', metal: '#3a2626', accent: '#ffb000', glow: '#ffe066', head: 'kilat', bulk: 1.12, gauntlet: true, spikes: true },
       stat: { hp: 1.05, dmg: 1.08, spd: 1.02 }, fp: 'bolaapi', fk: 'hentakapi', sig: 'tinjuapi' },
-    { id: 'topipelangi', nama: 'TOPI ZEK YEAH', ikon: '🌈', jenis: 'Robot lukisan Syahmi! Topi pelangi, Boost Spike & SUPER MEGA SPIKE — HOI HOI HOI! (HADIAH percuma)', harga: 0, power: 'boostspike', size: 1.02, veh: 'car',
+    { id: 'topipelangi', nama: 'TOPI ZEK YEAH', ikon: '🌈', jenis: 'Robot lukisan Syahmi! Topi pelangi, Boost Spike & HYPER MEGA SPIKE — HOI HOI HOI! (HADIAH percuma)', harga: 0, power: 'boostspike', size: 1.02, veh: 'car',
       d: { main: '#ffd21f', metal: '#1f1f27', accent: '#ff3d3d', glow: '#fff3a0', head: 'pelangi', bulk: 1.08, jet: true, leg: '#2f7de1', leg2: '#ffffff' },
       stat: { hp: 1.05, dmg: 1.05, spd: 1.08 }, fp: 'boosthoi', fk: 'spikemerah', sig: 'tinju' },
     // 🐾 HAIWAN PERKASA — robot haiwan gergasi
-    { id: 'gajah', nama: 'GAJAH PERKASA', ikon: '🐘', haiwan: true, jenis: 'Haiwan Perkasa! Gajah gergasi: semburan belalai, hentakan kaki & SUPER TSUNAMI GAJAH (HADIAH percuma)', harga: 0, power: 'belalai', size: 1.16, veh: 'gajahv',
+    { id: 'gajah', nama: 'GAJAH PERKASA', ikon: '🐘', haiwan: true, jenis: 'Haiwan Perkasa! Gajah gergasi: semburan belalai, hentakan kaki & HYPER TSUNAMI GAJAH (HADIAH percuma)', harga: 0, power: 'belalai', size: 1.16, veh: 'gajahv',
       d: { main: '#8d9bb0', metal: '#5b6576', accent: '#ffc83d', glow: '#7fe3ff', head: 'gajah', bulk: 1.35, leg: '#7d8aa0', leg2: '#ffc83d' },
       stat: { hp: 1.3, dmg: 1.15, spd: 0.82 }, fp: 'belalaihayun', fk: 'hentakgajah', sig: 'rempuhgajah' },
-    { id: 'harimau', nama: 'HARIMAU PERKASA', ikon: '🐯', haiwan: true, jenis: 'Haiwan Perkasa! Harimau Malaya yang pantas: cakar, auman & SUPER AUMAN HARIMAU', harga: 1200, power: 'cakar', size: 1.02, veh: 'harimauv',
+    { id: 'harimau', nama: 'HARIMAU PERKASA', ikon: '🐯', haiwan: true, jenis: 'Haiwan Perkasa! Harimau Malaya yang pantas: cakar, auman & HYPER AUMAN HARIMAU', harga: 1200, power: 'cakar', size: 1.02, veh: 'harimauv',
       d: { main: '#ff8c1a', metal: '#2b2b33', accent: '#fff3e0', glow: '#b6ff3a', head: 'harimau', bulk: 1.05, stripes: true, tail: 'belang', claws: true, leg2: '#1b1b22' },
       stat: { hp: 1.0, dmg: 1.1, spd: 1.22 }, fp: 'terkam', fk: 'aum', sig: 'cakarbelang' },
-    { id: 'beruang', nama: 'BERUANG MADU PERKASA', ikon: '🐻', haiwan: true, jenis: 'Haiwan Perkasa! Beruang madu yang kuat: pelukan beruang, bola madu & SUPER HUJAN MADU', harga: 900, power: 'madu', size: 1.08, veh: 'beruangv',
+    { id: 'beruang', nama: 'BERUANG MADU PERKASA', ikon: '🐻', haiwan: true, jenis: 'Haiwan Perkasa! Beruang madu yang kuat: pelukan beruang, bola madu & HYPER HUJAN MADU', harga: 900, power: 'madu', size: 1.08, veh: 'beruangv',
       d: { main: '#3a2f29', metal: '#6b5646', accent: '#ffb000', glow: '#ffd76a', head: 'beruang', bulk: 1.25, bearchest: true, claws: true },
       stat: { hp: 1.2, dmg: 1.08, spd: 0.92 }, fp: 'pelukberuang', fk: 'balingmadu', sig: 'tamparberuang' },
-    { id: 'kanggaru', nama: 'KANGGARU PERKASA', ikon: '🦘', haiwan: true, jenis: 'Haiwan Perkasa! Kanggaru peninju: sarung tinju, lompatan BOING & SUPER LOMPATAN BULAN', harga: 1000, power: 'lompat', size: 1.0, veh: 'kanggaruv',
+    { id: 'kanggaru', nama: 'KANGGARU PERKASA', ikon: '🦘', haiwan: true, jenis: 'Haiwan Perkasa! Kanggaru peninju: sarung tinju, lompatan BOING & HYPER LOMPATAN BULAN', harga: 1000, power: 'lompat', size: 1.0, veh: 'kanggaruv',
       d: { main: '#c98a4b', metal: '#6b4a2e', accent: '#e63946', glow: '#ffe066', head: 'kanggaru', bulk: 1.0, tail: 'kanggaru', boxing: true },
       stat: { hp: 1.0, dmg: 1.05, spd: 1.15 }, fp: 'tinjukanggaru', fk: 'tendangkanggaru', sig: 'ekorkanggaru' },
     // 🧟 MONSTER SWAT — robot zombie super gergasi berperisai SWAT, tukar jadi kereta monster
-    { id: 'monsterswat', nama: 'MONSTER SWAT', ikon: '🧟', jenis: 'KING ZOMBIE 👑 — raja zombie robot SUPER GERGASI berperisai SWAT! Tukar jadi 🛻 kereta monster, Tangan Zombie & SUPER SERBUAN KING ZOMBIE', harga: 2000, unlockLevel: 10, power: 'zombie', size: 1.42, veh: 'monster',
+    { id: 'monsterswat', nama: 'MONSTER SWAT', ikon: '🧟', jenis: 'KING ZOMBIE 👑 — raja zombie robot SUPER GERGASI berperisai SWAT! Tukar jadi 🛻 kereta monster, Tangan Zombie & HYPER SERBUAN KING ZOMBIE', harga: 2000, unlockLevel: 10, power: 'zombie', size: 1.42, veh: 'monster',
       d: { main: '#6fb35a', metal: '#2b3a55', accent: '#ffd23f', glow: '#b6ff3a', head: 'zombie', bulk: 1.3, swat: true, cape: true, claws: true, leg: '#2b3a55', leg2: '#6fb35a' },
       stat: { hp: 1.35, dmg: 1.2, spd: 0.8 }, fp: 'perisaiswat', fk: 'hentakzombie', sig: 'cakarzombie' },
     { id: 'megabot', nama: 'ROBOT MEGA', ikon: '👊', jenis: 'Robot tinju gergasi dari Dunia Fayyadh: tumbukan besar & TUMBUKAN MEGA!', harga: 1600, unlockLevel: 33, power: 'mega', size: 1.08, veh: 'truck',
@@ -438,11 +438,11 @@ const Game = (() => {
     { id: 'gerhana', nama: 'RAJA GERHANA', ikon: '👑', jenis: 'Raja segala robot — ada SEMUA kuasa & jurus robot lain!', harga: 2500, unlockLevel: 10, power: 'semua', size: 1.12,
       d: { main: '#2a2a3e', metal: '#4a4a66', accent: '#ff1744', glow: '#ff1744', head: 'mahkota', bulk: 1.2, spikes: true, claws: true, jet: true },
       stat: { hp: 1.15, dmg: 1.1, spd: 1.0 }, fp: 'ANY', fk: 'ANY', sig: 'ANY' },
-    { id: 'superduper', nama: 'SUPER TAKKAN 1000 PENDEKAR KUASA SUPER DUPER', ikon: '🌟', jenis: 'Robot PALING KUAT dalam game! Ada SEMUA kuasa & jurus robot lain, SUPER paling hebat', harga: 4000, unlockLevel: 15,
+    { id: 'superduper', nama: 'SUPER TAKKAN 1000 PENDEKAR KUASA SUPER DUPER', ikon: '🌟', jenis: 'Robot PALING KUAT dalam game! Ada SEMUA kuasa & jurus robot lain, HYPER paling hebat', harga: 4000, unlockLevel: 15,
       power: 'semua', sup: 'duper', size: 1.18, veh: 'tank', superMult: 1.4,
       d: { main: '#ffc61a', metal: '#6a2cd6', accent: '#ff2fd2', glow: '#ffffff', head: 'pendekar', bulk: 1.25, sword: true, jet: true, spikes: true },
       stat: { hp: 1.4, dmg: 1.3, spd: 1.15, en: 1.3 }, fp: 'ANY', fk: 'ANY', sig: 'ANY' },
-    { id: 'pendekar1000', nama: 'ROBOT 1000 PENDEKAR', ikon: '⚔️', jenis: 'Pendekar api & ais: Bola Api 1000, Bola Ais 1000 & SUPER MAKSIMUM — 1000 DAMAGE!', harga: 5000, unlockLevel: 25,
+    { id: 'pendekar1000', nama: 'ROBOT 1000 PENDEKAR', ikon: '⚔️', jenis: 'Pendekar api & ais: Bola Api 1000, Bola Ais 1000 & HYPER MAKSIMUM — 1000 DAMAGE!', harga: 5000, unlockLevel: 25,
       power: 'apiais', size: 1.1, veh: 'jet',
       d: { main: '#e8401c', metal: '#24324d', accent: '#7fe8ff', glow: '#bff6ff', head: 'pendekar', bulk: 1.15, sword: true, jet: true, spikes: true },
       stat: { hp: 1.25, dmg: 1.2, spd: 1.08 }, fp: 'apiseribu', fk: 'aisseribu', sig: 'blizzard' },
@@ -654,7 +654,7 @@ const Game = (() => {
     resultSent = false; timeUp = false; winner = null; loser = null; resumeT = 0; paused = false;
     clearInput();
     const li = levelInfo(L);
-    if (li.boss) tip = li.m.phase2 ? `⚠️ BOS ${li.m.nama}! Bila nyawa dia separuh, dia jadi ${li.m.phase2.nama}!` : `${li.wd.ikon} BOS ${li.wd.nama.toUpperCase()}! Guna ⭐ SUPER bila bar emas penuh!`;
+    if (li.boss) tip = li.m.phase2 ? `⚠️ BOS ${li.m.nama}! Bila nyawa dia separuh, dia jadi ${li.m.phase2.nama}!` : `${li.wd.ikon} BOS ${li.wd.nama.toUpperCase()}! Guna ⭐ HYPER bila bar emas penuh!`;
     else if (!Save.d.iceTip) { tip = P.canIce ? '❄️ Tekan ❄️ untuk PELINDUNG AIS!' : '❄️ BARU! Beli PELINDUNG AIS di 🔧 Garaj (🪙 1200)!'; Save.d.iceTip = true; Save.save(); }
     else if (!Save.d.zoneTip) { tip = P.canZone ? '🌐 Tekan 🌐 untuk PELINDUNG KAWASAN BESAR!' : '🌐 BARU! Beli PELINDUNG KAWASAN BESAR di 🔧 Garaj (🪙 1050)!'; Save.d.zoneTip = true; Save.save(); }
   }
@@ -752,7 +752,7 @@ const Game = (() => {
     for (let i = 0; i < n; i++) { const a = rnd(Math.PI * 1.05, Math.PI * 1.95), v = rnd(120, 420); parts.push({ t: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.25, 0.5), max: 0.5, c, w: rnd(3, 6) }); }
   }
   function clawMarks(x, y, F, s, c) { parts.push({ t: 'claw', x, y, a: 0.55 * F, s: s || 1, c: c || '#ffd27a', life: 0.4, max: 0.4 }); }
-  function killSuperFloat() { for (let i = floats.length - 1; i >= 0; i--) if (floats[i].text === 'SUPER!') { floats.splice(i, 1); break; } }
+  function killSuperFloat() { for (let i = floats.length - 1; i >= 0; i--) if (floats[i].text === 'HYPER!') { floats.splice(i, 1); break; } }
   function animalStamp(S, a, b, c1, c2, o) { S.st = { a, b, c1, c2, o }; S.stampT = 1.5; }
   function hopLand(f, o) {
     dust(f.x, GROUND, 8, 1.1); Sfx.play('step'); shake = Math.max(shake, 5);
@@ -2343,7 +2343,7 @@ const Game = (() => {
   // ───────────── Serangan Super (sinematik, ikut kuasa yang dipakai) ─────────────
   const GOLD = '#ffd23f';
   const SUPERS = {
-    laser: { nama: 'MERIAM HIPER', ikon: '⚡', col: null, desc: 'Laser gergasi berterusan yang menolak musuh ke dinding' },
+    laser: { nama: 'MERIAM LASER', ikon: '⚡', col: null, desc: 'Laser gergasi berterusan yang menolak musuh ke dinding' },
     roket: { nama: 'HUJAN ROKET', ikon: '🚀', col: '#ff9f1c', desc: '15 roket jatuh dari langit ke atas musuh' },
     gempa: { nama: 'GEMPA GERGASI', ikon: '🌋', col: '#ff7b2e', desc: 'Hentakan dari langit, tiang batu meletus dari tanah' },
     pedang: { nama: 'TETAKAN SERIBU', ikon: '🗡️', col: '#ff4df0', desc: 'Tetak dari semua arah, kemudian pedang gergasi' },
@@ -2364,8 +2364,8 @@ const Game = (() => {
     jelly: { nama: 'HENTAKAN ERASE JELLYFISH', ikon: '🪼', col: '#ff7ad9', desc: 'Hujan jellyfish menyengat musuh, kemudian JELLYFISH GERGASI menghentak & ERASE musuh!' },
     ais1200: { nama: '1200 PELINDUNG AIS', ikon: '❄️', col: '#bff6ff', desc: 'Kubah ais gergasi, 1200 perisai ais terbang ke musuh, musuh beku, kemudian PERISAI AIS GERGASI! Dapat Pelindung Ais percuma selepas itu!' },
     laser1000: { nama: 'HENTAKAN 1000 LASER', ikon: '💥', col: '#5ff6ff', desc: 'Hentak bumi, 1000 laser menembak musuh dari langit, kemudian HENTAKAN gergasi dengan tiang-tiang laser!' },
-    gerhana1000: { nama: '1000 TUMBUKAN SUPER WARNA GERHANA', ikon: '👊', col: '#ff1744', desc: 'SUPER paling istimewa: gerhana di langit, 1000 tumbukan pelbagai warna, kemudian penumbuk gerhana gergasi!' },
-    pedangkilat: { nama: 'PEDANG HALILINTAR', ikon: '⚡', col: '#9fe0ff', desc: 'SUPER khas: petir masuk ke pedang, 5 tetakan kilat, kemudian tetakan halilintar gergasi!' },
+    gerhana1000: { nama: '1000 TUMBUKAN SUPER WARNA GERHANA', ikon: '👊', col: '#ff1744', desc: 'HYPER paling istimewa: gerhana di langit, 1000 tumbukan pelbagai warna, kemudian penumbuk gerhana gergasi!' },
+    pedangkilat: { nama: 'PEDANG HALILINTAR', ikon: '⚡', col: '#9fe0ff', desc: 'HYPER khas: petir masuk ke pedang, 5 tetakan kilat, kemudian tetakan halilintar gergasi!' },
     zombie: { nama: 'SERBUAN KING ZOMBIE', ikon: '👑', col: '#9dff3a', desc: 'GRRRR! King Zombie panggil tangan zombie robot dari tanah untuk tangkap musuh, kemudian MONSTER SWAT jadi kereta monster & HENTAK dari langit!' },
     belalai: { nama: 'TSUNAMI GAJAH', ikon: '🐘', col: '#5fc8ff', desc: 'PRUUUT! Gajah panggil ombak air gergasi, kemudian TAPAK KAKI GAJAH GERGASI menghentak musuh!' },
     cakar: { nama: 'AUMAN HARIMAU MALAYA', ikon: '🐯', col: '#ff9f1c', desc: 'AUMMM! Harimau meluru sepantas kilat 6 kali, kemudian CAKARAN GERGASI!' },
@@ -2421,7 +2421,7 @@ const Game = (() => {
     o.vx = 0;
     projs = [];
     if (f.isP) clearInput();
-    banner = { text: `${D.ikon} SUPER ${D.nama}! ${D.ikon}`, c: f.isP ? GOLD : '#ff8a8a', life: 2.4, max: 2.4 };
+    banner = { text: `${D.ikon} HYPER ${D.nama}! ${D.ikon}`, c: f.isP ? GOLD : '#ff8a8a', life: 2.4, max: 2.4 };
     Sfx.play('superCharge');
     flash = Math.max(flash, 0.4);
   }
@@ -2444,7 +2444,7 @@ const Game = (() => {
     for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; parts.push({ t: 'spark', x: hx, y: hy, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, life: 0.5, max: 0.5, c: S.col, w: 5 }); }
     flash = 1;
     if (phase === 'fight') { slow = 0.35; slowT = 0.9; }
-    floatText(o.x, o.y - 360 * o.size, 'SUPER!', GOLD, 48);
+    floatText(o.x, o.y - 360 * o.size, 'HYPER!', GOLD, 48);
   }
   function superEnd() {
     const S = superSeq;
@@ -3020,7 +3020,7 @@ const Game = (() => {
           while (S.n1 < 5) { S.n1++; superHit(S, 0.04, { push: 0, stun: 0.5, stop: 0, shake: 2 }); if (!superSeq) return; }
           superFinal(S, 0.8, { launch: 1500, push: 90, sfx: 'boom', x: S.wx, y: GROUND - 160 });
           if (!superSeq) return;
-          for (let i = floats.length - 1; i >= 0; i--) if (floats[i].text === 'SUPER!') { floats.splice(i, 1); break; }
+          for (let i = floats.length - 1; i >= 0; i--) if (floats[i].text === 'HYPER!') { floats.splice(i, 1); break; }
           Sfx.play('explode'); Sfx.play('kick');
           flash = Math.max(flash, 0.6); shake = Math.max(shake, 36);
           ring(S.wx, GROUND - 6, 'rgba(255,80,80,', 620); ring(S.wx, GROUND - 6, 'rgba(255,255,255,', 420);
@@ -3319,7 +3319,7 @@ const Game = (() => {
           if (f.isP) h.dmg = 1000 / (f.dmgMult * o.defMult);
           superFinal(S, 1 - HITS * FR, h);
           if (!superSeq) return;
-          for (let i = floats.length - 1; i >= 0; i--) if (floats[i].text === 'SUPER!') { floats.splice(i, 1); break; }
+          for (let i = floats.length - 1; i >= 0; i--) if (floats[i].text === 'HYPER!') { floats.splice(i, 1); break; }
           Sfx.play('explode'); Sfx.play('freeze'); Sfx.play('kick');
           flash = Math.max(flash, 0.85); shake = Math.max(shake, 42);
           const hx = o.x, hy = o.y - 170 * o.size;
@@ -3460,8 +3460,8 @@ const Game = (() => {
           const hx = o.x - F * 40 * o.size, hy = o.y - 190 * o.size;
           superFinal(S, 1.0, { launch: 1100, push: 820, sfx: 'boom' });
           if (!superSeq) return;
-          // KEPUM! ganti tulisan 'SUPER!' supaya tak bertindih
-          for (let i = floats.length - 1; i >= 0; i--) if (floats[i].text === 'SUPER!') { floats.splice(i, 1); break; }
+          // KEPUM! ganti tulisan 'HYPER!' supaya tak bertindih
+          for (let i = floats.length - 1; i >= 0; i--) if (floats[i].text === 'HYPER!') { floats.splice(i, 1); break; }
           Sfx.play('explode'); Sfx.play('kick'); flash = Math.max(flash, 0.5); shake = Math.max(shake, 30);
           megaShock(hx, hy, 2.6); ring(hx, GROUND - 6, 'rgba(255,255,255,', 560); ring(hx, hy, 'rgba(255,122,26,', 460);
           for (let i = 0; i < 18; i++) parts.push({ t: 'debris', x: hx + rnd(-70, 70), y: GROUND - 4, vx: rnd(-460, 460), vy: rnd(-760, -260), a: rnd(0, 6), va: rnd(-10, 10), s: rnd(6, 14), life: 1.1, max: 1.1, c: '#6b5a48' });
@@ -5269,7 +5269,7 @@ const Game = (() => {
     if (E.superMult > 0) superBar(W - 22 - 220, 88, 220, 8, E, true);
     outlinedText('⭐', 250, 92, 15, GOLD, 'left');
     if (E.superMult > 0) outlinedText('⭐', W - 250, 92, 15, GOLD, 'right');
-    if (P.superE >= 100) outlinedText('SUPER SEDIA!', 274, 93, 14, Math.sin(time * 12) > 0 ? GOLD : '#ffffff', 'left');
+    if (P.superE >= 100) outlinedText('HYPER SEDIA!', 274, 93, 14, Math.sin(time * 12) > 0 ? GOLD : '#ffffff', 'left');
     else if (P.hintS > 0) outlinedText('Belum penuh!', 274, 93, 14, '#ff9d9d', 'left');
     // pemasa pusingan
     const tg = ctx.createRadialGradient(W / 2, 34, 4, W / 2, 44, 34);
