@@ -454,7 +454,7 @@ const Game = (() => {
   ];
   // dua robot ciptaan: 'custom' (Robot Syahmi) dan 'custom2' (Robot Pemain 2)
   const CUSTOM_IDS = ['custom', 'custom2'];
-  const charById = id => (CUSTOM_IDS.includes(id) ? customChar(id) : (CHARS.find(c => c.id === id) || CHARS[0]));
+  const charById = id => (id === 'gabung' ? gabungChar() : CUSTOM_IDS.includes(id) ? customChar(id) : paintedChar(CHARS.find(c => c.id === id) || CHARS[0]));
 
   // ───────────── Bengkel Bina Robot (robot ciptaan sendiri) ─────────────
   const BUILD = {
@@ -501,6 +501,59 @@ const Game = (() => {
       jenis: `Robot ciptaan kamu sendiri! Badan ${b.ikon} ${b.nama.toLowerCase()}, saiz ${sz.ikon} ${sz.nama.toLowerCase()}`,
       power: pw, sup: SUPERS[c.sup] ? c.sup : undefined, size: Math.min(1.46, b.size * sz.k), veh: VEHICLES[c.veh] ? c.veh : 'car', d,
       stat: sz.st ? { hp: b.stat.hp * sz.st.hp, dmg: b.stat.dmg * sz.st.dmg, spd: b.stat.spd * sz.st.spd } : b.stat, fp: src.fp, fk: src.fk, sig: src.sig
+    };
+  }
+  // ───────────── 🎨 UBAH SUAI robot sedia ada (warna, aksesori, saiz) ─────────────
+  let paintDraft = null; // { id, data } semasa mengubah suai
+  const paintCache = {};
+  const isHex = v => /^#[0-9a-f]{6}$/i.test(v || '');
+  function paintData(id) { return paintDraft && paintDraft.id === id ? paintDraft.data : (Save.d && Save.d.paint && Save.d.paint[id]) || null; }
+  function paintedChar(c) {
+    const p = paintData(c.id);
+    if (!p) return c;
+    const key = JSON.stringify(p), hit = paintCache[c.id];
+    if (hit && hit.key === key && hit.src === c) return hit.c;
+    const d = Object.assign({}, c.d);
+    for (const k of ['main', 'metal', 'accent', 'glow', 'leg', 'leg2']) if (isHex(p[k])) d[k] = p[k];
+    if (p.gear) for (const [g] of BUILD.gear) { if (p.gear[g] === true) d[g] = c.d[g] || true; else if (p.gear[g] === false) delete d[g]; }
+    const sz = BUILD.sizes[p.sz];
+    const out = Object.assign({}, c, { d, painted: true });
+    if (sz && p.sz !== 'biasa') out.size = Math.min(1.46, c.size * sz.k);
+    if (sz && sz.st) out.stat = { hp: c.stat.hp * sz.st.hp, dmg: c.stat.dmg * sz.st.dmg, spd: c.stat.spd * sz.st.spd, en: c.stat.en };
+    paintCache[c.id] = { key, src: c, c: out };
+    return out;
+  }
+  // ───────────── 🤝 GABUNG ROBOT: 5 robot bercantum jadi satu robot gabungan gergasi ─────────────
+  const GB_PARTS = [['head', '🗣️', 'Kepala'], ['torso', '🛡️', 'Badan'], ['armF', '💪', 'Tangan Kanan'], ['armB', '🤜', 'Tangan Kiri'], ['leg', '🦵', 'Kaki']];
+  const GB_KEYS = ['head', 'torso', 'armF', 'armB', 'leg', 'pw', 'sup', 'veh'];
+  const GB_DEF = { nama: 'GABUNGAN PERKASA', head: 'perkasa', torso: 'perkasa', armF: 'perkasa', armB: 'perkasa', leg: 'perkasa', pw: 'perkasa', sup: 'perkasa', veh: 'perkasa' };
+  let gabungDraft = null;
+  const gbOk = id => !!id && id !== 'gabung' && (CUSTOM_IDS.includes(id) ? !!(Save.d && Save.d[id] && Save.d[id].built) : !!CHARS.find(c => c.id === id));
+  function gabungData() {
+    const g = Object.assign({}, GB_DEF, (Save.d && Save.d.gabung) || {}, gabungDraft || {});
+    for (const k of GB_KEYS) if (!gbOk(g[k])) g[k] = 'perkasa';
+    return g;
+  }
+  function gabungChar() {
+    const g = gabungData(), src = {};
+    for (const [k] of GB_PARTS) src[k] = charById(g[k]);
+    const combo = {};
+    for (const [k] of GB_PARTS) combo[k] = Object.assign({}, src[k].d);
+    // badan jadi asas; kepala, tangan & kaki dilukis ikut robot masing-masing
+    const d = Object.assign({}, combo.torso);
+    d.head = combo.head.head; d.bulk = Math.max(1.12, combo.torso.bulk || 1);
+    for (const k of ['tail', 'tentacles', 'claws', 'gauntlet', 'boxing']) delete d[k];
+    if (combo.leg.tail) d.tail = combo.leg.tail;
+    if (combo.leg.tentacles) d.tentacles = true;
+    d.combo = combo;
+    const list = Object.values(src), avg = k => list.reduce((a, c) => a + ((c.stat && c.stat[k]) || 1), 0) / list.length;
+    const P1 = charById(g.pw), S1 = charById(g.sup), V1 = charById(g.veh);
+    return {
+      id: 'gabung', gabung: true, nama: String(g.nama || GB_DEF.nama).toUpperCase().slice(0, BUILD.maxNama), ikon: '🤝', harga: 0,
+      jenis: `Robot GABUNGAN 5 robot! 🗣️ ${src.head.nama} • 🛡️ ${src.torso.nama} • 💪 ${src.armF.nama} • 🤜 ${src.armB.nama} • 🦵 ${src.leg.nama}`,
+      power: P1.power, sup: S1.sup || S1.power, superMult: Math.max(1.1, S1.superMult || 1), size: 1.4, veh: V1.veh || 'car', d,
+      stat: { hp: Math.min(1.5, avg('hp') * 1.18), dmg: Math.min(1.4, avg('dmg') * 1.12), spd: Math.min(1.25, avg('spd') * 0.97), en: Math.min(1.35, avg('en') * 1.1) },
+      fp: src.armF.fp, fk: src.leg.fk, sig: src.torso.sig, parts: g, partChars: src
     };
   }
   // 'ANY' = boleh guna jurus mana-mana robot (dipilih secara rawak setiap kali)
@@ -595,7 +648,7 @@ const Game = (() => {
   function playerDesign(cid) {
     const c = charById(cid || Save.d.char), d = Object.assign({}, c.d);
     const s = SKINS[Save.d.skin];
-    if (Save.d.skin > 0 && s && !c.custom) { d.main = s.main; d.accent = s.accent; d.glow = s.glow; }
+    if (Save.d.skin > 0 && s && !c.custom && !c.painted && !c.gabung) { d.main = s.main; d.accent = s.accent; d.glow = s.glow; }
     if (gloveOn()) d.gauntlet = true;
     return d;
   }
@@ -657,6 +710,66 @@ const Game = (() => {
     if (li.boss) tip = li.m.phase2 ? `⚠️ BOS ${li.m.nama}! Bila nyawa dia separuh, dia jadi ${li.m.phase2.nama}!` : `${li.wd.ikon} BOS ${li.wd.nama.toUpperCase()}! Guna ⭐ HYPER bila bar emas penuh!`;
     else if (!Save.d.iceTip) { tip = P.canIce ? '❄️ Tekan ❄️ untuk PELINDUNG AIS!' : '❄️ BARU! Beli PELINDUNG AIS di 🔧 Garaj (🪙 1200)!'; Save.d.iceTip = true; Save.save(); }
     else if (!Save.d.zoneTip) { tip = P.canZone ? '🌐 Tekan 🌐 untuk PELINDUNG KAWASAN BESAR!' : '🌐 BARU! Beli PELINDUNG KAWASAN BESAR di 🔧 Garaj (🪙 1050)!'; Save.d.zoneTip = true; Save.save(); }
+    // 🤝 robot gabungan: 5 robot datang & bercantum dahulu sebelum kiraan 3-2-1
+    if (charById(P.char).gabung) { startGabungFx(P); phaseT = -gabungFx.end; }
+  }
+  // ───── 🤝 animasi GABUNG: setiap robot datang dalam bentuk kenderaan & bercantum ke tempatnya ─────
+  let gabungFx = null;
+  const GB_ORDER = ['leg', 'torso', 'armB', 'armF', 'head'];
+  const GB_FLY = 0.42, GB_GAP = 0.34;
+  function gbPartY(f, k) { return f.y - (k === 'leg' ? 45 : k === 'head' ? 205 : k === 'torso' ? 120 : 140) * f.size; }
+  function startGabungFx(f) {
+    const c = charById(f.char);
+    if (!c.gabung) return;
+    const list = GB_ORDER.map((k, i) => ({ k, c: c.partChars[k], t0: 0.2 + i * GB_GAP, side: i % 2 ? 1 : -1, done: false }));
+    gabungFx = { t: 0, f, list, done: false, end: 0.2 + 4 * GB_GAP + GB_FLY + 0.55 };
+    f.hideParts = { head: 1, torso: 1, armF: 1, armB: 1, leg: 1 };
+  }
+  function updateGabungFx(dt) {
+    const G = gabungFx;
+    if (!G) return;
+    G.t += dt;
+    for (const it of G.list) {
+      if (!it.done && G.t >= it.t0 + GB_FLY) {
+        it.done = true;
+        if (G.f.hideParts) delete G.f.hideParts[it.k];
+        const y = gbPartY(G.f, it.k), gl = it.c.d.glow || '#ffffff';
+        sparks(G.f.x, y, gl, 16, 420); ring(G.f.x, y, 'rgba(255,255,255,', 90);
+        floatText(G.f.x + (it.k === 'armF' ? 90 : it.k === 'armB' ? -90 : 0), y - 30, 'KLIK!', gl, 26);
+        shake = Math.max(shake, 7); Sfx.play('block'); Sfx.play('step');
+      }
+    }
+    if (!G.done && G.list.every(x => x.done)) {
+      G.done = true; G.f.hideParts = null;
+      flash = Math.max(flash, 0.9); shake = Math.max(shake, 16);
+      const cy = G.f.y - 140 * G.f.size;
+      ring(G.f.x, cy, 'rgba(255,230,120,', 260); ring(G.f.x, cy, 'rgba(255,255,255,', 170);
+      for (const it of G.list) sparks(G.f.x, cy, it.c.d.glow || '#ffffff', 10, 650);
+      floatText(G.f.x, Math.max(170, G.f.y - 330 * G.f.size), '🤝 GABUNG!', GOLD, 64);
+      Sfx.play('transform'); Sfx.play('boom');
+    }
+    if (G.t >= G.end + 0.6) gabungFx = null;
+  }
+  function drawGabungFx() {
+    const G = gabungFx;
+    if (!G) return;
+    for (const it of G.list) {
+      const u = (G.t - it.t0) / GB_FLY;
+      if (u < 0 || u >= 1) continue;
+      const e = 1 - Math.pow(1 - u, 3), tx = G.f.x, ty = gbPartY(G.f, it.k);
+      const sx = tx + it.side * 620, sy = ty - 300;
+      const x = sx + (tx - sx) * e, y = sy + (ty - sy) * e - Math.sin(u * Math.PI) * 90;
+      // jejak cahaya
+      ctx.save(); ctx.globalAlpha = 0.55; ctx.strokeStyle = it.c.d.glow || '#ffffff'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + it.side * 140 * (1 - u), y - 70 * (1 - u)); ctx.stroke(); ctx.restore();
+      const vf = { x, y: y + 30, facing: -it.side, size: 0.5 * (1 - 0.35 * u), d: it.c.d, veh: it.c.veh || 'car', t: time, wheelA: time * 14, thrust: 1, vtilt: 0, pose: G.f.pose };
+      Robot.drawVehicle(ctx, vf);
+      if (u > 0.75) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (u - 0.75) * 3; Robot.drawVehicle(ctx, vf, 'ghost'); ctx.restore(); }
+    }
+    if (G.done && G.t < G.end + 0.6) {
+      const k = (G.t - (G.list[G.list.length - 1].t0 + GB_FLY)) / 1.0;
+      if (k < 1) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 * (1 - k); Robot.draw(ctx, G.f, 'ghost'); ctx.restore(); }
+    }
   }
   function showMenu() {
     scene = 'menu'; phase = 'none'; theme = 1;
@@ -669,7 +782,7 @@ const Game = (() => {
   function refreshLook() { if (P) { P.d = playerDesign(P.char); P.power = gloveOn() ? 'kosmik' : charById(P.char).power; P.supPower = charById(P.char).sup || charById(P.char).power; } }
   function resetFx() {
     parts = []; floats = []; projs = []; banner = null; shake = 0; hitStop = 0; slow = 1; slowT = 0; flash = 0; bolt = 0; dark = 0; nextBolt = rnd(4, 8);
-    superSeq = null; camZ = 1;
+    superSeq = null; camZ = 1; gabungFx = null;
     clouds = [];
     for (let i = 0; i < 6; i++) clouds.push({ x: rnd(-100, W), y: rnd(50, 230), s: rnd(0.6, 1.4), v: rnd(5, 16) });
     drops = [];
@@ -4119,6 +4232,7 @@ const Game = (() => {
     time += dtReal;
     updateAmbience(dtReal);
     if (paused || frozen) return;
+    updateGabungFx(dtReal);
     if (scene !== 'fight') {
       if (P) stepFighter(P, null, dtReal, false);
       updateParts(dtReal);
@@ -5294,7 +5408,9 @@ const Game = (() => {
 
   function drawBanner() {
     if (phase === 'intro' || (phase === 'fight' && phaseT < 4.1)) {
-      if (phaseT < 1.5) {
+      if (phaseT < 0) {
+        // 🤝 animasi gabung sedang berjalan
+      } else if (phaseT < 1.5) {
         const u = Math.min(1, phaseT / 0.3);
         outlinedText((levelInfo(level).boss ? '👑 BOS • ' : '') + 'PERINGKAT ' + level, W / 2 + (1 - u) * -400, 210, 64, '#ffd23f', 'center', null, 900);
         outlinedText(P.name + '  VS  ' + E.name, W / 2 + (1 - u) * 400, 275, 30, '#ffffff', 'center', null, 900);
@@ -5358,6 +5474,7 @@ const Game = (() => {
       const gk = P.vehicle ? 1 : Math.min(1, 1.26 / P.size);
       ctx.save(); if (gk < 1) { ctx.translate(P.x, GROUND); ctx.scale(gk, gk); ctx.translate(-P.x, -GROUND); }
       drawShadow(P); if (P.vehicle) Robot.drawVehicle(ctx, P); else Robot.draw(ctx, P);
+      drawGabungFx();
       ctx.restore();
     }
     drawParts();
@@ -6018,6 +6135,7 @@ const Game = (() => {
     drawGroundParts();
     drawSuperBack();
     for (const f of order) drawFighter(f);
+    drawGabungFx();
     for (const f of order) drawIceShield(f);
     for (const f of order) drawZone(f);
     drawSuperFront();
@@ -6062,17 +6180,34 @@ const Game = (() => {
       if (fx) { sparks(250, GROUND - 170, P.d.glow, 16, 420); ring(250, GROUND - 170, 'rgba(255,255,255,', 120); }
     },
     endCustomPreview() { customDraft = null; },
+    // 🤝 pratonton robot gabungan (draf) & main animasi gabung
+    previewGabung(draft, anim) {
+      gabungDraft = draft ? JSON.parse(JSON.stringify(draft)) : null;
+      showGarage('gabung');
+      if (anim) startGabungFx(P); else { sparks(250, GROUND - 190, P.d.glow, 12, 380); }
+    },
+    endGabungPreview() { gabungDraft = null; },
+    playGabung() { if (P && charById(P.char).gabung) startGabungFx(P); },
+    GB_PARTS, GB_DEF,
+    // 🎨 pratonton ubah suai robot sedia ada
+    previewPaint(id, data, fx) {
+      paintDraft = data ? { id, data: JSON.parse(JSON.stringify(data)) } : null;
+      showGarage(id);
+      if (fx) { sparks(250, GROUND - 170, P.d.glow, 14, 400); ring(250, GROUND - 170, 'rgba(255,255,255,', 110); }
+    },
+    endPaintPreview() { paintDraft = null; },
+    baseChar: id => CHARS.find(c => c.id === id) || null,
     charInfo(id) {
       const c = charById(id);
       if (c.power === 'semua') {
         const others = CHARS.filter(x => x.power !== 'semua' && !x.secret), names = slot => others.map(x => MOVES[x[slot]].name.replace(/!$/, '').toLowerCase()).join(', ');
-        const vh = VEHICLES[c.veh] || VEHICLES.car;
+        const vh = VEHICLES[c.veh] || VEHICLES.car, sS = c.sup && SUPERS[c.sup] ? c.sup : 'gerhana';
         return Object.assign({}, c, {
           vehName: vh.nama, vehIkon: vh.ikon, vehGun: vh.n1, vehWeapon: vh.n2,
           fpName: 'SEMUA JURUS ▶👊!', fpDesc: 'Rawak: ' + names('fp'), fkName: 'SEMUA JURUS ▶🦶!', fkDesc: 'Rawak: ' + names('fk'),
           sigName: 'SEMUA KOMBO KHAS!', sigDesc: 'Rawak: ' + names('sig'),
           powerName: 'Semua Kuasa', powerIkon: '👑', powerDesc: 'Setiap tekan ⚡ guna kuasa seterusnya: ' + POWER_IDS.map(id => POWERS[id].ikon).join(' '),
-          superName: SUP_NAMA[c.sup || 'gerhana'], superIkon: SUPERS[c.sup || 'gerhana'].ikon, superDesc: SUPERS[c.sup || 'gerhana'].desc
+          superName: SUP_NAMA[sS] || (POWERS[sS] && POWERS[sS].sup) || SUPERS[sS].nama, superIkon: SUPERS[sS].ikon, superDesc: SUPERS[sS].desc
         });
       }
       const pw = POWERS[c.power], vh = VEHICLES[c.veh] || VEHICLES.car;

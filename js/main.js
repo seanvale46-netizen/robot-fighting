@@ -346,7 +346,7 @@
   // ───────────── Pilih robot ─────────────
   let viewChar = Save.d.char;
   const pct = (v, lo, hi) => Math.round(Math.max(0.08, Math.min(1, (v - lo) / (hi - lo))) * 100);
-  function openSelect() {
+  function openSelect(viewId) {
     // robot istimewa terbuka percuma selepas mengalahkan peringkat tertentu
     for (const c of Game.CHARS) {
       if (c.unlockLevel && (c.unlockLevel >= FAY_FIRST ? reachFor(c.unlockLevel) : Save.d.maxLevel) > c.unlockLevel && !Save.d.chars.includes(c.id)) {
@@ -354,8 +354,9 @@
         setTimeout(() => toast(`${c.ikon} ${c.nama} terbuka! Kamu sudah kalahkan Peringkat ${c.unlockLevel}.`), 300);
       }
     }
-    viewChar = Save.d.char;
+    viewChar = viewId || Save.d.char;
     Game.showGarage(viewChar);
+    if (viewChar === 'gabung') Game.playGabung();
     buildSelect();
     refreshInfo();
     show('scr-select');
@@ -377,6 +378,18 @@
         });
         grid.appendChild(b);
       }
+      // 🤝 kad robot gabungan
+      const gb = !!(Save.d.gabung && Save.d.gabung.built), gc = gb ? Game.charInfo('gabung') : null;
+      const b = document.createElement('button');
+      b.className = 'char-card build gabung' + (viewChar === 'gabung' ? ' view' : '') + (Save.d.char === 'gabung' ? ' mine' : '');
+      b.style.setProperty('--m', gc ? gc.d.main : '#ff9f1c'); b.style.setProperty('--a', gc ? gc.d.accent : '#ffd23f');
+      b.innerHTML = `<span class="cc-sw">🤝</span><span><b>${gc ? gc.nama : 'GABUNG ROBOT'}</b><small>${!gc ? 'Gabung 5 robot jadi 1! ✨' : Save.d.char === 'gabung' ? '✔ Dipilih' : 'Robot gabungan'}</small></span>`;
+      b.addEventListener('click', () => {
+        Sfx.play('click');
+        if (!gb) { openGabung(); return; }
+        viewChar = 'gabung'; Game.showGarage('gabung'); Game.playGabung(); buildSelect();
+      });
+      grid.appendChild(b);
     };
     let buildCardDone = false;
     for (const c of Game.CHARS) {
@@ -392,7 +405,8 @@
       }
       const b = document.createElement('button');
       b.className = 'char-card' + (c.id === viewChar ? ' view' : '') + (c.id === Save.d.char ? ' mine' : '') + (own ? '' : ' lock') + (c.unlockLevel ? ' boss' : '');
-      b.style.setProperty('--m', c.d.main); b.style.setProperty('--a', c.d.accent);
+      const pc = own ? Game.charInfo(c.id).d : c.d;
+      b.style.setProperty('--m', pc.main); b.style.setProperty('--a', pc.accent);
       b.innerHTML = `<span class="cc-sw">${c.ikon}</span><span><b>${c.nama}</b><small>${c.id === Save.d.char ? '✔ Dipilih' : own ? 'Milik kamu' : '🔒 🪙 ' + c.harga + (c.unlockLevel ? ` atau kalahkan Peringkat ${c.unlockLevel}` : '')}</small></span>`;
       b.addEventListener('click', () => { Sfx.play('click'); viewChar = c.id; Game.showGarage(c.id); buildSelect(); });
       grid.appendChild(b);
@@ -413,7 +427,8 @@
         <span class="mk">🔄 Tukar</span><span><b>${ci.vehIkon} ${ci.vehName}</b> 👊 ${ci.vehGun}, 🦶 ${ci.vehWeapon}, ▶👊 rempuh</span>
       </div>`;
     const act = $('sel-action');
-    $('sel-build').classList.toggle('hidden', !SLOTS.some(x => x.id === viewChar));
+    $('sel-build').classList.toggle('hidden', !SLOTS.some(x => x.id === viewChar) && viewChar !== 'gabung');
+    $('sel-paint').classList.toggle('hidden', !(own && Game.baseChar(viewChar)));
     if (viewChar === Save.d.char) { act.textContent = '✔ Dipilih'; act.disabled = true; act.className = 'btn green'; }
     else if (own) { act.textContent = '✔ Pilih robot ini'; act.disabled = false; act.className = 'btn blue'; }
     else { act.innerHTML = `🔓 Beli 🪙 ${ci.harga}`; act.disabled = false; act.className = 'btn ' + (Save.d.coins >= ci.harga ? 'primary' : 'locked'); }
@@ -433,7 +448,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 47;
+  const APP_V = 48;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -460,8 +475,15 @@
   const B = Game.BUILD;
   // dua robot ciptaan, setiap satu ada butang sendiri di atas menu
   const SLOTS = [{ id: 'custom', label: 'Robot Syahmi', ikon: '🛠️' }, { id: 'custom2', label: 'Robot Pemain 2', ikon: '🔧' }];
-  let draft = null, bdTab = 'head', bdSlot = 'custom';
-  const previewDraft = (d, veh, fx) => Game.previewCustom(d, veh, fx, bdSlot);
+  let draft = null, bdTab = 'head', bdSlot = 'custom', bdMode = 'custom';
+  const previewDraft = (d, veh, fx) => bdMode === 'gabung' ? Game.previewGabung(d, false) : bdMode === 'paint' ? Game.previewPaint(bdSlot, d, fx) : Game.previewCustom(d, veh, fx, bdSlot);
+  const TABS_CUSTOM = $('bd-tabs').innerHTML;
+  const endPreviews = () => { Game.endCustomPreview(); Game.endGabungPreview(); Game.endPaintPreview(); };
+  function setBdMode(m, tabs) {
+    bdMode = m;
+    $('bd-tabs').innerHTML = m === 'custom' ? TABS_CUSTOM : tabs;
+    $('scr-build').querySelector('.bd-name').classList.toggle('hidden', m === 'paint');
+  }
   // saiz istimewa (🏔️ Super Gergasi) terbuka selepas kalahkan peringkat tertentu
   const szOpen = z => !z.lvl || Save.d.maxLevel > z.lvl;
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -488,6 +510,7 @@
   const rpick = a => a[Math.floor(Math.random() * a.length)];
   const randName = () => rpick(B.nama1) + ' ' + rpick(B.nama2);
   function openBuild(slot) {
+    setBdMode('custom');
     bdSlot = SLOTS.some(x => x.id === slot) ? slot : 'custom';
     const sl = SLOTS.find(x => x.id === bdSlot);
     $('bd-title').textContent = `${sl.ikon} ${sl.label.toUpperCase()}`;
@@ -507,6 +530,8 @@
   }
   function renderBuild() {
     document.querySelectorAll('#bd-tabs .tab').forEach(t => t.classList.toggle('on', t.dataset.tab === bdTab));
+    if (bdMode === 'gabung') { renderGabung(); return; }
+    if (bdMode === 'paint') { renderPaint(); return; }
     const box = $('bd-opts');
     const opt = (on, ikon, label, extra, cls) => `<button class="bd-opt${on ? ' on' : ''}${cls ? ' ' + cls : ''}" ${extra}><span>${ikon}</span><small>${label}</small></button>`;
     let h = '';
@@ -554,6 +579,8 @@
   $('bd-opts').addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t || !draft) return;
     const ds = t.dataset;
+    if (bdMode === 'gabung') { gabungClick(ds); return; }
+    if (bdMode === 'paint') { paintClick(ds); return; }
     if (ds.head) draft.head = ds.head;
     else if (ds.body) draft.body = ds.body;
     else if (ds.sz) {
@@ -585,11 +612,12 @@
     previewDraft(draft, false, false);
   });
   $('bd-opts').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.pick && draft) { Sfx.play('click'); previewDraft(draft, false, true); } });
-  document.querySelectorAll('#bd-tabs .tab').forEach(t => t.addEventListener('click', () => {
+  $('bd-tabs').addEventListener('click', e => {
+    const t = e.target.closest('.tab'); if (!t || !draft) return;
     bdTab = t.dataset.tab; Sfx.play('click');
-    previewDraft(draft, bdTab === 'veh', false);
+    if (bdMode === 'custom') previewDraft(draft, bdTab === 'veh', false);
     renderBuild();
-  }));
+  });
   const cleanName = v => String(v || '').toUpperCase().replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, B.maxNama);
   function showName() {
     const el = $('bd-nama-txt'), n = draft.nama.length;
@@ -602,8 +630,10 @@
     if (v != null && cleanName(v)) { draft.nama = cleanName(v); showName(); }
     if (window.scrollY) window.scrollTo(0, 0);
   });
-  $('bd-nama-r').addEventListener('click', () => { draft.nama = randName(); showName(); Sfx.play('click'); });
+  $('bd-nama-r').addEventListener('click', () => { draft.nama = bdMode === 'gabung' ? randGbName() : randName(); showName(); Sfx.play('click'); });
   $('bd-rand').addEventListener('click', () => {
+    if (bdMode === 'gabung') { gabungRandom(); return; }
+    if (bdMode === 'paint') { paintRandom(); return; }
     const open = Game.POWER_IDS.filter(powerOpen);
     draft.head = rpick(B.heads)[0]; draft.body = rpick(Object.keys(B.bodies));
     for (const k of ['main', 'metal', 'accent', 'glow']) draft[k] = rpick(B.colors[k]);
@@ -618,6 +648,8 @@
     renderBuild();
   });
   $('bd-save').addEventListener('click', () => {
+    if (bdMode === 'gabung') { gabungSave(); return; }
+    if (bdMode === 'paint') { paintSave(); return; }
     draft.nama = cleanName(draft.nama) || 'ROBOT SAYA';
     draft.built = true;
     Save.d[bdSlot] = clone(draft);
@@ -628,7 +660,161 @@
     toast(`🛠️ ${draft.nama} siap dibina!`);
     openSelect();
   });
-  $('bd-back').addEventListener('click', () => { Sfx.play('click'); Game.endCustomPreview(); openSelect(); });
+  $('bd-back').addEventListener('click', () => { Sfx.play('click'); const back = bdMode === 'paint' ? bdSlot : bdMode === 'gabung' && Save.d.gabung && Save.d.gabung.built ? 'gabung' : null; endPreviews(); openSelect(back); });
+
+  // ───────────── 🤝 GABUNG ROBOT: pilih 5 robot milik kamu untuk bercantum ─────────────
+  const GB_TABS = '<button class="tab on" data-tab="head">🗣️ Kepala</button><button class="tab" data-tab="torso">🛡️ Badan</button>' +
+    '<button class="tab" data-tab="arms">💪 Tangan</button><button class="tab" data-tab="leg">🦵 Kaki</button><button class="tab" data-tab="gbpower">⚡ Kuasa &amp; 🔄</button>';
+  const GB_NAMA = ['GABUNGAN', 'MEGA', 'TITAN', 'ULTRA', 'RAKSASA', 'MAHA', 'GERGASI'];
+  const randGbName = () => rpick(GB_NAMA) + ' ' + rpick(B.nama1) + (Math.random() < 0.5 ? ' ' + rpick(B.nama2) : '');
+  // robot yang boleh digabung: robot milik kamu + robot ciptaan yang sudah dibina
+  const gbOwned = () => Game.CHARS.filter(c => owns(c.id)).map(c => c.id).concat(SLOTS.filter(x => Save.d[x.id] && Save.d[x.id].built).map(x => x.id));
+  const gbPartIds = () => [...new Set(Game.GB_PARTS.map(([k]) => draft[k]))];
+  function gbFix() {
+    const ok = gbOwned();
+    for (const [k] of Game.GB_PARTS) if (!ok.includes(draft[k])) draft[k] = ok[0] || 'perkasa';
+    const ids = gbPartIds();
+    for (const k of ['pw', 'sup', 'veh']) if (!ids.includes(draft[k])) draft[k] = draft.torso;
+  }
+  function openGabung() {
+    setBdMode('gabung', GB_TABS);
+    bdSlot = 'gabung';
+    $('bd-title').textContent = '🤝 GABUNG ROBOT';
+    draft = Object.assign(clone(Game.GB_DEF), Save.d.gabung ? clone(Save.d.gabung) : {});
+    if (!Save.d.gabung) { const o = gbOwned(); Game.GB_PARTS.forEach(([k], i) => { draft[k] = o[i % o.length]; }); draft.pw = draft.sup = draft.veh = draft.torso; }
+    gbFix();
+    bdTab = 'head';
+    showName();
+    Game.previewGabung(draft, true);
+    renderBuild();
+    show('scr-build');
+    if (gbOwned().length < 3) setTimeout(() => toast('💡 Beli atau bina lebih banyak robot supaya gabungan lebih hebat! Robot yang sama boleh dipakai lebih sekali.'), 600);
+  }
+  function renderGabung() {
+    const box = $('bd-opts');
+    const own = gbOwned(), ci = id => Game.charInfo(id);
+    const card = (k, id, sub) => { const c = ci(id); return `<button class="bd-opt gb-opt${draft[k] === id ? ' on' : ''}" data-gp="${k}" data-id="${id}" style="--m:${c.d.main};--a:${c.d.accent}"><span>${c.ikon}</span><small><b>${c.nama}</b>${sub ? '<br>' + sub : ''}</small></button>`; };
+    const grid = k => '<div class="bd-grid gb-grid">' + own.map(id => card(k, id)).join('') + '</div>';
+    const play = '<div class="gb-top"><button class="btn primary small" data-gplay="1">▶ Tengok GABUNG!</button><span class="gb-sum">' +
+      Game.GB_PARTS.map(([k, ik]) => `${ik} ${ci(draft[k]).ikon}`).join(' &nbsp;') + '</span></div>';
+    let h = play;
+    if (bdTab === 'head') h += '<div class="bd-h">🗣️ Kepala gabungan datang dari robot:</div>' + grid('head');
+    else if (bdTab === 'torso') h += '<div class="bd-h">🛡️ Badan (dada, jet, jubah) datang dari robot:</div>' + grid('torso');
+    else if (bdTab === 'arms') h += '<div class="bd-h">💪 Tangan Kanan (depan) dari robot:</div>' + grid('armF') + '<div class="bd-h">🤜 Tangan Kiri (belakang) dari robot:</div>' + grid('armB');
+    else if (bdTab === 'leg') h += '<div class="bd-h">🦵 Kaki datang dari robot:</div>' + grid('leg');
+    else {
+      const ids = gbPartIds();
+      const row = (k, label, sub) => `<div class="bd-h">${label}</div><div class="bd-grid gb-grid">` + ids.map(id => card(k, id, sub(ci(id)))).join('') + '</div>';
+      h += row('pw', '⚡ Kuasa dari robot mana? (hanya robot dalam gabungan)', c => `${c.powerIkon} ${c.powerName}`) +
+        row('sup', '⭐ HYPER dari robot mana?', c => `${c.superIkon} ${c.superName}`) +
+        row('veh', '🔄 Tukar bentuk jadi kenderaan robot mana?', c => `${c.vehIkon} ${c.vehName}`);
+      const g = Game.charInfo('gabung');
+      h += `<div class="bd-moves">Jurus gabungan: ▶👊 <b>${g.fpName}</b> (tangan kanan) • ▶🦶 <b>${g.fkName}</b> (kaki) • 🦶👊 <b>${g.sigName}</b> (badan)</div>`;
+    }
+    box.innerHTML = h;
+  }
+  function gabungClick(ds) {
+    if (ds.gplay) { Sfx.play('transform'); Game.previewGabung(draft, true); return; }
+    if (!ds.gp || !ds.id) return;
+    draft[ds.gp] = ds.id;
+    gbFix();
+    Sfx.play('click');
+    const part = Game.GB_PARTS.some(([k]) => k === ds.gp);
+    Game.previewGabung(draft, part);
+    renderBuild();
+  }
+  function gabungRandom() {
+    const o = gbOwned();
+    for (const [k] of Game.GB_PARTS) draft[k] = rpick(o);
+    const ids = gbPartIds();
+    draft.pw = rpick(ids); draft.sup = rpick(ids); draft.veh = rpick(ids);
+    draft.nama = randGbName(); showName();
+    Sfx.play('transform');
+    Game.previewGabung(draft, true);
+    renderBuild();
+  }
+  function gabungSave() {
+    draft.nama = cleanName(draft.nama) || Game.GB_DEF.nama;
+    draft.built = true;
+    gbFix();
+    Save.d.gabung = clone(draft);
+    if (!Save.d.chars.includes('gabung')) Save.d.chars.push('gabung');
+    Save.d.char = 'gabung'; Save.save();
+    Game.endGabungPreview();
+    Sfx.play('buy');
+    toast(`🤝 ${draft.nama} siap digabung! Tekan ▶ LAWAN untuk tengok robot bercantum.`);
+    openSelect('gabung');
+  }
+
+  // ───────────── 🎨 UBAH SUAI: tukar warna, aksesori & saiz mana-mana robot milik kamu ─────────────
+  const PAINT_TABS = '<button class="tab on" data-tab="pcolor">🎨 Warna</button><button class="tab" data-tab="pgear">🧩 Aksesori</button><button class="tab" data-tab="psize">📏 Saiz</button>';
+  function openPaint(id) {
+    const base = Game.baseChar(id);
+    if (!base || !owns(id)) return;
+    setBdMode('paint', PAINT_TABS);
+    bdSlot = id;
+    $('bd-title').textContent = `🎨 ${base.nama}`;
+    draft = Save.d.paint && Save.d.paint[id] ? clone(Save.d.paint[id]) : {};
+    bdTab = 'pcolor';
+    Game.previewPaint(id, draft, false);
+    renderBuild();
+    show('scr-build');
+  }
+  function renderPaint() {
+    const base = Game.baseChar(bdSlot), bd = base.d, box = $('bd-opts');
+    const opt = (on, ikon, label, extra) => `<button class="bd-opt${on ? ' on' : ''}" ${extra}><span>${ikon}</span><small>${label}</small></button>`;
+    let h = '';
+    if (bdTab === 'pcolor') {
+      const row = (key, label, fb) => {
+        const val = draft[key] || bd[key] || (fb && (draft[fb] || bd[fb])) || '#ffffff';
+        const own = !B.colors[key].includes(val);
+        return `<div class="bd-sw-row"><b>${label}</b><label class="bd-sw pick${own ? ' on' : ''}" style="--c:${own ? val : '#fff'}" aria-label="${label} pilih sendiri"><input type="color" data-pick="${key}" value="${val}"></label>` +
+          B.colors[key].map(c => `<button class="bd-sw${val === c ? ' on' : ''}" style="--c:${c}" data-ck="${key}" data-c="${c}" aria-label="${label} ${c}"></button>`).join('') + '</div>';
+      };
+      h = '<div class="gb-top"><span class="bd-h">Tekan warna untuk cat robot ini. 🌈 = campur warna sendiri.</span><button class="btn gray small" data-preset="reset">↺ Rupa asal</button></div>' +
+        row('main', '🎨 Badan') + row('metal', '🔩 Besi') + row('accent', '✨ Hiasan') + row('glow', '💡 Cahaya') + row('leg', '🦵 Kaki', 'main') + row('leg2', '🦵 Kaki 2', 'accent');
+    } else if (bdTab === 'pgear') {
+      const on = g => (draft.gear && draft.gear[g] != null) ? draft.gear[g] : !!bd[g];
+      h = '<div class="bd-h">Aksesori (tekan untuk pasang / tanggal):</div><div class="bd-grid c4">' +
+        B.gear.map(([g, ik, nm]) => opt(on(g), ik, nm + (on(g) ? ' ✔' : ''), `data-pgear="${g}"`)).join('') + '</div>';
+    } else {
+      h = '<div class="bd-h">📏 Saiz robot (hanya rupa; Super Gergasi lebih kuat sedikit):</div><div class="bd-grid c4">' +
+        Object.entries(B.sizes).filter(([id]) => id !== 'kecil' || true).map(([id, z]) => opt((draft.sz || 'biasa') === id, z.ikon, z.nama + (szOpen(z) ? '' : `<br>🔒 Kalahkan Peringkat ${z.lvl}`), `data-psz="${id}"`)).join('') + '</div>';
+    }
+    box.innerHTML = h;
+  }
+  function paintClick(ds) {
+    if (ds.preset === 'reset') { draft = {}; Sfx.play('transform'); Game.previewPaint(bdSlot, draft, true); renderBuild(); return; }
+    if (ds.ck) draft[ds.ck] = ds.c;
+    else if (ds.pgear) {
+      const bd = Game.baseChar(bdSlot).d, cur = (draft.gear && draft.gear[ds.pgear] != null) ? draft.gear[ds.pgear] : !!bd[ds.pgear];
+      draft.gear = draft.gear || {}; draft.gear[ds.pgear] = !cur;
+    } else if (ds.psz) {
+      const z = B.sizes[ds.psz];
+      if (z && !szOpen(z)) { Sfx.play('wrong'); toast(`🔒 ${z.ikon} ${z.nama} terbuka selepas kamu kalahkan Peringkat ${z.lvl}!`); return; }
+      draft.sz = ds.psz;
+    } else return;
+    Sfx.play('click');
+    Game.previewPaint(bdSlot, draft, true);
+    renderBuild();
+  }
+  function paintRandom() {
+    for (const k of ['main', 'metal', 'accent', 'glow']) draft[k] = rpick(B.colors[k]);
+    if (Math.random() < 0.5) { draft.leg = rpick(B.colors.leg); draft.leg2 = rpick(B.colors.leg2); } else { delete draft.leg; delete draft.leg2; }
+    Sfx.play('transform');
+    Game.previewPaint(bdSlot, draft, true);
+    renderBuild();
+  }
+  function paintSave() {
+    Save.d.paint = Save.d.paint || {};
+    if (Object.keys(draft).length) Save.d.paint[bdSlot] = clone(draft); else delete Save.d.paint[bdSlot];
+    Save.save();
+    Game.endPaintPreview();
+    Sfx.play('buy');
+    const c = Game.baseChar(bdSlot);
+    toast(Object.keys(draft).length ? `🎨 ${c.nama} siap diubah suai!` : `↺ ${c.nama} kembali ke rupa asal.`);
+    openSelect(bdSlot);
+  }
 
   // ───────────── Senarai jurus & kombo ─────────────
   let comboReturn = 'scr-menu';
@@ -732,7 +918,9 @@
   on('btn-build', () => { Sfx.play('click'); openBuild('custom'); });
   on('btn-build1', () => { Sfx.play('click'); openBuild('custom'); });
   on('btn-build2', () => { Sfx.play('click'); openBuild('custom2'); });
-  on('sel-build', () => { Sfx.play('click'); openBuild(viewChar); });
+  on('sel-build', () => { Sfx.play('click'); if (viewChar === 'gabung') openGabung(); else openBuild(viewChar); });
+  on('sel-paint', () => { Sfx.play('click'); openPaint(viewChar); });
+  on('btn-gabung', () => { Sfx.play('click'); openGabung(); });
   on('btn-learn', () => { Sfx.play('click'); Rehat.start(true); });
   on('btn-parent', () => { Sfx.play('click'); openGate(); });
   on('btn-combos', () => { Sfx.play('click'); openCombos('scr-menu'); });

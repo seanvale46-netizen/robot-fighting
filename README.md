@@ -102,6 +102,30 @@ Cipta robot sendiri! Ada **dua** robot ciptaan, masing-masing dengan butang send
 
 Tekan kotak nama **✏️ Tukar nama** untuk menaip nama, boleh panjang sampai 50 huruf (atau tekan **🎲 Nama**), tekan **🎲 Rawak** untuk robot rawak, kemudian butang hijau **✔ SIMPAN** di bahagian atas kanan. Robot ciptaan terus dipilih untuk bertarung. Tekan **🛠️ Ubah** di skrin Pilih Robot untuk mengubahnya bila-bila masa. Cat dari Garaj tidak menukar warna robot ciptaan (warnanya dipilih di bengkel).
 
+### 🤝 Gabung Robot
+
+Gabungkan **5 robot milik kamu jadi satu robot gabungan gergasi** (rekaan asli Robo Perkasa). Tekan **🤝 Gabung Robot** di menu utama, atau kad **🤝 GABUNG ROBOT** dalam 🤖 Pilih Robot.
+
+| Tab | Pilihan |
+|---|---|
+| 🗣️ Kepala | Kepala gabungan datang dari robot mana |
+| 🛡️ Badan | Badan (dada, jet, jubah, pedang belakang) dari robot mana; jurus 🦶👊 ikut robot badan |
+| 💪 Tangan | 💪 Tangan Kanan (jurus ▶👊 ikut robot ini) dan 🤜 Tangan Kiri, setiap satu dari robot berlainan |
+| 🦵 Kaki | Kaki (dan ekor, jika ada) dari robot mana; jurus ▶🦶 ikut robot kaki |
+| ⚡ Kuasa & 🔄 | Pilih kuasa ⚡, HYPER ⭐ dan kenderaan 🔄 daripada robot yang ada dalam gabungan |
+
+Robot yang sama boleh dipakai lebih sekali, dan robot ciptaan Bengkel juga boleh digabung. Setiap bahagian kekal dengan rupa dan warna robot asalnya. Robot gabungan sangat besar, dan nyawa serta kuasanya ialah purata 5 robot itu ditambah bonus gabungan. Bila bertarung, kelima-lima robot datang dalam bentuk kenderaan dan bercantum satu demi satu (kaki, badan, tangan, kepala) dengan bunyi **KLIK!**, kemudian **🤝 GABUNG!** sebelum kiraan 3-2-1. Tekan **▶ Tengok GABUNG!** dalam pembina untuk tengok animasi itu bila-bila masa.
+
+### 🎨 Ubah Suai semua robot
+
+Setiap robot milik kamu boleh diubah suai: pilih robot dalam 🤖 Pilih Robot, kemudian tekan **🎨 Ubah**.
+
+- **🎨 Warna:** badan, besi, hiasan, cahaya, kaki dan kaki 2 (🌈 untuk apa-apa warna sendiri). **↺ Rupa asal** kembali ke warna asal.
+- **🧩 Aksesori:** pasang atau tanggal jet, pod roket, pedang, duri, cakar, ekor dan sarung tinju.
+- **📏 Saiz:** Kecil, Biasa, Besar, Gergasi, atau 🏔️ Super Gergasi selepas kalahkan Peringkat 10.
+
+Rupa baharu dipakai dalam menu, garaj, pertarungan dan robot gabungan.
+
 ### 🔄 Tukar bentuk jadi kenderaan
 
 Setiap robot boleh **bertukar bentuk** jadi kenderaan (rekaan asli) yang **bersenjata**. Tekan **🔄 Tukar** sekali lagi untuk kembali jadi robot.

@@ -513,3 +513,14 @@ button:disabled { cursor: default; }
 .map-world.thumb { background-size: cover; background-position: center 75%; box-shadow: 0 .3em .8em rgba(0,0,0,.45), inset 0 0 0 .1em rgba(255,255,255,.08); }
 .map-world h3 { text-shadow: 0 2px 3px rgba(0,0,0,.8); }
 .map-node .st { text-shadow: 0 1px 2px #000; }
+
+/* 🤝 Gabung Robot & 🎨 Ubah Suai */
+.gb-top { display: flex; align-items: center; justify-content: space-between; gap: .5em; flex-wrap: wrap; }
+.gb-sum { font-size: .9em; letter-spacing: .02em; }
+.bd-grid.gb-grid { grid-template-columns: repeat(auto-fill, minmax(6.2em, 1fr)); }
+.gb-opt { border-left: .3em solid var(--m, #4ea4ff); }
+.gb-opt small b { display: block; overflow-wrap: anywhere; }
+.char-card.build.gabung { border-color: rgba(255,159,28,.75); background: linear-gradient(135deg, rgba(255,159,28,.18), rgba(255,210,63,.08)); }
+.char-card.build.gabung.view { border-color: #ffb020; }
+#scr-select .select-panel .row { flex-wrap: nowrap; gap: .5em; }
+#scr-select .select-panel .row .btn { white-space: nowrap; }

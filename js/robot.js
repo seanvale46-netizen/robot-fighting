@@ -708,19 +708,29 @@ const Robot = (() => {
     if (f.rot) { ctx.translate(0, -150); ctx.rotate(-f.rot); ctx.translate(0, 150); }
     if (f.koA) { ctx.translate(-20, 0); ctx.rotate(-f.koA); ctx.translate(20, 0); }
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    if (d.cape && !mode) drawCape(ctx, J, f.t || 0);
-    if (d.tail) drawTail(ctx, J, pb, f.t, typeof d.tail === 'string' ? d.tail : null);
-    if (d.tentacles || d.head === 'jelly') drawTentacles(ctx, J, pb, f.t);
-    drawArm(ctx, J.shB, J.aB, pb, d, false, f);
-    drawPad(ctx, J.shB, J.aB, J.L, pb, d, false);
-    drawLeg(ctx, J.hpB, J.lB, pb, J.gB);
-    if (d.jet) drawJet(ctx, J, pf, f);
-    if (d.pods || d.sword) drawBackGear(ctx, J, pf, d);
-    drawLeg(ctx, J.hpF, J.lF, pf, J.gF);
-    drawTorso(ctx, J, pf, d, f);
-    drawHead(ctx, J, pf, d, f);
-    drawArm(ctx, J.shF, J.aF, pf, d, true, f);
-    drawPad(ctx, J.shF, J.aF, J.L, pf, d, true);
+    // 🤝 ROBOT GABUNGAN: setiap bahagian (kepala, badan, tangan, kaki) ikut rupa & warna robot asalnya
+    const C = d.combo, hid = f.hideParts || null;
+    const pd = k => (C && C[k]) || d;
+    const pp = (k, back) => (mode || !C || !C[k]) ? (back ? pb : pf) : (back ? pal(C[k]).back : pal(C[k]).front);
+    const show = k => !hid || !hid[k];
+    if (show('torso')) {
+      if (d.cape && !mode) drawCape(ctx, J, f.t || 0);
+    }
+    if (show('leg')) {
+      if (d.tail) drawTail(ctx, J, pp('leg', true), f.t, typeof d.tail === 'string' ? d.tail : null);
+      if (d.tentacles || (!C && d.head === 'jelly')) drawTentacles(ctx, J, pp('leg', true), f.t);
+    }
+    if (show('head') && C && pd('head').head === 'jelly' && !d.tentacles) drawTentacles(ctx, J, pp('head', true), f.t);
+    if (show('armB')) { drawArm(ctx, J.shB, J.aB, pp('armB', true), pd('armB'), false, f); drawPad(ctx, J.shB, J.aB, J.L, pp('armB', true), pd('armB'), false); }
+    if (show('leg')) drawLeg(ctx, J.hpB, J.lB, pp('leg', true), J.gB);
+    if (show('torso')) {
+      if (d.jet) drawJet(ctx, J, pp('torso'), f);
+      if (d.pods || d.sword) drawBackGear(ctx, J, pp('torso'), pd('torso'));
+    }
+    if (show('leg')) drawLeg(ctx, J.hpF, J.lF, pp('leg'), J.gF);
+    if (show('torso')) drawTorso(ctx, J, pp('torso'), pd('torso'), f);
+    if (show('head')) drawHead(ctx, J, pp('head'), pd('head'), f);
+    if (show('armF')) { drawArm(ctx, J.shF, J.aF, pp('armF'), pd('armF'), true, f); drawPad(ctx, J.shF, J.aF, J.L, pp('armF'), pd('armF'), true); }
     ctx.restore();
   }
 
