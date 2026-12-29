@@ -467,6 +467,9 @@ const Game = (() => {
       seimbang: { nama: 'Seimbang', ikon: '⚖️', desc: 'Sederhana semua', bulk: 1.05, size: 1, stat: { hp: 1, dmg: 1, spd: 1 } },
       kebal: { nama: 'Kebal', ikon: '🛡️', desc: 'Besar & kuat, tapi perlahan', bulk: 1.3, size: 1.1, stat: { hp: 1.25, dmg: 1.1, spd: 0.82 } },
     },
+    // 🦸 jubah (rekaan asli) — boleh dipilih di Bengkel, Gabung Robot & Ubah Suai
+    capes: [['wira', '🦸', 'Jubah Wira'], ['raja', '👑', 'Jubah Raja'], ['api', '🔥', 'Jubah Api'], ['ais', '❄️', 'Jubah Ais'], ['kilat', '⚡', 'Jubah Kilat'], ['malam', '🌙', 'Jubah Malam'], ['pelangi', '🌈', 'Jubah Pelangi'], ['koyak', '⚔️', 'Jubah Pahlawan']],
+    capeColors: ['#e63946', '#2f7de1', '#3fa34d', '#8e2bd6', '#ff7a1a', '#f5c400', '#ff4fa3', '#14b8a6', '#141a2c', '#f2f4f8'],
     gear: [['jet', '🚀', 'Jet'], ['pods', '🎯', 'Pod Roket'], ['sword', '🗡️', 'Pedang'], ['spikes', '🦔', 'Duri'], ['claws', '🦀', 'Cakar'], ['tail', '🦎', 'Ekor'], ['gauntlet', '🥊', 'Sarung Tinju']],
     // saiz hanya ubah rupa & besar badan (bukan kekuatan)
     sizes: { kecil: { nama: 'Kecil', ikon: '🐭', k: 0.85 }, biasa: { nama: 'Biasa', ikon: '🙂', k: 1 }, besar: { nama: 'Besar', ikon: '🐘', k: 1.1 }, gergasi: { nama: 'Gergasi', ikon: '🦖', k: 1.18 },
@@ -496,12 +499,20 @@ const Game = (() => {
     const d = { main: hx(c.main, 'main'), metal: hx(c.metal, 'metal'), accent: hx(c.accent, 'accent'), glow: hx(c.glow, 'glow'), head: c.head, bulk: b.bulk };
     for (const k of ['leg', 'leg2']) if (/^#[0-9a-f]{6}$/i.test(c[k] || '')) d[k] = c[k];
     for (const [g] of BUILD.gear) if (c.gear && c.gear[g]) d[g] = true;
+    applyCape(d, c);
     return {
       id, custom: true, nama: String(c.nama || 'ROBOT SAYA').toUpperCase().slice(0, BUILD.maxNama), ikon: '🛠️', harga: 0,
       jenis: `Robot ciptaan kamu sendiri! Badan ${b.ikon} ${b.nama.toLowerCase()}, saiz ${sz.ikon} ${sz.nama.toLowerCase()}`,
       power: pw, sup: SUPERS[c.sup] ? c.sup : undefined, size: Math.min(1.46, b.size * sz.k), veh: VEHICLES[c.veh] ? c.veh : 'car', d,
       stat: sz.st ? { hp: b.stat.hp * sz.st.hp, dmg: b.stat.dmg * sz.st.dmg, spd: b.stat.spd * sz.st.spd } : b.stat, fp: src.fp, fk: src.fk, sig: src.sig
     };
+  }
+  // 🦸 jubah: 'tiada' = tanggal, jenis sah = pasang (warna sendiri untuk Jubah Wira & Pahlawan)
+  const capeOk = k => BUILD.capes.some(([id]) => id === k);
+  function applyCape(d, o) {
+    if (!o) return;
+    if (o.cape === 'tiada') delete d.cape; else if (capeOk(o.cape)) d.cape = o.cape;
+    if (/^#[0-9a-f]{6}$/i.test(o.capeC || '')) d.capeC = o.capeC;
   }
   // ───────────── 🎨 UBAH SUAI robot sedia ada (warna, aksesori, saiz) ─────────────
   let paintDraft = null; // { id, data } semasa mengubah suai
@@ -516,6 +527,7 @@ const Game = (() => {
     const d = Object.assign({}, c.d);
     for (const k of ['main', 'metal', 'accent', 'glow', 'leg', 'leg2']) if (isHex(p[k])) d[k] = p[k];
     if (p.gear) for (const [g] of BUILD.gear) { if (p.gear[g] === true) d[g] = c.d[g] || true; else if (p.gear[g] === false) delete d[g]; }
+    applyCape(d, p);
     const sz = BUILD.sizes[p.sz];
     const out = Object.assign({}, c, { d, painted: true });
     if (sz && p.sz !== 'biasa') out.size = Math.min(1.46, c.size * sz.k);
@@ -545,6 +557,7 @@ const Game = (() => {
     for (const k of ['tail', 'tentacles', 'claws', 'gauntlet', 'boxing']) delete d[k];
     if (combo.leg.tail) d.tail = combo.leg.tail;
     if (combo.leg.tentacles) d.tentacles = true;
+    applyCape(d, g); // jubah gabungan: ikut badan, tiada, atau pilih sendiri
     d.combo = combo;
     const list = Object.values(src), avg = k => list.reduce((a, c) => a + ((c.stat && c.stat[k]) || 1), 0) / list.length;
     const P1 = charById(g.pw), S1 = charById(g.sup), V1 = charById(g.veh);

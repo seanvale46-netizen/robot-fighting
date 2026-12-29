@@ -448,7 +448,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 48;
+  const APP_V = 49;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -528,6 +528,19 @@
     previewDraft(draft, bdTab === 'veh', fx !== false);
     renderBuild();
   }
+  // 🦸 pilihan jubah (dikongsi Bengkel, Gabung Robot & Ubah Suai)
+  // first = pilihan tambahan di depan (cth. Ikut badan / Rupa asal); cur = jubah dipilih; col = warna jubah
+  function capeOpts(first, cur, col, title) {
+    const opt = (on, ikon, label, v) => `<button class="bd-opt${on ? ' on' : ''}" data-cape="${v}"><span>${ikon}</span><small>${label}</small></button>`;
+    let h = `<div class="bd-h">${title || '🦸 Pilih jubah (kain berkibar di belakang robot):'}</div><div class="bd-grid c5 cape-grid">` +
+      first.map(([v, ik, nm]) => opt(cur === v, ik, nm, v)).join('') +
+      B.capes.map(([v, ik, nm]) => opt(cur === v, ik, nm, v)).join('') + '</div>';
+    if (cur === 'wira' || cur === 'koyak') {
+      const c = col || B.capeColors[0];
+      h += `<div class="bd-sw-row"><b>🎨 Warna jubah</b>` + B.capeColors.map(k => `<button class="bd-sw${c === k ? ' on' : ''}" style="--c:${k}" data-capec="${k}" aria-label="Warna jubah ${k}"></button>`).join('') + '</div>';
+    }
+    return h;
+  }
   function renderBuild() {
     document.querySelectorAll('#bd-tabs .tab').forEach(t => t.classList.toggle('on', t.dataset.tab === bdTab));
     if (bdMode === 'gabung') { renderGabung(); return; }
@@ -555,6 +568,8 @@
           B.colors[key].map(c => `<button class="bd-sw${val === c ? ' on' : ''}" style="--c:${c}" data-ck="${key}" data-c="${c}" aria-label="${label} ${c}"></button>`).join('') + '</div>';
       };
       h = '<div class="bd-h">Tekan 🌈 untuk campur warna sendiri (apa-apa warna!):</div>' + row('main', '🎨 Badan') + row('metal', '🔩 Besi') + row('accent', '✨ Hiasan') + row('glow', '💡 Cahaya') + row('leg', '🦵 Kaki', 'main') + row('leg2', '🦵 Kaki 2', 'accent');
+    } else if (bdTab === 'cape') {
+      h = capeOpts([['', '🚫', 'Tiada']], draft.cape || '', draft.capeC);
     } else if (bdTab === 'veh') {
       h = '<div class="bd-h">Tekan 🔄 dalam pertarungan untuk bertukar jadi:</div><div class="bd-grid c4">' +
         Object.entries(Game.VEHICLES).map(([id, v]) => opt(draft.veh === id, v.ikon, `<b>${v.nama}</b><br>👊 ${v.n1}<br>🦶 ${v.n2}`, `data-veh="${id}"`)).join('') + '</div>';
@@ -594,6 +609,8 @@
       if (ds.sup) draft.sup = ds.sup; else delete draft.sup;
     }
     else if (ds.gear) { draft.gear = draft.gear || {}; draft.gear[ds.gear] = !draft.gear[ds.gear]; }
+    else if (ds.cape != null) { if (ds.cape) draft.cape = ds.cape; else delete draft.cape; }
+    else if (ds.capec) draft.capeC = ds.capec;
     else if (ds.ck) draft[ds.ck] = ds.c;
     else if (ds.veh) draft.veh = ds.veh;
     else if (ds.power) {
@@ -638,6 +655,7 @@
     draft.head = rpick(B.heads)[0]; draft.body = rpick(Object.keys(B.bodies));
     for (const k of ['main', 'metal', 'accent', 'glow']) draft[k] = rpick(B.colors[k]);
     draft.gear = {}; for (const [g] of B.gear) if (Math.random() < 0.3) draft.gear[g] = true;
+    if (Math.random() < 0.45) { draft.cape = rpick(B.capes)[0]; draft.capeC = rpick(B.capeColors); } else delete draft.cape;
     draft.veh = rpick(Object.keys(Game.VEHICLES)); draft.power = rpick(open);
     draft.sz = rpick(Object.keys(B.sizes).filter(k => szOpen(B.sizes[k])));
     const sups = SUP_LIST.filter(o => supOpen(o.t));
@@ -664,7 +682,7 @@
 
   // ───────────── 🤝 GABUNG ROBOT: pilih 5 robot milik kamu untuk bercantum ─────────────
   const GB_TABS = '<button class="tab on" data-tab="head">🗣️ Kepala</button><button class="tab" data-tab="torso">🛡️ Badan</button>' +
-    '<button class="tab" data-tab="arms">💪 Tangan</button><button class="tab" data-tab="leg">🦵 Kaki</button><button class="tab" data-tab="gbpower">⚡ Kuasa &amp; 🔄</button>';
+    '<button class="tab" data-tab="arms">💪 Tangan</button><button class="tab" data-tab="leg">🦵 Kaki</button><button class="tab" data-tab="gbcape">🦸 Jubah</button><button class="tab" data-tab="gbpower">⚡ Kuasa &amp; 🔄</button>';
   const GB_NAMA = ['GABUNGAN', 'MEGA', 'TITAN', 'ULTRA', 'RAKSASA', 'MAHA', 'GERGASI'];
   const randGbName = () => rpick(GB_NAMA) + ' ' + rpick(B.nama1) + (Math.random() < 0.5 ? ' ' + rpick(B.nama2) : '');
   // robot yang boleh digabung: robot milik kamu + robot ciptaan yang sudah dibina
@@ -702,6 +720,7 @@
     else if (bdTab === 'torso') h += '<div class="bd-h">🛡️ Badan (dada, jet, jubah) datang dari robot:</div>' + grid('torso');
     else if (bdTab === 'arms') h += '<div class="bd-h">💪 Tangan Kanan (depan) dari robot:</div>' + grid('armF') + '<div class="bd-h">🤜 Tangan Kiri (belakang) dari robot:</div>' + grid('armB');
     else if (bdTab === 'leg') h += '<div class="bd-h">🦵 Kaki datang dari robot:</div>' + grid('leg');
+    else if (bdTab === 'gbcape') h += capeOpts([['', '🛡️', 'Ikut badan'], ['tiada', '🚫', 'Tiada']], draft.cape || '', draft.capeC, '🦸 Jubah robot gabungan (Ikut badan = jubah robot badan, jika ada):');
     else {
       const ids = gbPartIds();
       const row = (k, label, sub) => `<div class="bd-h">${label}</div><div class="bd-grid gb-grid">` + ids.map(id => card(k, id, sub(ci(id)))).join('') + '</div>';
@@ -715,6 +734,10 @@
   }
   function gabungClick(ds) {
     if (ds.gplay) { Sfx.play('transform'); Game.previewGabung(draft, true); return; }
+    if (ds.cape != null || ds.capec) {
+      if (ds.capec) draft.capeC = ds.capec; else if (ds.cape) draft.cape = ds.cape; else delete draft.cape;
+      Sfx.play('click'); Game.previewGabung(draft, false); renderBuild(); return;
+    }
     if (!ds.gp || !ds.id) return;
     draft[ds.gp] = ds.id;
     gbFix();
@@ -728,6 +751,7 @@
     for (const [k] of Game.GB_PARTS) draft[k] = rpick(o);
     const ids = gbPartIds();
     draft.pw = rpick(ids); draft.sup = rpick(ids); draft.veh = rpick(ids);
+    if (Math.random() < 0.6) { draft.cape = rpick(B.capes)[0]; draft.capeC = rpick(B.capeColors); } else delete draft.cape;
     draft.nama = randGbName(); showName();
     Sfx.play('transform');
     Game.previewGabung(draft, true);
@@ -747,7 +771,7 @@
   }
 
   // ───────────── 🎨 UBAH SUAI: tukar warna, aksesori & saiz mana-mana robot milik kamu ─────────────
-  const PAINT_TABS = '<button class="tab on" data-tab="pcolor">🎨 Warna</button><button class="tab" data-tab="pgear">🧩 Aksesori</button><button class="tab" data-tab="psize">📏 Saiz</button>';
+  const PAINT_TABS = '<button class="tab on" data-tab="pcolor">🎨 Warna</button><button class="tab" data-tab="pgear">🧩 Aksesori</button><button class="tab" data-tab="pcape">🦸 Jubah</button><button class="tab" data-tab="psize">📏 Saiz</button>';
   function openPaint(id) {
     const base = Game.baseChar(id);
     if (!base || !owns(id)) return;
@@ -777,6 +801,8 @@
       const on = g => (draft.gear && draft.gear[g] != null) ? draft.gear[g] : !!bd[g];
       h = '<div class="bd-h">Aksesori (tekan untuk pasang / tanggal):</div><div class="bd-grid c4">' +
         B.gear.map(([g, ik, nm]) => opt(on(g), ik, nm + (on(g) ? ' ✔' : ''), `data-pgear="${g}"`)).join('') + '</div>';
+    } else if (bdTab === 'pcape') {
+      h = capeOpts([['', '↺', 'Rupa asal'], ['tiada', '🚫', 'Tiada']], draft.cape || '', draft.capeC);
     } else {
       h = '<div class="bd-h">📏 Saiz robot (hanya rupa; Super Gergasi lebih kuat sedikit):</div><div class="bd-grid c4">' +
         Object.entries(B.sizes).filter(([id]) => id !== 'kecil' || true).map(([id, z]) => opt((draft.sz || 'biasa') === id, z.ikon, z.nama + (szOpen(z) ? '' : `<br>🔒 Kalahkan Peringkat ${z.lvl}`), `data-psz="${id}"`)).join('') + '</div>';
@@ -786,6 +812,8 @@
   function paintClick(ds) {
     if (ds.preset === 'reset') { draft = {}; Sfx.play('transform'); Game.previewPaint(bdSlot, draft, true); renderBuild(); return; }
     if (ds.ck) draft[ds.ck] = ds.c;
+    else if (ds.capec) draft.capeC = ds.capec;
+    else if (ds.cape != null) { if (ds.cape) draft.cape = ds.cape; else delete draft.cape; }
     else if (ds.pgear) {
       const bd = Game.baseChar(bdSlot).d, cur = (draft.gear && draft.gear[ds.pgear] != null) ? draft.gear[ds.pgear] : !!bd[ds.pgear];
       draft.gear = draft.gear || {}; draft.gear[ds.pgear] = !cur;

@@ -618,21 +618,90 @@ const Robot = (() => {
     ctx.save(); ctx.translate(x, y); if (f && f.facing < 0) ctx.scale(-1, 1); ctx.fillText(str, 0, 0); ctx.restore();
   }
   // 👑 jubah raja (KING ZOMBIE): ungu dengan tepi emas & kolar bulu putih, berkibar di belakang
-  function drawCape(ctx, J, t) {
+  // ───── 🦸 JUBAH (rekaan asli): pelbagai jenis, berkibar di belakang robot ─────
+  function drawCape(ctx, J, t, kind, col) {
+    kind = typeof kind === 'string' ? kind : 'raja';
     const sw = Math.sin(t * 2.2) * 10, top = { x: (J.shB.x + J.shF.x) / 2 - 10, y: (J.shB.y + J.shF.y) / 2 + 4 };
-    ctx.beginPath();
-    ctx.moveTo(top.x - 26, top.y);
-    ctx.quadraticCurveTo(top.x - 70, top.y + 110, J.hip.x - 96 + sw, -14);
-    ctx.quadraticCurveTo(J.hip.x - 50 + sw * 0.5, -4, J.hip.x - 6, -20);
-    ctx.quadraticCurveTo(top.x + 10, top.y + 120, top.x + 26, top.y);
-    ctx.closePath();
-    ctx.fillStyle = '#6a1b9a'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#141a2c'; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(J.hip.x - 94 + sw, -18); ctx.quadraticCurveTo(J.hip.x - 50 + sw * 0.5, -8, J.hip.x - 8, -24);
-    ctx.lineWidth = 7; ctx.strokeStyle = '#f5c518'; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(top.x - 16, top.y + 20); ctx.quadraticCurveTo(top.x - 46, top.y + 120, J.hip.x - 70 + sw * 0.8, -26);
+    const hx = J.hip.x, BL = { x: hx - 138 + sw * 1.4, y: -8 }, BC = { x: hx - 70 + sw * 0.7, y: 2 }, BR = { x: hx - 2, y: -16 };
+    const c = /^#[0-9a-f]{6}$/i.test(col || '') ? col : '#e63946';
+    // tepi bawah jubah ikut jenis: lurus, api, ais, kilat, koyak
+    const N = 12, bottom = [];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), e = u * u;
+      let x = BL.x * a + BC.x * b + BR.x * e, y = BL.y * a + BC.y * b + BR.y * e;
+      if (kind === 'api') y -= (i % 2 ? 26 + Math.sin(t * 9 + i) * 8 : 0);
+      else if (kind === 'ais') y -= (i % 2 ? 0 : 18);
+      else if (kind === 'kilat') y -= (i % 2 ? 22 : 0) + (i % 4 === 1 ? 8 : 0);
+      else if (kind === 'koyak') y -= [0, 14, 4, 22, 8, 0, 18, 6, 24, 2, 12, 20, 0][i];
+      else if (kind === 'malam') y -= Math.abs(Math.sin(u * Math.PI * 3)) * 16;
+      bottom.push({ x, y });
+    }
+    const shape = () => {
+      ctx.beginPath();
+      ctx.moveTo(top.x - 30, top.y);
+      ctx.quadraticCurveTo(top.x - 100 + sw * 0.5, top.y + 100, BL.x, BL.y);
+      if (kind === 'malam') { for (let i = 1; i <= N; i++) { const p0 = bottom[i - 1], p1 = bottom[i]; ctx.quadraticCurveTo((p0.x + p1.x) / 2, Math.min(p0.y, p1.y) + 12, p1.x, p1.y); } }
+      else for (const q of bottom) ctx.lineTo(q.x, q.y);
+      ctx.quadraticCurveTo(top.x + 16, top.y + 120, top.x + 28, top.y);
+      ctx.closePath();
+    };
+    const T = {
+      raja: { fill: '#6a1b9a', trim: '#f5c518' }, wira: { fill: c, trim: mix(c, '#000000', 0.35) }, api: { fill: '#ff5a1a', trim: '#ffd23f' },
+      ais: { fill: '#8fe3ff', trim: '#ffffff' }, malam: { fill: '#1b1f4a', trim: '#7c4dff' }, pelangi: { fill: '#ff3d3d', trim: '#ffffff' },
+      kilat: { fill: '#ffd21f', trim: '#2a2a3e' }, koyak: { fill: c, trim: mix(c, '#000000', 0.45) },
+    }[kind] || { fill: '#6a1b9a', trim: '#f5c518' };
+    shape();
+    let fill = T.fill;
+    if (kind === 'pelangi') {
+      const g = ctx.createLinearGradient(BL.x, 0, top.x + 26, 0);
+      ['#ff3d3d', '#ff9f1c', '#ffd21f', '#3fd16b', '#2f9de1', '#8e2bd6'].forEach((k, i) => { g.addColorStop(i / 5, k); });
+      fill = g;
+    } else if (kind === 'api') {
+      const g = ctx.createLinearGradient(0, top.y, 0, -10); g.addColorStop(0, '#c81d11'); g.addColorStop(0.6, '#ff5a1a'); g.addColorStop(1, '#ffd23f'); fill = g;
+    } else if (kind === 'ais') {
+      const g = ctx.createLinearGradient(0, top.y, 0, -10); g.addColorStop(0, '#e8fbff'); g.addColorStop(1, '#5fc8ff'); fill = g;
+    } else if (kind === 'wira' || kind === 'koyak') {
+      const g = ctx.createLinearGradient(BL.x, 0, top.x + 26, 0); g.addColorStop(0, mix(c, '#000000', 0.3)); g.addColorStop(0.6, c); g.addColorStop(1, mix(c, '#ffffff', 0.15)); fill = g;
+    }
+    if (kind === 'api' || kind === 'ais' || kind === 'kilat') { ctx.save(); ctx.shadowColor = kind === 'api' ? '#ff9f1c' : kind === 'ais' ? '#bff6ff' : '#fff3a0'; ctx.shadowBlur = 16; ctx.fillStyle = fill; ctx.fill(); ctx.restore(); }
+    else { ctx.fillStyle = fill; ctx.fill(); }
+    ctx.lineWidth = 4; ctx.strokeStyle = OUT; ctx.stroke();
+    // hiasan dalam jubah
+    ctx.save(); shape(); ctx.clip();
+    if (kind === 'raja') {
+      ctx.beginPath(); ctx.moveTo(BL.x + 2, BL.y - 4); ctx.quadraticCurveTo(BC.x, BC.y - 4, BR.x - 2, BR.y - 4); ctx.lineWidth = 7; ctx.strokeStyle = T.trim; ctx.stroke();
+    } else if (kind === 'malam') {
+      ctx.fillStyle = '#fff6c4';
+      for (const [sx, sy] of [[-40, 60], [-62, 120], [-24, 140], [-78, 170], [-46, 190], [-14, 95]]) { ctx.beginPath(); ctx.arc(top.x + sx + sw * (sy / 200), top.y + sy, 2.6, 0, Math.PI * 2); ctx.fill(); }
+      ctx.beginPath(); ctx.arc(top.x - 34 + sw * 0.4, top.y + 82, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.fillStyle = T.fill; ctx.arc(top.x - 30 + sw * 0.4, top.y + 79, 8, 0, Math.PI * 2); ctx.fill();
+    } else if (kind === 'kilat') {
+      ctx.beginPath(); ctx.moveTo(top.x - 8, top.y + 18); ctx.lineTo(top.x - 40 + sw * 0.4, top.y + 80); ctx.lineTo(top.x - 22 + sw * 0.5, top.y + 86); ctx.lineTo(top.x - 64 + sw * 0.8, top.y + 168);
+      ctx.lineWidth = 9; ctx.strokeStyle = T.trim; ctx.lineJoin = 'miter'; ctx.stroke(); ctx.lineJoin = 'round';
+    } else if (kind === 'ais') {
+      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2.5;
+      for (const [sx, sy] of [[-36, 70], [-60, 140], [-22, 150]]) {
+        const x = top.x + sx + sw * (sy / 200), y = top.y + sy;
+        for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; ctx.beginPath(); ctx.moveTo(x - Math.cos(a) * 8, y - Math.sin(a) * 8); ctx.lineTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8); ctx.stroke(); }
+      }
+    } else if (kind === 'api') {
+      ctx.fillStyle = 'rgba(255,240,150,.55)';
+      for (let i = 0; i < 4; i++) { const y = -20 - ((t * 60 + i * 40) % 150), x = top.x - 30 - i * 14 + sw * 0.6; ctx.beginPath(); ctx.ellipse(x, y, 5, 9, 0, 0, Math.PI * 2); ctx.fill(); }
+    } else if (kind === 'wira' || kind === 'koyak') {
+      ctx.beginPath(); ctx.moveTo(top.x - 14, top.y + 18); ctx.quadraticCurveTo(top.x - 46, top.y + 120, hx - 72 + sw * 0.8, -26);
+      ctx.lineWidth = 5; ctx.strokeStyle = T.trim; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(top.x - 16, top.y + 20); ctx.quadraticCurveTo(top.x - 46, top.y + 120, hx - 70 + sw * 0.8, -26);
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(top.x, top.y, 32, 13, 0, 0, Math.PI * 2); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#141a2c'; ctx.stroke();
-    ctx.fillStyle = '#141a2c'; for (const dx of [-18, -4, 10, 22]) { ctx.beginPath(); ctx.ellipse(top.x + dx, top.y + (dx % 3), 2, 3.5, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+    // kolar / kancing di bahu
+    if (kind === 'raja') {
+      ctx.beginPath(); ctx.ellipse(top.x, top.y, 32, 13, 0, 0, Math.PI * 2); ctx.fillStyle = '#fffaf0'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+      ctx.fillStyle = OUT; for (const dx of [-18, -4, 10, 22]) { ctx.beginPath(); ctx.ellipse(top.x + dx, top.y + (dx % 3), 2, 3.5, 0, 0, Math.PI * 2); ctx.fill(); }
+    } else {
+      ctx.beginPath(); rr(ctx, top.x - 28, top.y - 7, 56, 14, 7); ctx.fillStyle = T.trim === '#ffffff' ? '#cfe8f5' : T.trim; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+      ctx.beginPath(); ctx.arc(top.x, top.y, 6, 0, Math.PI * 2); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.lineWidth = 2.5; ctx.stroke();
+    }
   }
   function drawTail(ctx, J, P, t, kind) {
     const sway = Math.sin(t * 2.4) * 14;
@@ -714,7 +783,7 @@ const Robot = (() => {
     const pp = (k, back) => (mode || !C || !C[k]) ? (back ? pb : pf) : (back ? pal(C[k]).back : pal(C[k]).front);
     const show = k => !hid || !hid[k];
     if (show('torso')) {
-      if (d.cape && !mode) drawCape(ctx, J, f.t || 0);
+      if (d.cape && !mode) drawCape(ctx, J, f.t || 0, d.cape, d.capeC);
     }
     if (show('leg')) {
       if (d.tail) drawTail(ctx, J, pp('leg', true), f.t, typeof d.tail === 'string' ? d.tail : null);
