@@ -15,6 +15,7 @@ const Save = (() => {
       power: 'laser',
       powers: ['laser'],
       char: 'perkasa',
+      diff: 'sederhana', // 🎚️ tahap kesukaran: mudah / sederhana / sukar
       chars: ['perkasa'],
       custom: null,      // robot ciptaan sendiri (Bengkel Bina Robot)
       custom2: null,     // robot ciptaan kedua (Robot Pemain 2)

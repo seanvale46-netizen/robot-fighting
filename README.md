@@ -57,6 +57,18 @@ Beli dulu di **🔧 Garaj → 🛡️ Pelindung** dengan harga **🪙 1050**. Le
 - Kubah bertahan 7 saat. Bar emas nipis di atas bar nyawa menunjukkan baki masa. Lepas itu butang perlu menunggu 22 saat (dikira dari mula tekan).
 - Serangan ⭐ HYPER memecahkan kubah terus.
 
+### 🎚️ Tahap kesukaran
+
+Pilih tahap sebelum bertarung, di 🗺️ Peta (sebelah butang ▶ LAWAN) atau di atas skrin 🤖 Pilih Robot:
+
+| Tahap | Musuh | Bonus syiling bila menang |
+|---|---|---|
+| 🟢 Mudah | Macam dulu | — |
+| 🟡 Sederhana | Lebih bijak (balas bila kamu tersilap), lebih laju, nyawa & kuasa lebih tinggi | ×1.3 |
+| 🔴 Sukar | Sangat bijak: cepat bertindak, kerap menahan & mengelak, balas serangan, tendang kamu bila melompat, guna HYPER lebih kerap | ×1.7 |
+
+Tahap yang dipilih ditunjukkan di bawah jam semasa bertarung. Kalah? Cuba 🟢 Mudah dulu.
+
 ### 🤖 Pilih robot
 
 Setiap robot ada rupa, kekuatan, kuasa ⚡, HYPER ⭐ dan **jurus khas sendiri**:
@@ -78,6 +90,7 @@ Setiap robot ada rupa, kekuatan, kuasa ⚡, HYPER ⭐ dan **jurus khas sendiri**
 | 🐯 HARIMAU PERKASA | 1200 🪙 (🐾 Haiwan Perkasa) | Harimau Malaya berbelang, paling pantas | Terkaman Harimau | Auman Harimau (musuh terkaku) | Cakar Belang | **Cakar Harimau** (meluru + 3 cakaran) / **Auman Harimau Malaya** (6 lintasan kilat + cakaran gergasi) |
 | 🐻 BERUANG MADU PERKASA | 900 🪙 (🐾 Haiwan Perkasa) | Beruang madu kuat, tanda kuning di dada | Pelukan Beruang (tembus perisai) | Baling Madu (musuh melekit) | Tamparan Beruang | **Bola Madu** (3 periuk madu) / **Hujan Madu** (periuk madu gergasi + hentakan perut — BOING!) |
 | 🦘 KANGGARU PERKASA | 1000 🪙 (🐾 Haiwan Perkasa) | Kanggaru peninju, sarung tinju merah, ekor tebal | Tinju Kanggaru | Tendangan Berkembar | Tendangan Ekor | **Lompatan Kanggaru** (BOING ×3 + tendangan berkembar) / **Lompatan Bulan** (lompat sampai ke bulan, jatuh menendang) |
+| ⛏️ GERUDI PERKASA | **Hadiah percuma** | Robot pelombong dengan **dua tangan gerudi** berpusing, topi keledar bergerudi & lampu kepala | **Tumbukan Gerudi** (meluru & 7 tumbukan gerudi) | Gerudi Roket (uppercut gerudi) | Gerudi Berkembar (6 tumbukan dua tangan) | **Gerudi Bawah Tanah** (masuk tanah, muncul di bawah musuh, tak boleh ditahan) / **HYPER TUMBUKAN GERUDI LANGIT**: 6 tumbukan gerudi, uppercut terbang sampai ke awan, kemudian menjunam dari awan & gerudi musuh — KABOOM! |
 | 🧟 MONSTER SWAT | 2000 🪙, atau percuma selepas kalahkan Peringkat 10 | **KING ZOMBIE** 👑: raja zombie robot **SUPER GERGASI** berperisai SWAT (mahkota atas topi keledar SWAT, jubah raja ungu, jaket SWAT, jahitan, mata bercahaya); 🔄 tukar jadi **🛻 Kereta Monster** beroda gergasi (👊 Meriam Lendir, 🦶 Hentakan Monster, ▶👊 Rempuhan Monster) | Rempuhan SWAT | Hentakan Gergasi (gelombang gegaran) | Cakar Zombie | **Tangan Zombie** (3 tangan robot muncul dari tanah) / **Serbuan King Zombie** (tangan zombie tangkap musuh, kemudian kereta monster hentak dari langit) |
 | 👊 ROBOT MEGA | 1600 🪙 atau kalahkan Peringkat 33 (Dunia Fayyadh) | Robot tinju gergasi | **Tumbukan Besar** (meluru & tumbuk dengan penumbuk gergasi) | Tukul Gergasi | Tinju Bertubi-tubi | **Tumbukan Besar** (penumbuk jadi gergasi + gelombang kejutan) / **Tumbukan Mega** (satu tumbukan gergasi — KEPUM!) |
 | 🪼 JELLYFISH | 1500 🪙 atau kalahkan Peringkat 35 | Robot obor-obor, sengat elektrik | **Tembak Ke Atas** (jellyfish naik, kemudian jatuh atas musuh) | Tendangan Terbang | Tendangan Kilat Seribu | **Tembak Ke Atas** (5 jellyfish naik & jatuh menyengat) / **Hentakan Erase Jellyfish** (jellyfish gergasi menghentak & "erase" musuh sekejap) |
@@ -94,8 +107,8 @@ Cipta robot sendiri! Ada **dua** robot ciptaan, masing-masing dengan butang send
 
 | Tab | Pilihan |
 |---|---|
-| 🤖 Kepala | 15 jenis kepala (Visor, Antena, Mahkota, Mata Satu, Kotak, Raksasa, Badak, Kilat, Pendekar, Kristal, Helang, Jerung, Gorila, Magnet, Gergaji) |
-| 💪 Badan | 💨 Laju (pantas, nyawa kurang), ⚖️ Seimbang, 🛡️ Kebal (besar & kuat, tapi perlahan); saiz 🐭 Kecil, 🙂 Biasa, 🐘 Besar atau 🦖 Gergasi (rupa sahaja), atau **🏔️ Super Gergasi** (hadiah pemain level tinggi, terbuka selepas kalahkan Peringkat 10: robot hampir setinggi skrin, nyawa +15%, kuasa +5%, sedikit perlahan); aksesori (boleh pasang semua): Jet, Pod Roket, Pedang, Duri, Cakar, Ekor, Sarung Tinju |
+| 🤖 Kepala | Banyak jenis kepala (Visor, Antena, Mahkota, Mata Satu, Kotak, Raksasa, Badak, Kilat, Pendekar, Kristal, Helang, Jerung, Gorila, Magnet, Gergaji, Jellyfish, Topi Pelangi, King Zombie SWAT, Gajah, Harimau, Beruang, Kanggaru, ⛏️ Gerudi) |
+| 💪 Badan | 💨 Laju (pantas, nyawa kurang), ⚖️ Seimbang, 🛡️ Kebal (besar & kuat, tapi perlahan); saiz 🐭 Kecil, 🙂 Biasa, 🐘 Besar atau 🦖 Gergasi (rupa sahaja), atau **🏔️ Super Gergasi** (hadiah pemain level tinggi, terbuka selepas kalahkan Peringkat 10: robot hampir setinggi skrin, nyawa +15%, kuasa +5%, sedikit perlahan); aksesori (boleh pasang semua): ⛏️ Tangan Gerudi, Jet, Pod Roket, Pedang, Duri, Cakar, Ekor, Sarung Tinju |
 | 🎨 Warna | Warna badan, besi, hiasan dan cahaya mata. Tekan 🌈 untuk pilih apa-apa warna sendiri |
 | 🦸 Jubah | Kain jubah berkibar di belakang robot: 🦸 Wira, 👑 Raja, 🔥 Api, ❄️ Ais, ⚡ Kilat, 🌙 Malam, 🌈 Pelangi atau ⚔️ Pahlawan (Wira & Pahlawan boleh pilih warna), atau 🚫 Tiada |
 | 🔄 Kenderaan | Kereta Sport, Jet, Kereta Kebal, Trak, Motosikal, Gerudi atau Helikopter (dengan senjatanya) |
@@ -123,7 +136,7 @@ Robot yang sama boleh dipakai lebih sekali, dan robot ciptaan Bengkel juga boleh
 Setiap robot milik kamu boleh diubah suai: pilih robot dalam 🤖 Pilih Robot, kemudian tekan **🎨 Ubah**.
 
 - **🎨 Warna:** badan, besi, hiasan, cahaya, kaki dan kaki 2 (🌈 untuk apa-apa warna sendiri). **↺ Rupa asal** kembali ke warna asal.
-- **🧩 Aksesori:** pasang atau tanggal jet, pod roket, pedang, duri, cakar, ekor dan sarung tinju.
+- **🧩 Aksesori:** pasang atau tanggal tangan gerudi, jet, pod roket, pedang, duri, cakar, ekor dan sarung tinju.
 - **🦸 Jubah:** pakai mana-mana 8 jenis jubah, tanggal jubah (contohnya jubah Monster SWAT), atau ↺ Rupa asal.
 - **📏 Saiz:** Kecil, Biasa, Besar, Gergasi, atau 🏔️ Super Gergasi selepas kalahkan Peringkat 10.
 

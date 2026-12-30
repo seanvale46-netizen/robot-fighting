@@ -524,3 +524,11 @@ button:disabled { cursor: default; }
 .char-card.build.gabung.view { border-color: #ffb020; }
 #scr-select .select-panel .row { flex-wrap: nowrap; gap: .5em; }
 #scr-select .select-panel .row .btn { white-space: nowrap; }
+/* 🎚️ pilihan tahap kesukaran */
+.diff-pick { display: inline-flex; gap: .25em; background: rgba(0,0,0,.28); padding: .2em; border-radius: 999px; flex-shrink: 0; }
+.diff-pick .dp { font: inherit; font-weight: 900; font-size: .78em; color: #cfd6ea; background: transparent; border: 2px solid transparent; border-radius: 999px; padding: .3em .6em; cursor: pointer; display: inline-flex; align-items: center; gap: .25em; white-space: nowrap; min-height: 2.2em; }
+.diff-pick .dp.on { color: #fff; border-color: var(--dc); background: color-mix(in srgb, var(--dc) 28%, transparent); box-shadow: 0 0 .6em color-mix(in srgb, var(--dc) 45%, transparent); }
+.map-panel .row { align-items: center; flex-wrap: wrap; justify-content: center; gap: .5em; }
+#scr-select .garage-head { gap: .4em; }
+@media (max-width: 900px) { #scr-select .diff-pick .dp span { display: none; } #scr-select .diff-pick .dp { font-size: .95em; padding: .2em .45em; } }
+#scr-select .garage-head h2 { white-space: nowrap; font-size: 1.35em; }

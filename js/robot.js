@@ -138,6 +138,24 @@ const Robot = (() => {
   }
 
   const CORE_COLS = ['#5ff6ff', '#ff9f1c', '#ff3d3d', '#d65cff', '#ffe14d', '#e6fbff'];
+  // ⛏️ mata gerudi berpusing (koordinat tempatan: x = arah tumbukan). big = saiz, spin = sudut alur
+  function drawDrillBit(ctx, P, len, rad, spin, glow) {
+    rr(ctx, -16, -rad - 1, 18, rad * 2 + 2, 6); ctx.fillStyle = P.accent; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-9, -rad + 3); ctx.lineTo(-9, rad - 3); ctx.lineWidth = 2.5; ctx.stroke();
+    const cone = () => { ctx.beginPath(); ctx.moveTo(0, -rad); ctx.lineTo(len, 0); ctx.lineTo(0, rad); ctx.closePath(); };
+    cone();
+    const g = ctx.createLinearGradient(0, -rad, 0, rad); g.addColorStop(0, '#f4f7fb'); g.addColorStop(0.45, '#aeb8c6'); g.addColorStop(1, '#5d6676');
+    if (glow) { ctx.save(); ctx.shadowColor = glow; ctx.shadowBlur = 18; ctx.fillStyle = g; ctx.fill(); ctx.restore(); } else { ctx.fillStyle = g; ctx.fill(); }
+    // alur pilin berpusing
+    ctx.save(); cone(); ctx.clip();
+    const step = len / 4.2, off = ((spin % 1) + 1) % 1 * step;
+    ctx.lineWidth = Math.max(3, rad * 0.32); ctx.strokeStyle = 'rgba(40,48,62,.55)';
+    for (let x = -step + off; x < len + step; x += step) { ctx.beginPath(); ctx.moveTo(x, -rad); ctx.lineTo(x + step * 0.8, rad); ctx.stroke(); }
+    ctx.lineWidth = Math.max(1.5, rad * 0.12); ctx.strokeStyle = 'rgba(255,255,255,.55)';
+    for (let x = -step + off; x < len + step; x += step) { ctx.beginPath(); ctx.moveTo(x - 3, -rad); ctx.lineTo(x + step * 0.8 - 3, rad); ctx.stroke(); }
+    ctx.restore();
+    cone(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+  }
   function drawArm(ctx, sh, a, P, d, front, f) {
     const glove = front && d.gauntlet, solid = P.main === P.metal && P.main === P.accent;
     bar(ctx, sh, a.el, 24, P.metal, P.out);
@@ -159,7 +177,11 @@ const Robot = (() => {
         ctx.fill(); ctx.stroke();
       }
     }
-    if (d.boxing) {
+    if (d.drill && !d.boxing) {
+      // ⛏️ tangan gerudi: berpusing laju bila menyerang
+      const fast = f && (f.drillFast || /gerudi|drill|tunnel/.test(f.state || '') || f.state === 'special' || f.state === 'super');
+      drawDrillBit(ctx, P, front ? 54 : 46, front ? 19 : 16, ((f && f.t) || 0) * (fast ? 9 : 1.6), fast ? P.glow : null);
+    } else if (d.boxing) {
       // 🥊 sarung tinju kanggaru
       rr(ctx, -20, -15, 12, 30, 5); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = P.out; ctx.stroke();
       ctx.beginPath(); ctx.ellipse(8, 0, 19, 20, 0, 0, Math.PI * 2);
@@ -467,6 +489,29 @@ const Robot = (() => {
       ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 4; ctx.stroke();
       glowOn(); rr(ctx, 2, -32, 24, 9, 4.5); ctx.fillStyle = P.glow; ctx.fill(); glowOff();
       ctx.lineWidth = 3; ctx.stroke();
+    } else if (type === 'gerudi') {
+      // ⛏️ topi keledar pelombong dengan gerudi di atas & lampu kepala
+      ctx.save(); ctx.translate(2, -58); ctx.rotate(-Math.PI / 2 - 0.12);
+      drawDrillBit(ctx, P, 40, 13, f.t * 2.2, null);
+      ctx.restore();
+      rr(ctx, -22, -44, 48, 46, 15);
+      ctx.fillStyle = P.metal; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = P.out; ctx.stroke();
+      // topi keledar
+      ctx.beginPath(); ctx.moveTo(-28, -30); ctx.quadraticCurveTo(-26, -66, 4, -66); ctx.quadraticCurveTo(32, -66, 34, -30); ctx.closePath();
+      ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 4; ctx.stroke();
+      rr(ctx, -32, -34, 72, 9, 4); ctx.fillStyle = P.main; ctx.fill(); ctx.lineWidth = 3.5; ctx.stroke();
+      rr(ctx, -16, -60, 22, 6, 3); ctx.fillStyle = P.mainL; ctx.fill();
+      // jalur amaran
+      ctx.save(); ctx.beginPath(); ctx.moveTo(-28, -30); ctx.quadraticCurveTo(-26, -66, 4, -66); ctx.quadraticCurveTo(32, -66, 34, -30); ctx.closePath(); ctx.clip();
+      ctx.fillStyle = P.out; for (let x = -30; x < 40; x += 14) { ctx.beginPath(); ctx.moveTo(x, -44); ctx.lineTo(x + 7, -44); ctx.lineTo(x + 1, -36); ctx.lineTo(x - 6, -36); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+      // lampu kepala
+      glowOn(); circle(ctx, 22, -48, 7, '#fff6c4', P.out); glowOff();
+      ctx.save(); ctx.globalAlpha *= 0.18; ctx.beginPath(); ctx.moveTo(26, -52); ctx.lineTo(90, -70); ctx.lineTo(90, -26); ctx.lineTo(26, -44); ctx.closePath(); ctx.fillStyle = '#fff6c4'; ctx.fill(); ctx.restore();
+      // mata (goggle)
+      glowOn(); rr(ctx, 4, -24, 24, 10, 5); ctx.fillStyle = P.glow; ctx.fill(); glowOff(); ctx.lineWidth = 3; ctx.strokeStyle = P.out; ctx.stroke();
+      // dagu besi
+      rr(ctx, 6, -10, 22, 10, 4); ctx.fillStyle = P.accent; ctx.fill(); ctx.lineWidth = 3; ctx.stroke();
     } else if (type === 'gergaji') {
       // jambul mata gergaji yang berpusing
       ctx.save(); ctx.translate(-4, -50); ctx.rotate(f.t * 6);
@@ -1197,5 +1242,5 @@ const Robot = (() => {
     };
   }
 
-  return { draw, drawVehicle, points, mix, rr };
+  return { draw, drawVehicle, drawDrillBit, points, mix, rr };
 })();

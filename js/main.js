@@ -110,12 +110,15 @@
       $('res-title').className = 'win';
       const li = Game.levelInfo(r.level), nx = Game.levelInfo(r.level + 1);
       if (li.boss) coins += 150;
+      const DF = Game.diffNow();
+      if (DF.coin > 1) coins = Math.round(coins * DF.coin);
       const st = 1 + (r.hpPct >= 0.4 ? 1 : 0) + (r.hpPct >= 0.7 ? 1 : 0), key = starKey(r.level), prev = (Save.d.stars || {})[key] || 0;
       Save.d.stars = Save.d.stars || {}; Save.d.stars[key] = Math.max(prev, st);
       $('res-stars').innerHTML = [0, 1, 2].map(i => `<span class="${i < st ? '' : 'off'}">⭐</span>`).join('') +
         `<small>${st > prev ? (prev ? 'Rekod bintang baharu! ' : '') : ''}${st < 3 ? 'Menang dengan nyawa lebih banyak untuk ⭐⭐⭐' : 'SEMPURNA! ⭐⭐⭐'}</small>`;
       $('res-stars').classList.remove('hidden');
       $('res-msg').innerHTML = `Kamu kalahkan <b>${r.enemy}</b>!` + (perfect ? '<br>⭐ Bonus hebat: nyawa masih banyak! (+50)' : '') +
+        (DF.coin > 1 ? `<br>${DF.ikon} Bonus tahap ${DF.nama}: syiling ×${DF.coin}!` : '') +
         (early && r.level === FAY_LAST ? '<br>🏆 TAHNIAH! Kamu tamatkan 🪼 Dunia Fayyadh! (+150)' :
           li.final ? `<br>🏆 TAHNIAH! Kamu tamatkan SEMUA ${Game.WORLDS.length} dunia! Pusingan seterusnya lebih kuat!` :
           li.boss ? `<br>👑 BOS ${li.wd.ikon} ${li.wd.nama} kalah! (+150) Dunia baharu terbuka: <b>${nx.wd.ikon} ${nx.wd.nama}</b>!` : '') +
@@ -127,7 +130,8 @@
       $('res-stars').classList.add('hidden');
       $('res-title').textContent = '💥 ALAMAK, KALAH!';
       $('res-title').className = 'lose';
-      $('res-msg').innerHTML = `<b>${r.enemy}</b> terlalu kuat kali ini.<br>Jangan putus asa! Naik taraf robot di 🔧 Garaj, atau belajar 📚 untuk dapat lebih syiling.`;
+      $('res-msg').innerHTML = `<b>${r.enemy}</b> terlalu kuat kali ini.<br>Jangan putus asa! Naik taraf robot di 🔧 Garaj, atau belajar 📚 untuk dapat lebih syiling.` +
+        (Game.diffNow().id !== 'mudah' ? `<br>🎚️ Terlalu susah? Tukar tahap kesukaran ke 🟢 Mudah di 🗺️ Peta atau 🤖 Pilih Robot.` : '');
       $('res-next').textContent = '🔁 Cuba Lagi';
     }
     Save.d.coins += coins;
@@ -301,7 +305,23 @@
       Sfx.play('coin'); Sfx.play('buy'); refreshInfo();
     }, 900);
   }
+  // 🎚️ pilihan tahap kesukaran (di Peta & Pilih Robot)
+  const DIFF_TIP = { mudah: 'musuh macam biasa', sederhana: 'musuh lebih bijak & kuat (bonus syiling ×1.3)', sukar: 'musuh SANGAT bijak, laju & kuat! (bonus syiling ×1.7)' };
+  function renderDiff() {
+    const cur = Game.diffNow().id;
+    document.querySelectorAll('.diff-pick').forEach(el => {
+      el.innerHTML = Object.values(Game.DIFF).map(D => `<button class="dp${D.id === cur ? ' on' : ''}" data-diff="${D.id}" style="--dc:${D.c}" aria-pressed="${D.id === cur}" title="Tahap ${D.nama}">${D.ikon}<span>${D.nama}</span></button>`).join('');
+    });
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.diff-pick [data-diff]');
+    if (!b) return;
+    Sfx.unlock(); Sfx.play('click');
+    Save.d.diff = b.dataset.diff; Save.save(); renderDiff();
+    const D = Game.diffNow(); toast(`${D.ikon} Tahap ${D.nama}: ${DIFF_TIP[D.id]}`);
+  });
   function openMap() {
+    renderDiff();
     checkSecret();
     $('chest-pop').classList.add('hidden');
     Game.showMenu();
@@ -347,6 +367,7 @@
   let viewChar = Save.d.char;
   const pct = (v, lo, hi) => Math.round(Math.max(0.08, Math.min(1, (v - lo) / (hi - lo))) * 100);
   function openSelect(viewId) {
+    renderDiff();
     // robot istimewa terbuka percuma selepas mengalahkan peringkat tertentu
     for (const c of Game.CHARS) {
       if (c.unlockLevel && (c.unlockLevel >= FAY_FIRST ? reachFor(c.unlockLevel) : Save.d.maxLevel) > c.unlockLevel && !Save.d.chars.includes(c.id)) {
@@ -448,7 +469,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 49;
+  const APP_V = 50;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -467,6 +488,8 @@
   if (!Save.d.chars.includes('topipelangi')) { Save.d.chars.push('topipelangi'); Save.save(); setTimeout(() => toast('🌈 HADIAH! Robot lukisan Syahmi, TOPI ZEK YEAH, kini milik kamu. Pilih di ▶ MAIN!'), 2600); }
   // 🐘 HADIAH: GAJAH PERKASA (Haiwan Perkasa) percuma untuk semua pemain
   if (!Save.d.chars.includes('gajah')) { Save.d.chars.push('gajah'); Save.save(); setTimeout(() => toast('🐘 HADIAH! GAJAH PERKASA kini milik kamu! Haiwan Perkasa lain: 🐯 Harimau, 🐻 Beruang Madu & 🦘 Kanggaru. Pilih di ▶ MAIN!'), 3700); }
+  // ⛏️ HADIAH: GERUDI PERKASA (tangan gerudi) percuma untuk semua pemain
+  if (!Save.d.chars.includes('gerudi')) { Save.d.chars.push('gerudi'); Save.save(); setTimeout(() => toast('⛏️ HADIAH! Robot baharu GERUDI PERKASA kini milik kamu: Tumbukan Gerudi & HYPER TUMBUKAN GERUDI LANGIT! Pilih di ▶ MAIN!'), 4800); }
   // 🔥 HADIAH: robot BARA (kawal api) percuma untuk semua pemain
   if (!Save.d.chars.includes('bara')) { Save.d.chars.push('bara'); Save.save(); setTimeout(() => toast('🔥 HADIAH! Robot BARA (Kawal Api) kini milik kamu. Pilih di MAIN!'), 1500); }
   setInterval(() => { if (Game.scene !== 'fight') checkVersion(false); }, 180000);
