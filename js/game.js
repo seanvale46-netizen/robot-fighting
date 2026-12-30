@@ -464,7 +464,19 @@ const Game = (() => {
   ];
   // dua robot ciptaan: 'custom' (Robot Syahmi) dan 'custom2' (Robot Pemain 2)
   const CUSTOM_IDS = ['custom', 'custom2'];
-  const charById = id => (id === 'gabung' ? gabungChar() : CUSTOM_IDS.includes(id) ? customChar(id) : paintedChar(CHARS.find(c => c.id === id) || CHARS[0]));
+  const charById = id => capeX(id === 'gabung' ? gabungChar() : CUSTOM_IDS.includes(id) ? customChar(id) : paintedChar(CHARS.find(c => c.id === id) || CHARS[0]));
+  // ✖️ KAIN X yang kuat: robot yang memakainya dapat nyawa +12%, kuasa +12% & bar HYPER ⭐ terisi 15% lebih cepat
+  const KAINX = { hp: 1.12, dmg: 1.12, sup: 1.15 };
+  const capeXCache = new WeakMap();
+  function capeX(c) {
+    if (!c || !c.d || c.d.cape !== 'x') return c;
+    let r = capeXCache.get(c);
+    if (!r) {
+      r = Object.assign({}, c, { kainX: true, stat: Object.assign({}, c.stat, { hp: c.stat.hp * KAINX.hp, dmg: c.stat.dmg * KAINX.dmg }), superMult: (c.superMult || 1) * KAINX.sup });
+      capeXCache.set(c, r);
+    }
+    return r;
+  }
 
   // ───────────── Bengkel Bina Robot (robot ciptaan sendiri) ─────────────
   const BUILD = {
@@ -478,7 +490,7 @@ const Game = (() => {
       kebal: { nama: 'Kebal', ikon: '🛡️', desc: 'Besar & kuat, tapi perlahan', bulk: 1.3, size: 1.1, stat: { hp: 1.25, dmg: 1.1, spd: 0.82 } },
     },
     // 🦸 jubah (rekaan asli) — boleh dipilih di Bengkel, Gabung Robot & Ubah Suai
-    capes: [['wira', '🦸', 'Jubah Wira'], ['raja', '👑', 'Jubah Raja'], ['api', '🔥', 'Jubah Api'], ['ais', '❄️', 'Jubah Ais'], ['kilat', '⚡', 'Jubah Kilat'], ['malam', '🌙', 'Jubah Malam'], ['pelangi', '🌈', 'Jubah Pelangi'], ['koyak', '⚔️', 'Jubah Pahlawan']],
+    capes: [['wira', '🦸', 'Jubah Wira'], ['raja', '👑', 'Jubah Raja'], ['api', '🔥', 'Jubah Api'], ['ais', '❄️', 'Jubah Ais'], ['kilat', '⚡', 'Jubah Kilat'], ['malam', '🌙', 'Jubah Malam'], ['pelangi', '🌈', 'Jubah Pelangi'], ['koyak', '⚔️', 'Jubah Pahlawan'], ['x', '✖️', 'Kain X 💪']],
     capeColors: ['#e63946', '#2f7de1', '#3fa34d', '#8e2bd6', '#ff7a1a', '#f5c400', '#ff4fa3', '#14b8a6', '#141a2c', '#f2f4f8'],
     gear: [['drill', '⛏️', 'Tangan Gerudi'], ['jet', '🚀', 'Jet'], ['pods', '🎯', 'Pod Roket'], ['sword', '🗡️', 'Pedang'], ['spikes', '🦔', 'Duri'], ['claws', '🦀', 'Cakar'], ['tail', '🦎', 'Ekor'], ['gauntlet', '🥊', 'Sarung Tinju']],
     // saiz hanya ubah rupa & besar badan (bukan kekuatan)
@@ -752,6 +764,7 @@ const Game = (() => {
     if (li.boss) tip = li.m.phase2 ? `⚠️ BOS ${li.m.nama}! Bila nyawa dia separuh, dia jadi ${li.m.phase2.nama}!` : `${li.wd.ikon} BOS ${li.wd.nama.toUpperCase()}! Guna ⭐ HYPER bila bar emas penuh!`;
     else if (!Save.d.iceTip) { tip = P.canIce ? '❄️ Tekan ❄️ untuk PELINDUNG AIS!' : '❄️ BARU! Beli PELINDUNG AIS di 🔧 Garaj (🪙 1200)!'; Save.d.iceTip = true; Save.save(); }
     else if (!Save.d.zoneTip) { tip = P.canZone ? '🌐 Tekan 🌐 untuk PELINDUNG KAWASAN BESAR!' : '🌐 BARU! Beli PELINDUNG KAWASAN BESAR di 🔧 Garaj (🪙 1050)!'; Save.d.zoneTip = true; Save.save(); }
+    if (charById(P.char).kainX && !li.boss) tip = '✖️ KAIN X aktif: nyawa +12%, kuasa +12% & HYPER ⭐ lebih cepat!';
     // 🤝 robot gabungan: 5 robot datang & bercantum dahulu sebelum kiraan 3-2-1
     if (charById(P.char).gabung) { startGabungFx(P); phaseT = -gabungFx.end; }
   }

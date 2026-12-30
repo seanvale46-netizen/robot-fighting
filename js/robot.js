@@ -679,6 +679,7 @@ const Robot = (() => {
       else if (kind === 'kilat') y -= (i % 2 ? 22 : 0) + (i % 4 === 1 ? 8 : 0);
       else if (kind === 'koyak') y -= [0, 14, 4, 22, 8, 0, 18, 6, 24, 2, 12, 20, 0][i];
       else if (kind === 'malam') y -= Math.abs(Math.sin(u * Math.PI * 3)) * 16;
+      else if (kind === 'x') y -= Math.abs(Math.sin(u * Math.PI * 2)) * 34; // ekor layang-layang
       bottom.push({ x, y });
     }
     const shape = () => {
@@ -693,7 +694,7 @@ const Robot = (() => {
     const T = {
       raja: { fill: '#6a1b9a', trim: '#f5c518' }, wira: { fill: c, trim: mix(c, '#000000', 0.35) }, api: { fill: '#ff5a1a', trim: '#ffd23f' },
       ais: { fill: '#8fe3ff', trim: '#ffffff' }, malam: { fill: '#1b1f4a', trim: '#7c4dff' }, pelangi: { fill: '#ff3d3d', trim: '#ffffff' },
-      kilat: { fill: '#ffd21f', trim: '#2a2a3e' }, koyak: { fill: c, trim: mix(c, '#000000', 0.45) },
+      kilat: { fill: '#ffd21f', trim: '#2a2a3e' }, koyak: { fill: c, trim: mix(c, '#000000', 0.45) }, x: { fill: '#1d1033', trim: '#ff2a6d' },
     }[kind] || { fill: '#6a1b9a', trim: '#f5c518' };
     shape();
     let fill = T.fill;
@@ -705,16 +706,36 @@ const Robot = (() => {
       const g = ctx.createLinearGradient(0, top.y, 0, -10); g.addColorStop(0, '#c81d11'); g.addColorStop(0.6, '#ff5a1a'); g.addColorStop(1, '#ffd23f'); fill = g;
     } else if (kind === 'ais') {
       const g = ctx.createLinearGradient(0, top.y, 0, -10); g.addColorStop(0, '#e8fbff'); g.addColorStop(1, '#5fc8ff'); fill = g;
+    } else if (kind === 'x') {
+      const g = ctx.createLinearGradient(0, top.y, 0, -10); g.addColorStop(0, '#3a1458'); g.addColorStop(1, '#0d0818'); fill = g;
     } else if (kind === 'wira' || kind === 'koyak') {
       const g = ctx.createLinearGradient(BL.x, 0, top.x + 26, 0); g.addColorStop(0, mix(c, '#000000', 0.3)); g.addColorStop(0.6, c); g.addColorStop(1, mix(c, '#ffffff', 0.15)); fill = g;
     }
-    if (kind === 'api' || kind === 'ais' || kind === 'kilat') { ctx.save(); ctx.shadowColor = kind === 'api' ? '#ff9f1c' : kind === 'ais' ? '#bff6ff' : '#fff3a0'; ctx.shadowBlur = 16; ctx.fillStyle = fill; ctx.fill(); ctx.restore(); }
+    if (kind === 'api' || kind === 'ais' || kind === 'kilat' || kind === 'x') { ctx.save(); ctx.shadowColor = kind === 'api' ? '#ff9f1c' : kind === 'ais' ? '#bff6ff' : kind === 'x' ? '#ff2a6d' : '#fff3a0'; ctx.shadowBlur = kind === 'x' ? 12 + Math.sin(t * 6) * 6 : 16; ctx.fillStyle = fill; ctx.fill(); ctx.restore(); }
     else { ctx.fillStyle = fill; ctx.fill(); }
     ctx.lineWidth = 4; ctx.strokeStyle = OUT; ctx.stroke();
     // hiasan dalam jubah
     ctx.save(); shape(); ctx.clip();
     if (kind === 'raja') {
       ctx.beginPath(); ctx.moveTo(BL.x + 2, BL.y - 4); ctx.quadraticCurveTo(BC.x, BC.y - 4, BR.x - 2, BR.y - 4); ctx.lineWidth = 7; ctx.strokeStyle = T.trim; ctx.stroke();
+    } else if (kind === 'x') {
+      // ✖️ lambang X bercahaya + jalur tepi merah jambu
+      ctx.beginPath(); ctx.moveTo(BL.x + 2, BL.y - 4); for (const q of bottom) ctx.lineTo(q.x, q.y - 5);
+      ctx.lineWidth = 6; ctx.strokeStyle = T.trim; ctx.stroke();
+      const ex = top.x - 62 + sw * 0.6, ey = top.y + 118, R = 24, pul = 0.75 + 0.25 * Math.sin(t * 6);
+      const X = () => { ctx.beginPath(); ctx.moveTo(ex - R, ey - R); ctx.lineTo(ex + R, ey + R); ctx.moveTo(ex + R, ey - R); ctx.lineTo(ex - R, ey + R); };
+      ctx.lineCap = 'round';
+      X(); ctx.lineWidth = 17; ctx.strokeStyle = OUT; ctx.stroke();
+      ctx.save(); ctx.shadowColor = '#ff2a6d'; ctx.shadowBlur = 20 * pul;
+      X(); ctx.lineWidth = 11; ctx.strokeStyle = '#ff2a6d'; ctx.stroke();
+      ctx.restore();
+      X(); ctx.lineWidth = 3.5; ctx.strokeStyle = `rgba(255,255,255,${0.75 * pul})`; ctx.stroke();
+      // percikan tenaga
+      ctx.strokeStyle = `rgba(255,120,190,${0.8 * pul})`; ctx.lineWidth = 2.5;
+      for (let i = 0; i < 3; i++) {
+        const a = t * 3 + i * 2.1, x0 = ex + Math.cos(a) * 40, y0 = ey + Math.sin(a) * 52;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + 6, y0 + 7); ctx.lineTo(x0 - 2, y0 + 11); ctx.lineTo(x0 + 5, y0 + 19); ctx.stroke();
+      }
     } else if (kind === 'malam') {
       ctx.fillStyle = '#fff6c4';
       for (const [sx, sy] of [[-40, 60], [-62, 120], [-24, 140], [-78, 170], [-46, 190], [-14, 95]]) { ctx.beginPath(); ctx.arc(top.x + sx + sw * (sy / 200), top.y + sy, 2.6, 0, Math.PI * 2); ctx.fill(); }
