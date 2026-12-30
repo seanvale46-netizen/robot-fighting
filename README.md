@@ -66,6 +66,8 @@ Pilih tahap sebelum bertarung, di 🗺️ Peta (sebelah butang ▶ LAWAN) atau d
 | 🟢 Mudah | Macam dulu | — |
 | 🟡 Sederhana | Lebih bijak (balas bila kamu tersilap), lebih laju, nyawa & kuasa lebih tinggi | ×1.3 |
 | 🔴 Sukar | Sangat bijak: cepat bertindak, kerap menahan & mengelak, balas serangan, tendang kamu bila melompat, guna HYPER lebih kerap | ×1.7 |
+| 🟣 Ekstrem | Hampir tak pernah tersilap; nyawa & kuasa ~2 kali ganda; mula dengan tenaga ⚡ separuh penuh (nama ada tanda 🟣) | ×2.2 |
+| 💀 Mustahil (Impossible) | **Musuh paling kuat**: otak paling pantas, paling kerap menahan & mengelak, nyawa ×2.8, kuasa ×2.5, mula dengan tenaga ⚡ penuh & bar HYPER ⭐ hampir penuh (nama ada tanda 💀) | ×3 |
 
 Tahap yang dipilih ditunjukkan di bawah jam semasa bertarung. Kalah? Cuba 🟢 Mudah dulu.
 

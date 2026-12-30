@@ -690,9 +690,13 @@ const Game = (() => {
   // 🎚️ TAHAP KESUKARAN: Mudah (macam dulu), Sederhana & Sukar — musuh lebih bijak, laju & kuat
   // lv = musuh berfikir macam peringkat lebih tinggi; punish = balas bila pemain tersilap; coin = bonus syiling
   const DIFF = {
-    mudah: { id: 'mudah', nama: 'Mudah', ikon: '🟢', c: '#5fe08a', lv: 0, hp: 1, dmg: 1, spd: 1, en: 1, sup: 1, punish: 0, coin: 1 },
-    sederhana: { id: 'sederhana', nama: 'Sederhana', ikon: '🟡', c: '#ffd23f', lv: 4, hp: 1.25, dmg: 1.3, spd: 1.06, en: 1.15, sup: 1.25, punish: 0.45, coin: 1.3 },
-    sukar: { id: 'sukar', nama: 'Sukar', ikon: '🔴', c: '#ff5a5a', lv: 10, hp: 1.5, dmg: 1.5, spd: 1.13, en: 1.35, sup: 1.6, punish: 0.85, coin: 1.7 },
+    // r/a/b/d/ch = had otak musuh: masa bertindak paling cepat, agresif, tahan, elak & sambung kombo
+    // e0/s0 = tenaga ⚡ & bar HYPER ⭐ musuh pada permulaan; tag = tanda pada nama musuh
+    mudah: { id: 'mudah', nama: 'Mudah', ikon: '🟢', c: '#5fe08a', lv: 0, hp: 1, dmg: 1, spd: 1, en: 1, sup: 1, punish: 0, coin: 1, r: 0.28, a: 0.88, b: 0.6, d: 0.5, ch: 0.8 },
+    sederhana: { id: 'sederhana', nama: 'Sederhana', ikon: '🟡', c: '#ffd23f', lv: 4, hp: 1.25, dmg: 1.3, spd: 1.06, en: 1.15, sup: 1.25, punish: 0.45, coin: 1.3, r: 0.22, a: 0.88, b: 0.6, d: 0.5, ch: 0.8 },
+    sukar: { id: 'sukar', nama: 'Sukar', ikon: '🔴', c: '#ff5a5a', lv: 10, hp: 1.5, dmg: 1.5, spd: 1.13, en: 1.35, sup: 1.6, punish: 0.85, coin: 1.7, r: 0.16, a: 0.95, b: 0.72, d: 0.6, ch: 0.95 },
+    ekstrem: { id: 'ekstrem', nama: 'Ekstrem', ikon: '🟣', c: '#c77dff', lv: 16, hp: 2.0, dmg: 1.9, spd: 1.2, en: 1.6, sup: 2.0, punish: 0.95, coin: 2.2, r: 0.11, a: 0.97, b: 0.8, d: 0.7, ch: 1, e0: 50, s0: 30, tag: '🟣 ' },
+    mustahil: { id: 'mustahil', nama: 'Mustahil', ikon: '💀', c: '#ff2a6d', lv: 24, hp: 2.8, dmg: 2.5, spd: 1.3, en: 2.0, sup: 2.6, punish: 1, coin: 3, r: 0.07, a: 0.99, b: 0.88, d: 0.8, ch: 1, e0: 100, s0: 70, tag: '💀 ' },
   };
   const diffNow = () => DIFF[Save.d.diff] || DIFF.sederhana;
   function makeEnemy(L, x) {
@@ -703,16 +707,16 @@ const Game = (() => {
     const D = diffNow(), A = L + D.lv; // A = "peringkat otak" musuh ikut tahap kesukaran
     const fe = makeFighter({
       fp: cm.fp, fk: cm.fk, sig: cm.sig, veh: m.veh, iceAI: m.power === 'ais' || m.nama === 'PENYU PERISAI' || !!m.ice,
-      name: (boss ? '👑 ' : '') + m.nama, d: Object.assign({}, m.d), x, facing: -1, size: Math.min(1.38, (m.size || 1) * (boss ? 1.1 : 1)), power: m.power,
+      name: (D.tag || '') + (boss ? '👑 ' : '') + m.nama, d: Object.assign({}, m.d), x, facing: -1, size: Math.min(1.38, (m.size || 1) * (boss ? 1.1 : 1)), power: m.power,
       superMult: (A < 3 ? 0 : Math.min(0.9, 0.35 + A * 0.05)) * D.sup,
       hp: Math.round(((li.loop ? 100 + 30 * 10 + 180 : L <= 18 ? 100 + L * 18 : 424 + (L - 18) * 10) + loop * 80) * (m.hp || 1) * (boss ? 1.25 : 1) * D.hp),
       dmg: (0.6 + Math.min(L, LEVELS) * 0.05 + loop * 0.22) * (boss ? 1.08 : 1) * D.dmg, def: 1, spd: (m.spd || 1) * (0.85 + Math.min(L, 12) * 0.015) * D.spd, en: D.en,
       ai: {
-        react: Math.max(D.lv >= 10 ? 0.16 : D.lv ? 0.22 : 0.28, 1.2 - A * 0.08 - loop * 0.1),
-        aggr: Math.min(D.lv >= 10 ? 0.95 : 0.88, 0.36 + A * 0.045 + loop * 0.05),
-        blockP: Math.min(D.lv >= 10 ? 0.72 : 0.6, 0.03 + A * 0.05 + loop * 0.06),
-        dodgeP: A < 3 ? 0 : Math.min(D.lv >= 10 ? 0.6 : 0.5, (A - 2) * 0.06 + loop * 0.08),
-        chainP: Math.min(D.lv >= 10 ? 0.95 : 0.8, (A - 1) * 0.09 + loop * 0.15),
+        react: Math.max(D.r, 1.2 - A * 0.08 - loop * 0.1),
+        aggr: Math.min(D.a, 0.36 + A * 0.045 + loop * 0.05),
+        blockP: Math.min(D.b, 0.03 + A * 0.05 + loop * 0.06),
+        dodgeP: A < 3 ? 0 : Math.min(D.d, (A - 2) * 0.06 + loop * 0.08),
+        chainP: Math.min(D.ch, (A - 1) * 0.09 + loop * 0.15),
         cmdP: A < 2 ? 0.06 : Math.min(0.42, 0.08 + A * 0.035 + loop * 0.05),
         throwP: A < 3 ? 0 : Math.min(0.3, (A - 2) * 0.05),
         jumpP: Math.min(0.22, 0.03 + A * 0.02),
@@ -723,6 +727,8 @@ const Game = (() => {
       }
     });
     fe.diff = D.id;
+    if (D.e0) fe.energy = D.e0;
+    if (D.s0 && fe.superMult > 0) fe.superE = D.s0;
     if (m.phase2) fe.ph2Data = m.phase2;
     return fe;
   }

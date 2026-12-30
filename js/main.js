@@ -306,7 +306,8 @@
     }, 900);
   }
   // 🎚️ pilihan tahap kesukaran (di Peta & Pilih Robot)
-  const DIFF_TIP = { mudah: 'musuh macam biasa', sederhana: 'musuh lebih bijak & kuat (bonus syiling ×1.3)', sukar: 'musuh SANGAT bijak, laju & kuat! (bonus syiling ×1.7)' };
+  const DIFF_TIP = { mudah: 'musuh macam biasa', sederhana: 'musuh lebih bijak & kuat (bonus syiling ×1.3)', sukar: 'musuh SANGAT bijak, laju & kuat! (bonus syiling ×1.7)',
+    ekstrem: 'EKSTREM! Musuh 2 kali ganda kuat & hampir tak pernah tersilap! (bonus syiling ×2.2)', mustahil: 'MUSTAHIL (Impossible)! Musuh PALING KUAT, mula dengan kuasa penuh! Berani? (bonus syiling ×3)' };
   function renderDiff() {
     const cur = Game.diffNow().id;
     document.querySelectorAll('.diff-pick').forEach(el => {
@@ -469,7 +470,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 50;
+  const APP_V = 51;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
