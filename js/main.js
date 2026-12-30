@@ -470,7 +470,7 @@
   }
 
   // ───────────── Semak versi baharu (supaya phone tak guna salinan lama) ─────────────
-  const APP_V = 52;
+  const APP_V = 53;
   $('ver-tag').textContent = 'v' + APP_V;
   function checkVersion(auto) {
     fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
@@ -563,7 +563,7 @@
       const c = col || B.capeColors[0];
       h += `<div class="bd-sw-row"><b>🎨 Warna jubah</b>` + B.capeColors.map(k => `<button class="bd-sw${c === k ? ' on' : ''}" style="--c:${k}" data-capec="${k}" aria-label="Warna jubah ${k}"></button>`).join('') + '</div>';
     }
-    if (cur === 'x') h += '<div class="bd-moves">✖️ <b>KAIN X yang kuat!</b> Nyawa +12%, kuasa +12% &amp; bar HYPER ⭐ terisi lebih cepat.</div>';
+    if (cur === 'x') h += '<div class="bd-moves">✖️ <b>KAIN X yang kuat!</b> Tumbukan biasa 👊 jadi SANGAT KUAT (hampir 2 kali ganda) — KEPUM! (Bukan kuasa ⚡.)</div>';
     return h;
   }
   function renderBuild() {

@@ -112,7 +112,7 @@ Cipta robot sendiri! Ada **dua** robot ciptaan, masing-masing dengan butang send
 | 🤖 Kepala | Banyak jenis kepala (Visor, Antena, Mahkota, Mata Satu, Kotak, Raksasa, Badak, Kilat, Pendekar, Kristal, Helang, Jerung, Gorila, Magnet, Gergaji, Jellyfish, Topi Pelangi, King Zombie SWAT, Gajah, Harimau, Beruang, Kanggaru, ⛏️ Gerudi) |
 | 💪 Badan | 💨 Laju (pantas, nyawa kurang), ⚖️ Seimbang, 🛡️ Kebal (besar & kuat, tapi perlahan); saiz 🐭 Kecil, 🙂 Biasa, 🐘 Besar atau 🦖 Gergasi (rupa sahaja), atau **🏔️ Super Gergasi** (hadiah pemain level tinggi, terbuka selepas kalahkan Peringkat 10: robot hampir setinggi skrin, nyawa +15%, kuasa +5%, sedikit perlahan); aksesori (boleh pasang semua): ⛏️ Tangan Gerudi, Jet, Pod Roket, Pedang, Duri, Cakar, Ekor, Sarung Tinju |
 | 🎨 Warna | Warna badan, besi, hiasan dan cahaya mata. Tekan 🌈 untuk pilih apa-apa warna sendiri |
-| 🦸 Jubah | Kain jubah berkibar di belakang robot: 🦸 Wira, 👑 Raja, 🔥 Api, ❄️ Ais, ⚡ Kilat, 🌙 Malam, 🌈 Pelangi, ⚔️ Pahlawan (Wira & Pahlawan boleh pilih warna) atau **✖️ Kain X** (jubah kuat: nyawa +12%, kuasa +12%, bar HYPER ⭐ terisi lebih cepat), atau 🚫 Tiada |
+| 🦸 Jubah | Kain jubah berkibar di belakang robot: 🦸 Wira, 👑 Raja, 🔥 Api, ❄️ Ais, ⚡ Kilat, 🌙 Malam, 🌈 Pelangi, ⚔️ Pahlawan (Wira & Pahlawan boleh pilih warna) atau **✖️ Kain X** (jubah kuat: tumbukan biasa 👊 hampir 2 kali ganda kuat — KEPUM!; bukan kuasa ⚡), atau 🚫 Tiada |
 | 🔄 Kenderaan | Kereta Sport, Jet, Kereta Kebal, Trak, Motosikal, Gerudi atau Helikopter (dengan senjatanya) |
 | ⚡ Kuasa | Kuasa ⚡ dan HYPER ⭐ mana-mana robot yang kamu sudah ada (beli robot lain untuk buka kuasanya; Raja Gerhana atau Super Takkan 1000 Pendekar buka semua). Jurus khas ikut kuasa yang dipilih. HYPER ⭐ boleh dicampur: pilih HYPER mana-mana robot yang kamu ada (Serangan 1000 Pendekar perlu Super Takkan 1000 Pendekar). |
 
@@ -139,7 +139,7 @@ Setiap robot milik kamu boleh diubah suai: pilih robot dalam 🤖 Pilih Robot, k
 
 - **🎨 Warna:** badan, besi, hiasan, cahaya, kaki dan kaki 2 (🌈 untuk apa-apa warna sendiri). **↺ Rupa asal** kembali ke warna asal.
 - **🧩 Aksesori:** pasang atau tanggal tangan gerudi, jet, pod roket, pedang, duri, cakar, ekor dan sarung tinju.
-- **🦸 Jubah:** pakai mana-mana 9 jenis jubah (✖️ Kain X tambah nyawa, kuasa & HYPER), tanggal jubah (contohnya jubah Monster SWAT), atau ↺ Rupa asal.
+- **🦸 Jubah:** pakai mana-mana 9 jenis jubah (✖️ Kain X buat tumbukan biasa sangat kuat — KEPUM!), tanggal jubah (contohnya jubah Monster SWAT), atau ↺ Rupa asal.
 - **📏 Saiz:** Kecil, Biasa, Besar, Gergasi, atau 🏔️ Super Gergasi selepas kalahkan Peringkat 10.
 
 Rupa baharu dipakai dalam menu, garaj, pertarungan dan robot gabungan.

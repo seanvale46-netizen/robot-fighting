@@ -465,16 +465,15 @@ const Game = (() => {
   // dua robot ciptaan: 'custom' (Robot Syahmi) dan 'custom2' (Robot Pemain 2)
   const CUSTOM_IDS = ['custom', 'custom2'];
   const charById = id => capeX(id === 'gabung' ? gabungChar() : CUSTOM_IDS.includes(id) ? customChar(id) : paintedChar(CHARS.find(c => c.id === id) || CHARS[0]));
-  // ✖️ KAIN X yang kuat: robot yang memakainya dapat nyawa +12%, kuasa +12% & bar HYPER ⭐ terisi 15% lebih cepat
-  const KAINX = { hp: 1.12, dmg: 1.12, sup: 1.15 };
+  // ✖️ KAIN X: tumbukan biasa 👊 (jab, cross, uppercut, tumbukan udara) jadi SANGAT KUAT — KEPUM!
+  // (bukan kuasa ⚡ dan bukan HYPER — nyawa, kuasa & bar HYPER kekal sama)
+  const KAINX = { dmg: 1.8, launch: 1.15 };
+  const KAINX_MOVES = { jab: 1, cross: 1, upper: 1, airPunch: 1 };
   const capeXCache = new WeakMap();
   function capeX(c) {
     if (!c || !c.d || c.d.cape !== 'x') return c;
     let r = capeXCache.get(c);
-    if (!r) {
-      r = Object.assign({}, c, { kainX: true, stat: Object.assign({}, c.stat, { hp: c.stat.hp * KAINX.hp, dmg: c.stat.dmg * KAINX.dmg }), superMult: (c.superMult || 1) * KAINX.sup });
-      capeXCache.set(c, r);
-    }
+    if (!r) { r = Object.assign({}, c, { kainX: true }); capeXCache.set(c, r); }
     return r;
   }
 
@@ -676,7 +675,7 @@ const Game = (() => {
       airUsed: 0, powerIdx: 0, muzzle: 0, muzzleKey: 'gun', veh: o.veh || null, vehicle: false, tfTo: false, tfDone: false, wheelA: 0, prevX: o.x, vtilt: 0, burrow: false, dove: false, heldBy: null, throwDir: 1, rotBase: 0, vanish: 0, dashFrom: 0, dashTo: 0, armor: false,
       ctrl: { move: 0, block: false, action: null, dir: 0 }, ai: o.ai || null, aiT: 0.6, aiPlan: 'wait', aiBlockT: 0, aiSaw: false, aiChain: false,
       trail: [], trailT: 0, koA: 0, koLanded: false, thrust: 0, hint: 0, hintS: 0,
-      superE: 0, superMult: o.superMult != null ? o.superMult : 1,
+      superE: 0, superMult: o.superMult != null ? o.superMult : 1, kainX: !!o.kainX,
       iceOn: false, iceSh: 0, iceMax: 0, iceT: 0, iceCd: 0, iceCdMax: 1, iceIn: 0, iceHit: 0, iceCr: [], iceAI: !!o.iceAI, canIce: o.isP ? !!o.canIce : true, canZone: o.isP ? !!o.canZone : true,
       zone: null, zoneCd: 0, zoneCdMax: 1
     };
@@ -696,7 +695,7 @@ const Game = (() => {
     const c = charById(cid || Save.d.char), s = playerStats(c.id);
     return makeFighter({ name: c.nama, d: playerDesign(c.id), isP: true, x, facing: 1, size: c.size, hp: s.hp, dmg: s.dmg, def: s.def, spd: s.spd, en: s.en,
       power: gloveOn() ? 'kosmik' : c.power, fp: c.fp, fk: c.fk, sig: c.sig, char: c.id, veh: c.veh, supPower: c.sup || c.power, superMult: c.superMult,
-      canIce: !!(Save.d.shields && Save.d.shields.ais), canZone: !!(Save.d.shields && Save.d.shields.kawasan) });
+      canIce: !!(Save.d.shields && Save.d.shields.ais), canZone: !!(Save.d.shields && Save.d.shields.kawasan), kainX: !!c.kainX });
   }
   function enemyInfo(L) { return levelInfo(L).m; }
   // 🎚️ TAHAP KESUKARAN: Mudah (macam dulu), Sederhana & Sukar — musuh lebih bijak, laju & kuat
@@ -764,7 +763,7 @@ const Game = (() => {
     if (li.boss) tip = li.m.phase2 ? `⚠️ BOS ${li.m.nama}! Bila nyawa dia separuh, dia jadi ${li.m.phase2.nama}!` : `${li.wd.ikon} BOS ${li.wd.nama.toUpperCase()}! Guna ⭐ HYPER bila bar emas penuh!`;
     else if (!Save.d.iceTip) { tip = P.canIce ? '❄️ Tekan ❄️ untuk PELINDUNG AIS!' : '❄️ BARU! Beli PELINDUNG AIS di 🔧 Garaj (🪙 1200)!'; Save.d.iceTip = true; Save.save(); }
     else if (!Save.d.zoneTip) { tip = P.canZone ? '🌐 Tekan 🌐 untuk PELINDUNG KAWASAN BESAR!' : '🌐 BARU! Beli PELINDUNG KAWASAN BESAR di 🔧 Garaj (🪙 1050)!'; Save.d.zoneTip = true; Save.save(); }
-    if (charById(P.char).kainX && !li.boss) tip = '✖️ KAIN X aktif: nyawa +12%, kuasa +12% & HYPER ⭐ lebih cepat!';
+    if (charById(P.char).kainX && !li.boss) tip = '✖️ KAIN X aktif: tumbukan biasa 👊 jadi SANGAT KUAT — KEPUM!';
     // 🤝 robot gabungan: 5 robot datang & bercantum dahulu sebelum kiraan 3-2-1
     if (charById(P.char).gabung) { startGabungFx(P); phaseT = -gabungFx.end; }
   }
@@ -1870,6 +1869,9 @@ const Game = (() => {
     const blocked = !h.unblockable && d.state === 'block' && d.facing === -a.facing && d.z <= 0;
     const scale = !h.noScale && a.comboT > 0 ? Math.max(0.55, 1 - 0.07 * a.combo) : 1;
     let dmg = h.dmg * a.dmgMult * scale;
+    // ✖️ KAIN X: tumbukan biasa jauh lebih kuat
+    const kx = a.kainX && !h.isSuper && !a.vehicle && KAINX_MOVES[a.state] && h.dmg === MOVES[a.state].dmg;
+    if (kx) { dmg *= KAINX.dmg; h = Object.assign({}, h, { shake: (h.shake || 4) + 6, stop: Math.max(h.stop || 0, 0.07) }, h.launch ? { launch: h.launch * KAINX.launch } : {}); }
     const hx = h.x != null ? h.x : d.x, hy = h.y != null ? h.y : d.y - 200 * d.size;
     if (d.zone && inZone(d, d.zone) && !h.isSuper) {
       // 🌐 kubah kawasan tahan serangan dari luar
@@ -1904,6 +1906,13 @@ const Game = (() => {
     } else {
       dmg *= d.defMult;
       d.hp -= dmg; d.flash = 0.09; d.hpHold = 0.5;
+      if (kx) {
+        // KEPUM! letupan X merah jambu
+        sparks(hx, hy, '#ff2a6d', 16, 620); ring(hx, hy, 'rgba(255,42,109,', 110); ring(hx, hy, 'rgba(255,255,255,', 60);
+        parts.push({ t: 'xmark', x: hx, y: hy, life: 0.35, max: 0.35, s: a.state === 'upper' ? 1.5 : 1.1 });
+        floatText(hx, hy - (a.state === 'upper' ? 130 : 50), a.state === 'upper' ? 'KEPUM!!' : 'KEPUM!', '#ff4f8b', a.state === 'upper' ? 40 : 30);
+        Sfx.play('boom', 0.45);
+      }
       if (h.grab) {
         setState(d, 'held', true); d.heldBy = a; d.throwDir = -a.facing; d.vx = 0; d.vz = 0; d.koA = 0;
       } else if (d.armor && !h.isSuper) {
@@ -5410,6 +5419,14 @@ const Game = (() => {
         ctx.globalAlpha = a; ctx.strokeStyle = p.c; ctx.lineWidth = wv * 2.2;
         ctx.beginPath(); ctx.moveTo(p.x - dx, p.y - dy); ctx.lineTo(p.x + dx, p.y + dy); ctx.stroke();
         ctx.strokeStyle = '#ffffff'; ctx.lineWidth = wv * 0.7; ctx.stroke();
+        ctx.restore();
+      } else if (p.t === 'xmark') {
+        // ✖️ letupan X (Kain X — KEPUM!)
+        const k = p.s * (0.7 + (1 - a) * 0.9), R = 46 * k;
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.globalAlpha = Math.min(1, a * 1.8);
+        ctx.beginPath(); ctx.moveTo(p.x - R, p.y - R); ctx.lineTo(p.x + R, p.y + R); ctx.moveTo(p.x + R, p.y - R); ctx.lineTo(p.x - R, p.y + R);
+        ctx.strokeStyle = '#ff2a6d'; ctx.lineWidth = 20 * k; ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6 * k; ctx.stroke();
         ctx.restore();
       } else if (p.t === 'bolt') {
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineJoin = 'round';
